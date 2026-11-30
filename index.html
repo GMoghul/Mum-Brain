@@ -89,6 +89,9 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 .head,.today-head,.mhead{min-height:50px}
 .topbar .iconbtn{color:var(--muted)}
 .topbar .iconbtn[hidden]{display:none}
+/* v1.41.5: the top icons share one soft pill, in the theme colour, centred on the page heading (alignTopbar) */
+.topbar{gap:0;padding:0 4px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+.topbar .iconbtn,.topbar .iconbtn:not(.on){background:none;box-shadow:none;border-radius:50%;width:36px;color:var(--accent)}
 
 /* watercolour wash */
 .wash{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--wash-op);transition:opacity .3s;transform:translateZ(0);will-change:transform}
@@ -122,7 +125,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 .quick{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:16px;padding:6px 6px 6px 16px;box-shadow:var(--shadow);margin-bottom:26px}
 .quick input{flex:1;border:0;background:none;outline:none;font-size:16px;padding:10px 0;min-width:0}
 .quick input::placeholder{color:var(--muted)}
-.quick button{width:40px;height:40px;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center;flex:none}
+.quick button{width:38px;height:38px;border-radius:50%;background:var(--fab);color:#fff;display:grid;place-items:center;flex:none}
 
 /* sections + tasks */
 .sec{margin-bottom:calc(24px * var(--sp))}
@@ -362,9 +365,9 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .filters{display:flex;gap:8px;overflow-x:auto;margin:-6px -18px 18px;padding:2px 18px 4px;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
 .fchip{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--surface);box-shadow:var(--shadow);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
-.fchip.on{background:var(--primary);color:#fff;font-weight:600}
+.fchip.on{background:var(--accent-soft);color:var(--accent);font-weight:600} /* v1.41.5: soft theme colour (was black) */
 .fchip .pdot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
-.fchip.on .pdot{background:#fff}
+.fchip.on .pdot{background:var(--accent)}
 /* checklist */
 .cl{list-style:none;margin:0 0 8px;padding:0}
 .cl li{display:flex;align-items:center;gap:10px;padding:4px 0}
@@ -438,7 +441,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .lrow span.fixed{flex:none}
 .fchip[data-lid]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .fchip.dragging{border-radius:17px;background:var(--surface)}
-.fchip.on.dragging{background:var(--primary)}
+.fchip.on.dragging{background:var(--accent-soft)}
 .lrow .fixed{font-size:13px;color:var(--muted)}
 
 /* undo bar */
@@ -2759,7 +2762,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.41.4';
+const APPV='1.41.5';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3483,8 +3486,19 @@ function render(){
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===ui.tab));
   {const db=document.querySelector('.tab[data-tab="dump"]'),n=startTab()!=='dump'&&ui.tab!=='dump'?state.tasks.filter(undatedJob).length:0;db.classList.toggle('hasdot',n>0);db.setAttribute('aria-label',n?`Brain dump, ${n} job${n>1?'s':''} without a day`:'Brain dump');}
   if(ui.tab==='dump')renderDump();else if(ui.tab==='month')renderMonth();else if(ui.tab==='week')renderWeek();else renderToday();
+  alignTopbar();
   queueNotifs();
 }
+// v1.41.5: sit the icon pill level with the middle of the page heading, whatever the tab, font or text size
+function alignTopbar(){
+  const tb=document.querySelector('.topbar');if(!tb||tb.hidden)return;
+  const h=[...document.querySelectorAll('.head h1,.today-head .dow,.mhead h1')].find(e=>e.offsetParent!==null);if(!h)return;
+  const hr=h.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(!hr.height||!tr.height)return;
+  const cur=parseFloat(getComputedStyle(tb).top)||0,want=cur+(hr.top+hr.height/2)-(tr.top+tr.height/2);
+  if(Math.abs(want-cur)>.5)tb.style.top=want+'px';
+}
+window.addEventListener('resize',()=>alignTopbar());
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>alignTopbar());
 
 /* ---------- editor ---------- */
 const ed=document.getElementById('editor'),fTitle=document.getElementById('f-title'),fNote=document.getElementById('f-note'),
