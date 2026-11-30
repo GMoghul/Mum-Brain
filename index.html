@@ -812,7 +812,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-eg{margin-top:10px;font-size:15px;color:var(--muted);font-family:var(--font-sub);font-style:var(--sub-style)}
 .wl-art{margin:0 auto 28px;width:100%;max-width:320px;min-height:196px;box-sizing:border-box;background:var(--solid);border-radius:20px;box-shadow:var(--shadow);padding:14px;text-align:left}
 .wl-art .q{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:12px;background:var(--bg);font-size:15px;color:var(--ink)}
-.wl-art .q b{margin-left:auto;width:26px;height:26px;border-radius:8px;background:var(--primary);color:var(--solid);display:grid;place-items:center;font-size:18px;font-weight:600;line-height:1}
+.wl-art .q b{margin-left:auto;width:26px;height:26px;border-radius:50%;background:var(--fab);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:600;line-height:1}
 .wl-art .cur{display:inline-block;width:2px;height:18px;background:var(--accent);margin-left:-6px;animation:wlblink 1s steps(1) infinite}
 .wl-art ul{list-style:none;margin:10px 0 0;padding:0}
 .wl-art li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);font-size:15px}
@@ -830,6 +830,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-dots button{width:8px;height:8px;padding:0;border-radius:8px;background:var(--line);transition:width .2s,background .2s}
 .wl-dots button.on{width:22px;background:var(--accent)}
 .wl-next{width:100%;height:52px;border-radius:16px;background:var(--primary);color:var(--solid);font-size:16.5px;font-weight:600}
+/* v1.41.8: no outline on Next when the screen opens (it's focused for VoiceOver); no "Step 1 of 3" (the dots say it) */
+.wl-next:focus,.wl-next:focus-visible{outline:none}
 .wl-slogan{margin-top:12px;text-align:center;color:var(--muted);font-size:15px;font-family:var(--font-sub);font-style:var(--sub-style);min-height:1.4em}
 /* how-to tour pictures */
 .wl-art .tm{margin-left:auto;font-size:12.5px;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent)}
@@ -2768,7 +2770,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.41.7';
+const APPV='1.41.8';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4672,7 +4674,7 @@ const art=i=>{const a=W[i].art;
   return `<div class="wl-art"><div class="hd">Today</div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;};
 function paintWl(){
   const w=W[wi],last=wi===W.length-1,ht=set==='howto',sh=set==='share';
-  document.getElementById('wl-body').innerHTML=`${art(wi)}<div class="wl-step">${ht?'How it works · ':sh?'Sharing · ':'Step '}${wi+1} of ${W.length}</div><h2 id="wl-h">${esc(w.h)}</h2><p>${esc(w.p)}</p>${w.eg?`<div class="wl-eg">${esc(w.eg)}</div>`:''}`;
+  document.getElementById('wl-body').innerHTML=`${art(wi)}${ht||sh?`<div class="wl-step">${ht?'How it works':'Sharing'}</div>`:''}<h2 id="wl-h">${esc(w.h)}</h2><p>${esc(w.p)}</p>${w.eg?`<div class="wl-eg">${esc(w.eg)}</div>`:''}`;
   document.getElementById('wl-dots').innerHTML=W.map((x,j)=>`<button class="${j===wi?'on':''}" data-wl="go" data-i="${j}" aria-label="Step ${j+1}: ${esc(x.h)}"${j===wi?' aria-current="step"':''}></button>`).join('');
   // first open: the welcome leads straight into the how-to
   document.getElementById('wl-next').textContent=last?(sh?'Got it':chain&&!ht?'Show me how':'Let’s start'):'Next';
