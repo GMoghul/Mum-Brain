@@ -761,11 +761,54 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 #is-body .lbl{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:16px 0 8px}
 #is-body .seg button{font-size:13px}
 .ab-intro h3{margin:2px 0 10px;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(19px * var(--hs));font-weight:600}
-.ab-sec{border-radius:14px;background:var(--accent-soft);margin-top:10px;scroll-margin-top:10px}
+.ab-sec{position:relative;scroll-margin-top:10px}
+.ab-intro+.ab-sec{margin-top:14px}
+.ab-sec+.ab-sec::before{content:'';position:absolute;top:0;left:46px;right:0;height:.5px;background:var(--line)}
+.ab-sec .ab-h{justify-content:flex-start;gap:14px;min-height:54px;padding:8px 0;font-weight:400}
+.ab-sec .ab-n{flex:1;min-width:0}
+.ab-sos{font-size:15px;margin-left:3px}
+.ab-chev{width:7px;height:7px;flex:none;margin:0 4px 4px 4px;border-right:1.8px solid color-mix(in srgb,var(--muted) 55%,transparent);border-bottom:1.8px solid color-mix(in srgb,var(--muted) 55%,transparent);transform:rotate(45deg);transition:transform .2s}
+.ab-h[aria-expanded="true"] .ab-chev{transform:rotate(-135deg);margin-bottom:-4px}
+.ab-sec .ab-b{padding:0 0 12px}
 .ab-h{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 14px;text-align:left;color:var(--ink);font-size:16px;font-weight:600;line-height:1.3}
 .ab-h .ab-t{flex:none;color:var(--accent);font-size:14.5px;font-weight:600}
 .ab-b{padding:2px 14px 4px}
 /* v1.33.0 calmer Settings: the same folding boxes, one group open at a time */
+/* v1.42.0 Settings: soft rounded cards of rows, each setting on its own page */
+#settings .sheet{background:var(--bg)}
+#settings .sheet.paging{min-height:min(86vh,calc(100% - 40px))}
+.st-lead{margin:-4px 2px 4px;font-size:15px;color:var(--muted)}
+.sgp h3{margin:24px 4px 10px;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(19px * var(--hs));font-weight:600}
+.scard{background:var(--solid);border-radius:20px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);overflow:hidden}
+.setrow{display:flex;align-items:center;gap:14px;min-height:54px;padding:9px 16px 9px 14px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.setrow:active{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.setrow+.setrow::before{content:'';position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--line)}
+.setrow[hidden]+.setrow::before{display:none}
+.sic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent)}
+.stx{flex:1;min-width:0;display:flex;flex-direction:column}
+.sl{font-size:16px;color:var(--ink)}.setrow.link .sl{color:var(--accent)}
+.ssub{font-size:12.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+.sv{color:var(--muted);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.schev{width:7px;height:7px;border-right:1.8px solid color-mix(in srgb,var(--muted) 55%,transparent);border-top:1.8px solid color-mix(in srgb,var(--muted) 55%,transparent);transform:rotate(45deg);flex:none;margin-left:2px}
+.ssw{flex:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .2s}
+.ssw i{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.ssw.on{background:var(--accent)}.ssw.on i{transform:translateX(20px)}
+.st-back{display:flex;align-items:center;gap:6px;color:var(--accent);font-size:16px;font-weight:500;margin:0 0 6px -2px;padding:4px 0}
+.st-back[hidden]{display:none}
+.st-back i{width:9px;height:9px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg);margin-left:4px}
+#st-pages>.field{display:none}
+.paging #st-main{display:none}
+.paging #st-pages>.field.pg-on{display:block;margin-top:8px;background:var(--solid);border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04)}
+.paging .pg-on>.lbl:first-child,.paging .pg-on>.pg-dup{display:none}
+.paging[data-part="bh"] #s-grpw,.paging[data-part="grp"] #s-bhw{display:none!important}
+.paging[data-part="grp"] #s-grpw>.lbl{display:none}
+.pg-intro{margin:4px 4px 14px;font-size:15px;color:var(--muted);line-height:1.45}
+.paging .seg.vlist{display:flex;flex-direction:column;background:none;padding:0;gap:0;margin:-8px -16px}
+.paging .seg.vlist button{height:auto;min-height:50px;padding:0 16px;border-radius:0;display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:16px;font-weight:400;color:var(--ink);background:none;box-shadow:none;position:relative}
+.paging .seg.vlist button+button::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
+.paging .seg.vlist button.on{font-weight:500;background:none;box-shadow:none}
+.paging .seg.vlist button.on::after{content:'';width:6px;height:11px;border-right:2.2px solid var(--accent);border-bottom:2.2px solid var(--accent);transform:rotate(45deg);margin:-3px 4px 0 0}
+.paging .seg.vlist+.rep-hint,.paging .seg.vlist+div{margin-top:16px}
 .sg{margin-top:10px}
 #fb-field+.sg{margin-top:22px}
 .sg-b{padding:0 14px 14px}
@@ -1370,19 +1413,19 @@ const BRAND={
            'This is where Mum Brain can help, where brain dumping comes first, letting you breathe a little before you even need to think about organising it all.',
            'From one tired mum to another, let me tell you why this works.'],
     sections:[
-      {h:'1. What’s a Brain Dump?',body:`<p>A Brain Dump means getting everything out of your head and into one place, as it comes. The dentist, the nursery form, the worry that keeps you up at night, the job you remembered in the shower. No dates, no order, and it only has to make sense to you.</p>
+      {h:'What’s a Brain Dump?',body:`<p>A Brain Dump means getting everything out of your head and into one place, as it comes. The dentist, the nursery form, the worry that keeps you up at night, the job you remembered in the shower. No dates, no order, and it only has to make sense to you.</p>
 <p>Think of it as the messy first step. Get it all down first, and sort it out a day (or week) later, when you’ve got a minute. Ta-da! You now have a to-do list!</p>
 <p>And if you’re not sure where to start, have a quick think through the usual suspects: the kids, the house, work, family and friends, and you (yes, you count too).</p>`},
-      {h:'2. Why it helps',body:`<p>Your brain can only juggle a handful of things at once - psychologists put it at around four. Everything else either slips, or keeps nagging at you so you don’t forget it.</p>
+      {h:'Why it helps',body:`<p>Your brain can only juggle a handful of things at once - psychologists put it at around four. Everything else either slips, or keeps nagging at you so you don’t forget it.</p>
 <ul>
 <li><b>Unfinished jobs keep popping back up.</b> Studies found that writing jobs down with a simple plan stopped them interrupting you so much, even before they were done.</li>
 <li><b>Let something else do the remembering.</b> Psychologists call this “cognitive offloading”: writing it all down - on paper or on your phone - so your head doesn’t have to hold it all.</li>
 <li><b>It can help at bedtime.</b> In one study, people who wrote a to-do list before bed fell asleep faster than people who wrote about what they’d already done.</li>
 <li><b>It can help with worries too.</b> In another, anxious students who spent ten minutes writing down their worries before an exam did better than those who didn’t.</li>
 </ul>`},
-      {h:'3. The invisible mental load',body:`<p>Behind every job is the thinking nobody sees: noticing it needs doing, working out how, deciding when to do it, then checking it actually got done. That’s the mental load, and research shows it mostly falls on mums, often around 7 in every 10 of these tasks.</p>
+      {h:'The invisible mental load',body:`<p>Behind every job is the thinking nobody sees: noticing it needs doing, working out how, deciding when to do it, then checking it actually got done. That’s the mental load, and research shows it mostly falls on mums, often around 7 in every 10 of these tasks.</p>
 <p>Carrying more of it is linked to more stress, low mood and burnout. When mums were asked what makes managing this load so overwhelming, the top answers were constantly thinking about everyday jobs, and jobs that never felt finished. Sound familiar?</p>`},
-      {h:'4. How Mum Brain helps',body:`<p>Mum Brain is built on this research. The Brain Dump is the main feature of this app, because getting it out of your head helps ease the mental load.</p>
+      {h:'How Mum Brain helps',body:`<p>Mum Brain is built on this research. The Brain Dump is the main feature of this app, because getting it out of your head helps ease the mental load.</p>
 <p><b>Dump it.</b> Get it out of your head the moment you think of it. Making breakfast? Sat in the car? At soft play? No problem. Dump it and leave it. Your head will feel clearer.</p>
 <p><b>Sort it.</b> Pick a day when you’re ready, or leave it in the Brain Dump for sorting later.</p>
 <p><b>Do it.</b> See just what’s on Today, and tick it off.</p>
@@ -1390,8 +1433,8 @@ const BRAND={
 <p><b>Park it.</b> Based on the NHS Every Mind Matters advice on tackling worries. Write a worry down and set it aside, without turning it into a job straight away. Come back to it when you’re ready, or let it go. Some worries may feel a little smaller by the time you look at them again.</p>
 <p>Park it is private. It isn’t shared with your family, and nobody at Mum Brain can read it. That also means nobody is checking on what you write. If a worry feels too big to park, please don’t carry it alone. Talk to someone you trust, or to your GP, midwife or health visitor.</p>
 <p>💡 <b>Mum Brain tip:</b> Try a five-minute dump before bed. You can set a Brain Dump reminder in Settings to nudge you. It might help you sleep better and wake up knowing you’ve not forgotten something important.</p>`},
-      {h:'5. When it’s more than a full head',support:true},
-      {h:'6. References',body:`<ul class="ab-refs">
+      {h:'When it’s more than a full head',support:true},
+      {h:'References',body:`<ul class="ab-refs">
 <li>Risko &amp; Gilbert (2016). Cognitive offloading. <i>Trends in Cognitive Sciences</i></li>
 <li>Masicampo &amp; Baumeister (2011). Plan making can eliminate the cognitive effects of unfulfilled goals. <i>Journal of Personality and Social Psychology</i></li>
 <li>Scullin et al. (2018). The effects of bedtime writing on difficulty falling asleep. <i>Journal of Experimental Psychology: General</i></li>
@@ -2770,7 +2813,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.41.9';
+const APPV='1.42.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3170,18 +3213,19 @@ function openIntro(){
 /* "Support for mums" (Park it) opens the About & support page with its support section already open */
 function openSupport(){openAbout(true);}
 /* About & support: the intro in full, then each section folded into a tinted box. Opening one closes the others. */
+// v1.42.0: About & support matches Settings: rows with soft round icons, lined up with the intro, an arrow instead of Show/Hide
 function openAbout(support){
   const A=BRAND.about;
   openInfo({h:A.title,acts:[['Close','close','save']],
     body:`<div class="ab-intro"><h3>${BRAND.slogan}</h3>${A.intro.map(x=>`<p>${x}</p>`).join('')}</div>`+
-      A.sections.map((x,i)=>`<section class="ab-sec"><button class="ab-h" data-iact="absec" aria-expanded="${support&&x.support?'true':'false'}" aria-controls="ab-b${i}"><span>${x.h}</span><span class="ab-t">${support&&x.support?'Hide':'Show'}</span></button><div class="ab-b" id="ab-b${i}"${support&&x.support?'':' hidden'}>${x.support?BRAND.park.support:x.body}</div></section>`).join('')});
+      A.sections.map((x,i)=>`<section class="ab-sec"><button class="ab-h" data-iact="absec" aria-expanded="${support&&x.support?'true':'false'}" aria-controls="ab-b${i}"><span class="sic">${SI[AB_ICONS[i]||'heart']}</span><span class="ab-n">${x.h}${x.support?' <span class="ab-sos" role="img" aria-label="SOS">🆘</span>':''}</span><i class="ab-chev" aria-hidden="true"></i></button><div class="ab-b" id="ab-b${i}"${support&&x.support?'':' hidden'}>${x.support?BRAND.park.support:x.body}</div></section>`).join('')});
   // arriving from Park it: land on the support section, not the top of the page
   if(support){const sec=is.querySelector('.ab-h[aria-expanded="true"]');if(sec)is.querySelector('.sheet').scrollTop=sec.closest('.ab-sec').offsetTop-10;}
 }
 function aboutToggle(btn){
   const sec=btn.closest('.ab-sec'),opening=btn.getAttribute('aria-expanded')!=='true';
   is.querySelectorAll('.ab-sec').forEach(x=>{const on=opening&&x===sec,h=x.querySelector('.ab-h');
-    h.setAttribute('aria-expanded',on?'true':'false');h.querySelector('.ab-t').textContent=on?'Hide':'Show';x.querySelector('.ab-b').hidden=!on;});
+    h.setAttribute('aria-expanded',on?'true':'false');x.querySelector('.ab-b').hidden=!on;});
   // the section above may have just closed, so bring this heading to the top rather than lose her place
   if(opening)requestAnimationFrame(()=>sec.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
 }
@@ -4482,31 +4526,120 @@ const st=document.getElementById('settings');
    TODO before the App Store version: move Feedback into the last group, "Help & about" (asked 12 Nov 2026). */
 /* v1.41.3: the Bank holidays + Event groups box sits at the end of General. It's found by its first heading
    ("Bank holidays"); it was listed as 'Events', the old heading, so after v1.41.0 it was left loose at the top. */
-const SGROUPS=[['General',['Open app on','Week view','Morning sort','Lighter day','Tidy away finished jobs','Celebration','Bank holidays']],
-  ['Appearance',['Theme','Appearance','Font','Text size','Spacing']],
-  ['Lists',['Lists']],['Family sharing',['Family sharing']],
-  ['Notifications',['Morning summary','Brain dump reminder']],
-  ['Backup',['Backup']],['Help & about',['About & support','Help']]];
+/* v1.42.0: Settings in the iPhone's own style, softened for Mum Brain. The main page is rounded cards of rows,
+   each with a round soft icon and its current choice; tapping a row opens that setting on its own page, with a
+   short explanation on top and a back link. Switches (Morning sort, Lighter day) work right on the main page.
+   Every original control is kept as it was (same buttons, same handlers); this only changes how they're laid out. */
+const SICO=(d)=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SI={chat:SICO('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'),
+  home:SICO('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'),
+  week:SICO('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  sun:SICO('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  feather:SICO('<path d="M20 4c-6 0-12 4-13 13l-3 3"/><path d="M7 17c5 0 9-3 10-8"/>'),
+  tidy:SICO('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+  party:SICO('<path d="M4 20l5-14 9 9z"/><path d="M14 4l1 2M19 9l2-1M17 3l-1 3"/>'),
+  flag:SICO('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  tag:SICO('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>'),
+  palette:SICO('<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>'),
+  moon:SICO('<path d="M20 15A8 8 0 1 1 9 4a6 6 0 0 0 11 11z"/>'),
+  font:SICO('<path d="M5 20l6-16h2l6 16M8 14h8"/>'),
+  size:SICO('<path d="M3 7V5h10v2M8 5v14M14 12v-1h7v1M17.5 11v8"/>'),
+  space:SICO('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+  list:SICO('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
+  people:SICO('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14.6c1.7.7 2.8 2.6 3 5.4"/>'),
+  bell:SICO('<path d="M18 16V11a6 6 0 1 0-12 0v5l-2 2h16z"/><path d="M10 21h4"/>'),
+  brain:SICO('<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>'),
+  cloud:SICO('<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>'),
+  heart:SICO('<path d="M20.5 8.5a5 5 0 0 0-8.5-3.5 5 5 0 0 0-8.5 3.5c0 5 8.5 11 8.5 11s8.5-6 8.5-11z"/>'),
+  play:SICO('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>'),
+  hello:SICO('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>')};
+const AB_ICONS=['brain','bulb','layers','heart','ring','book'];
+Object.assign(SI,{bulb:SICO('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
+  layers:SICO('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
+  ring:SICO('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/>'),
+  book:SICO('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>')});
+const segV=id=>{const b=document.querySelector('#'+id+' button.on');return b?b.textContent.trim():'';};
+const SROWS=[
+  ['Feedback',[{k:'fb',l:'Tell us what you think',f:'Feedback',ic:'chat'}]],
+  ['General',[
+    {k:'start',l:'Open app on',f:'Open app on',ic:'home',v:()=>segV('s-start'),intro:'Where '+BRAND.short+' opens, and where it goes back to after 10 minutes away.'},
+    {k:'wk',l:'Week view',f:'Week view',ic:'week',v:()=>segV('s-wk'),intro:'Mon – Sun shows the whole week, including days already gone. Next 7 days always starts from today, with earlier days folded at the top.'},
+    {k:'nudge',l:'Morning sort',sw:'nudge',ic:'sun',sub:'3 jobs from your brain dump to sort each morning'},
+    {k:'lite',l:'Lighter day',sw:'lite',ic:'feather',sub:'One tap on Today moves unstarred jobs to tomorrow'},
+    {k:'tidy',l:'Tidy away finished jobs',f:'Tidy away finished jobs',ic:'tidy',v:()=>segV('s-tidy'),intro:'Ticked-off jobs stay on your list for a while so you can see what you’ve done. Choose when they’re cleared away for good.'},
+    {k:'cel',l:'Celebration',f:'Celebration',ic:'party',v:()=>segV('s-cele')},
+    {k:'bh',l:'Bank holidays',f:'Bank holidays',part:'bh',ic:'flag',v:()=>segV('s-bh'),show:()=>!document.getElementById('s-bhw').hidden},
+    {k:'grp',l:'Event groups',f:'Bank holidays',part:'grp',ic:'tag',v:()=>{const n=evGroups().length;return n?String(n):'None';},show:()=>!document.getElementById('s-grpw').hidden}]],
+  ['Appearance',[
+    {k:'theme',l:'Theme',f:'Theme',ic:'palette',v:()=>{const P=state.prefs;if(P.style==='wash'){const x=PALETTES.find(p=>p.id===P.palette);return 'Watercolour'+(x?' · '+x.name:'');}
+      if(P.style==='sharp'){const x=SHARP.find(p=>p.id===P.sharp);return 'Classic · '+(P.sharp==='custom'?'Custom':x?x.name:'');}return 'No theme';}},
+    {k:'mode',l:'Light or dark',f:'Appearance',ic:'moon',v:()=>segV('s-mode')},
+    {k:'font',l:'Font',f:'Font',ic:'font',v:()=>{const x=FONTS.find(f=>f.id===state.prefs.font);return x?x.name:'';},intro:'Changes the headings. Your jobs stay easy to read in every font.'},
+    {k:'ts',l:'Text size',f:'Text size',ic:'size',v:()=>segV('s-ts')},
+    {k:'sp',l:'Spacing',f:'Spacing',ic:'space',v:()=>segV('s-sp'),intro:'Compact fits the most jobs on screen and hides note previews.'}]],
+  ['Lists & sharing',[
+    {k:'lists',l:'Lists',f:'Lists',ic:'list',v:()=>state.lists.map(l=>l.name).join(', ')},
+    {k:'fam',l:'Family sharing',f:'Family sharing',ic:'people',v:()=>SHARING?'On':'Not set up'}]],
+  ['Notifications',[
+    {k:'morn',l:'Morning summary',f:'Morning summary',ic:'bell',v:()=>morningOn()?fmtTime(morningTime()):'Off'},
+    {k:'bdr',l:'Brain dump reminder',f:'Brain dump reminder',ic:'brain',v:()=>{const m=segV('s-bdr');return m==='Pick a time'?fmtTime(bdrTime()||'21:00'):m;}}]],
+  ['Backup',[{k:'bk',l:'Backup',f:'Backup',ic:'cloud',v:()=>document.getElementById('icb-box').hidden?'':'iCloud '+(segV('s-icb')==='On'?'on':'off')}]],
+  ['Help & about',[
+    {k:'about',l:'About '+BRAND.short+' & support',ic:'heart',click:'ab-open'},
+    {k:'how',l:'Show me how it works',ic:'play',click:'ht-replay'},
+    {k:'shhow',l:'How sharing works',ic:'people',click:'sh-replay'},
+    {k:'wl',l:'Show the welcome screens',ic:'hello',click:'wl-replay'}]]];
+const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
 (function(){
   const sh=st.querySelector('.sheet'),F=[...sh.children].filter(x=>x.classList.contains('field'));
   const lblOf=f=>{const l=f.querySelector('.lbl');return l?l.textContent.trim():'';};
-  SGROUPS.forEach(([name,labels],i)=>{
-    const sec=document.createElement('section');sec.className='ab-sec sg'+(labels.length===1&&labels[0]===name?' solo':'');sec.dataset.sg=name;
-    sec.innerHTML=`<button class="ab-h" data-sgt aria-expanded="false" aria-controls="sg-b${i}"><span>${esc(name)}</span><span class="ab-t">Show</span></button><div class="sg-b" id="sg-b${i}" hidden></div>`;
-    const body=sec.lastChild;
-    labels.forEach(l=>{const f=F.find(x=>lblOf(x)===l);if(f){if(name==='Appearance'&&l==='Appearance')f.querySelector('.lbl').textContent='Light or dark';body.appendChild(f);}});
-    sh.appendChild(sec);
-  });
+  const pages=document.createElement('div');pages.id='st-pages';F.forEach(f=>pages.appendChild(f));
+  // each row remembers its field (found by its label, as before)
+  SROWS.forEach(([,R])=>R.forEach(r=>{if(r.f)r.el=F.find(x=>lblOf(x)===r.f);
+    if(r.intro&&r.el){const h=[...r.el.children].find(c=>c.classList.contains('rep-hint')&&!c.id);if(h)h.classList.add('pg-dup');}}));
+  const main=document.createElement('div');main.id='st-main';
+  main.innerHTML=`<p class="st-lead">Make ${esc(BRAND.short)} work for you.</p>`+SROWS.map(([g,R])=>`<section class="sgp" data-sg="${esc(g)}"><h3>${esc(g)}</h3><div class="scard">`+R.map(r=>
+    `<div class="setrow${r.click?' link':''}" data-srow="${r.k}"${r.sw?'':' role="button" tabindex="0"'}><span class="sic">${SI[r.ic]}</span><span class="stx"><span class="sl">${esc(r.l)}</span>${r.sub?`<span class="ssub">${esc(r.sub)}</span>`:''}</span>`
+    +(r.sw?`<button class="ssw" role="switch" aria-checked="false" aria-label="${esc(r.l)}" data-ssw="${r.sw}"><i></i></button>`:`${r.v?'<span class="sv"></span>':''}<i class="schev" aria-hidden="true"></i>`)+`</div>`).join('')+`</div></section>`).join('');
+  const top=sh.querySelector('.sheet-top');
+  top.insertAdjacentHTML('afterend','<button class="st-back" id="st-back" hidden><i aria-hidden="true"></i>Settings</button>');
+  sh.appendChild(main);sh.appendChild(pages);
 })();
-// open one group (closing the rest), or close them all with sgOpen(null)
-function sgOpen(name,scroll){
-  st.querySelectorAll('.sg').forEach(x=>{const on=x.dataset.sg===name,h=x.querySelector('.ab-h');
-    h.setAttribute('aria-expanded',on);h.querySelector('.ab-t').textContent=on?'Hide':'Show';x.querySelector('.sg-b').hidden=!on;
-    if(on&&scroll)requestAnimationFrame(()=>x.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));});
+// the page for one row, or back to the main list with stPage(null)
+function stPage(k){
+  const sh=st.querySelector('.sheet'),r=k&&SROW[k],h=document.getElementById('st-h');
+  st.querySelectorAll('#st-pages>.field').forEach(f=>f.classList.toggle('pg-on',!!r&&f===r.el));
+  st.querySelectorAll('.pg-intro').forEach(x=>x.remove());
+  sh.classList.toggle('paging',!!r);sh.dataset.part=r&&r.part||'';
+  document.getElementById('st-back').hidden=!r;h.textContent=r?r.l:'Settings';
+  if(r){if(r.intro)r.el.insertAdjacentHTML('beforebegin',`<p class="pg-intro">${esc(r.intro)}</p>`);
+    // a simple choice becomes an iPhone-style list with a tick
+    r.el.querySelectorAll(':scope>.seg,:scope>div>.seg').forEach(x=>{if(x.id!=='fb-rec')x.classList.add('vlist');});}
+  sh.scrollTop=0;
 }
-// a group whose settings are all unavailable here (e.g. Notifications outside the phone app) isn't shown
-function sgSync(){st.querySelectorAll('.sg').forEach(x=>{x.hidden=[...x.querySelector('.sg-b').children].every(c=>c.hidden);});}
-st.addEventListener('click',e=>{const h=e.target.closest('[data-sgt]');if(!h)return;const sec=h.closest('.sg');sgOpen(h.getAttribute('aria-expanded')==='true'?null:sec.dataset.sg,true);});
+// kept for the places that still ask for a group by name (e.g. after joining a family)
+function sgOpen(name,scroll){
+  if(name==='Family sharing'){stPage('fam');return;}
+  stPage(null);
+  if(name&&scroll){const g=st.querySelector(`.sgp[data-sg="${name}"]`);if(g)requestAnimationFrame(()=>g.scrollIntoView({block:'start'}));}
+}
+// keep each row's current choice, switch and visibility up to date
+function sgSync(){
+  SROWS.forEach(([,R])=>R.forEach(r=>{const row=st.querySelector(`[data-srow="${r.k}"]`);if(!row)return;
+    row.hidden=r.show?!r.show():!!(r.el&&r.el.hidden);
+    if(r.v){const v=row.querySelector('.sv');if(v)v.textContent=r.v()||'';}
+    if(r.sw){const on=segV(r.sw==='nudge'?'s-nudge':'s-lite')==='On',b=row.querySelector('.ssw');b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));}}));
+  st.querySelectorAll('.sgp').forEach(g=>{g.hidden=[...g.querySelectorAll('.setrow')].every(x=>x.hidden);});
+}
+st.addEventListener('click',e=>{
+  if(e.target.closest('#st-back')){stPage(null);sgSync();return;}
+  const sw=e.target.closest('[data-ssw]');
+  if(sw){const on=!sw.classList.contains('on'),k=sw.dataset.ssw;st.querySelector(`[data-${k}="${on?'on':'off'}"]`).click();setTimeout(sgSync,0);return;}
+  const row=e.target.closest('[data-srow]');
+  if(row){const r=SROW[row.dataset.srow];if(r.click){document.getElementById(r.click).click();return;}if(r.sw){row.querySelector('.ssw').click();return;}stPage(r.k);return;}
+  setTimeout(sgSync,0);
+});
+st.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.setrow[role="button"]')){e.preventDefault();e.target.click();}});
 function renderOpts(){
   const P=state.prefs,el=document.getElementById('s-opts');
   if(P.style==='wash')el.innerHTML='<div class="themes">'+PALETTES.map(p=>`<button class="theme" data-pal="${p.id}"><span class="pv" style="background-color:${p.bg};background-image:linear-gradient(${p.bg}4D,${p.bg}4D),${washURL(p.w).replace(/"/g,'&quot;')}"><i style="background:${p.accent}"></i></span>${p.name}</button>`).join('')+'</div>';
@@ -4600,7 +4733,7 @@ function fbOpen(on){document.getElementById('fb-rest').hidden=!on;document.getEl
 const fbQuick=()=>{document.getElementById('fb-quick').disabled=!fbRec;};
 document.getElementById('fb-quick').addEventListener('click',()=>document.getElementById('fb-send').click());
 document.getElementById('fb-more').addEventListener('click',()=>fbOpen(true));
-function openFeedback(){fbOpen(true);paintSettings();sgOpen(null);st.classList.add('open');st.setAttribute('aria-hidden','false');setTimeout(()=>document.getElementById('fb-field').scrollIntoView({block:'start',behavior:'smooth'}),250);}
+function openFeedback(){fbOpen(true);paintSettings();stPage('fb');st.classList.add('open');st.setAttribute('aria-hidden','false');}
 document.getElementById('fb-rec').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;fbRec=fbRec===b.dataset.rec?'':b.dataset.rec;
   document.querySelectorAll('[data-rec]').forEach(x=>x.classList.toggle('on',x.dataset.rec===fbRec));fbQuick();document.getElementById('fb-status').hidden=true;});
 document.getElementById('fb-send').addEventListener('click',async()=>{
