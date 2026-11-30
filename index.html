@@ -829,7 +829,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-dots{display:flex;justify-content:center;gap:8px;margin-bottom:18px}
 .wl-dots button{width:8px;height:8px;padding:0;border-radius:8px;background:var(--line);transition:width .2s,background .2s}
 .wl-dots button.on{width:22px;background:var(--accent)}
-.wl-next{width:100%;height:52px;border-radius:16px;background:var(--primary);color:var(--solid);font-size:16.5px;font-weight:600}
+.wl-next{width:100%;height:52px;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-size:16.5px;font-weight:600}
 /* v1.41.8: no outline on Next when the screen opens (it's focused for VoiceOver); no "Step 1 of 3" (the dots say it) */
 .wl-next:focus,.wl-next:focus-visible{outline:none}
 .wl-slogan{margin-top:12px;text-align:center;color:var(--muted);font-size:15px;font-family:var(--font-sub);font-style:var(--sub-style);min-height:1.4em}
@@ -2770,7 +2770,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.41.8';
+const APPV='1.41.9';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
