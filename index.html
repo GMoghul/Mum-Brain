@@ -429,6 +429,9 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .wday .dot-today{width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .wempty{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;color:var(--muted);font-size:14px}
 .wempty button{color:var(--accent);font-weight:600;font-size:14px}
+/* v1.41.7: faint grey + on empty days so it's clear you can tap to add */
+.wempty .wplus{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;color:color-mix(in srgb,var(--muted) 75%,transparent);background:var(--bg);margin:-4px -6px -4px 8px}
+.wempty .wplus svg{width:16px;height:16px}
 .whead-sub{margin-top:6px;font-size:17.5px;color:var(--muted);font-weight:500}
 /* search */
 .sbar{display:flex;align-items:center;gap:12px;margin-bottom:20px}
@@ -2765,7 +2768,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.41.6';
+const APPV='1.41.7';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3458,7 +3461,7 @@ function renderWeek(){
     const title=`${isT?'<i class="dot-today"></i>':''}${DAYS[d.getDay()]} ${d.getDate()}`;
     h+=`<section class="sec wday${isT?' is-today':''}" data-wdate="${s}"><button class="sec-h wopen" data-act="openday" data-date="${s}" aria-label="Open ${dayLabel(s)}"><h2>${title}</h2><span class="wchev" aria-hidden="true">${I.right}</span></button>`
       +(evl.length?`<ul class="list evlist">${evl.map(t=>evRow(t,{ctx:s})).join('')}</ul>`:'')
-      +(list.length?`<ul class="list">${list.map(t=>row(t,{ctx:s,wdrag:!isRep(t)})).join('')}</ul>`:evl.length?'':`<button class="wempty" data-act="addto" data-date="${s}" aria-label="Nothing planned. Tap to add a job to ${dayLabel(s)}">Nothing planned</button>`)+`</section>`;
+      +(list.length?`<ul class="list">${list.map(t=>row(t,{ctx:s,wdrag:!isRep(t)})).join('')}</ul>`:evl.length?'':`<button class="wempty" data-act="addto" data-date="${s}" aria-label="Nothing planned. Tap to add a job to ${dayLabel(s)}">Nothing planned<i class="wplus" aria-hidden="true">${I.plus}</i></button>`)+`</section>`;
   }
   view.innerHTML=h;
 }
