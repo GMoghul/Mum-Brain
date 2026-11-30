@@ -804,11 +804,19 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .paging[data-part="grp"] #s-grpw>.lbl{display:none}
 .pg-intro{margin:4px 4px 14px;font-size:15px;color:var(--muted);line-height:1.45}
 .paging .seg.vlist{display:flex;flex-direction:column;background:none;padding:0;gap:0;margin:-8px -16px}
-.paging .seg.vlist button{height:auto;min-height:50px;padding:0 16px;border-radius:0;display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:16px;font-weight:400;color:var(--ink);background:none;box-shadow:none;position:relative}
-.paging .seg.vlist button+button::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
-.paging .seg.vlist button.on{font-weight:500;background:none;box-shadow:none}
-.paging .seg.vlist button.on::after{content:'';width:6px;height:11px;border-right:2.2px solid var(--accent);border-bottom:2.2px solid var(--accent);transform:rotate(45deg);margin:-3px 4px 0 0}
+.paging .seg.vlist>button{height:auto;min-height:50px;padding:0 16px;border-radius:0;display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:16px;font-weight:400;color:var(--ink);background:none;box-shadow:none;position:relative}
+.paging .seg.vlist>button+button::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
+.paging .seg.vlist>button.on{font-weight:500;background:none;box-shadow:none}
+.paging .seg.vlist>button.on::after{content:'';width:6px;height:11px;border-right:2.2px solid var(--accent);border-bottom:2.2px solid var(--accent);transform:rotate(45deg);margin:-3px 4px 0 0}
 .paging .seg.vlist+.rep-hint,.paging .seg.vlist+div{margin-top:16px}
+.paging .seg.vlist>button+#s-opts{margin:0!important;padding:4px 16px 16px}
+/* inside the Theme list, the colour choices keep their own look (not the list's small grey buttons) */
+#s-style #s-opts button{height:auto;box-shadow:none;color:var(--ink)}
+#s-style #s-opts .theme{border-radius:14px;padding:10px 6px;background:var(--bg);font-size:14px;font-weight:500}
+#s-style #s-opts .theme.on{background:var(--bg);font-weight:600}
+#s-style #s-opts .cs{border-radius:0;padding:0;background:none;font-size:12.5px;font-weight:500;color:var(--muted)}
+#s-style #s-opts .cs.on{color:var(--ink);font-weight:600;background:none}
+.paging .seg.vlist>#s-opts+button::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
 .sg{margin-top:10px}
 #fb-field+.sg{margin-top:22px}
 .sg-b{padding:0 14px 14px}
@@ -2813,7 +2821,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.42.0';
+const APPV='1.42.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4578,7 +4586,7 @@ const SROWS=[
     {k:'ts',l:'Text size',f:'Text size',ic:'size',v:()=>segV('s-ts')},
     {k:'sp',l:'Spacing',f:'Spacing',ic:'space',v:()=>segV('s-sp'),intro:'Compact fits the most jobs on screen and hides note previews.'}]],
   ['Lists & sharing',[
-    {k:'lists',l:'Lists',f:'Lists',ic:'list',v:()=>state.lists.map(l=>l.name).join(', ')},
+    {k:'lists',l:'Lists',f:'Lists',ic:'list'},
     {k:'fam',l:'Family sharing',f:'Family sharing',ic:'people',v:()=>SHARING?'On':'Not set up'}]],
   ['Notifications',[
     {k:'morn',l:'Morning summary',f:'Morning summary',ic:'bell',v:()=>morningOn()?fmtTime(morningTime()):'Off'},
@@ -4624,7 +4632,9 @@ function sgOpen(name,scroll){
   if(name&&scroll){const g=st.querySelector(`.sgp[data-sg="${name}"]`);if(g)requestAnimationFrame(()=>g.scrollIntoView({block:'start'}));}
 }
 // keep each row's current choice, switch and visibility up to date
-function sgSync(){
+function placeOpts(){const sg=document.getElementById('s-style'),o=document.getElementById('s-opts'),on=sg&&sg.querySelector(':scope>button.on');
+  if(on&&o&&on.nextElementSibling!==o)on.after(o);}
+function sgSync(){placeOpts();
   SROWS.forEach(([,R])=>R.forEach(r=>{const row=st.querySelector(`[data-srow="${r.k}"]`);if(!row)return;
     row.hidden=r.show?!r.show():!!(r.el&&r.el.hidden);
     if(r.v){const v=row.querySelector('.sv');if(v)v.textContent=r.v()||'';}
