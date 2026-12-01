@@ -143,6 +143,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 .task+.task::before{content:"";position:absolute;top:0;left:52px;right:0;height:1px;background:var(--line)}
 .grp{padding:calc(12px * var(--sp)) 14px 2px;font-size:calc(13px * var(--ts));font-weight:600;color:var(--muted);position:relative}
 .grp:not(:first-child){margin-top:4px;border-top:1px solid var(--line)}
+.grp.gl{padding:0;height:0;margin-top:0}
 .check{flex:none;width:calc(26px * var(--ts));height:calc(26px * var(--ts));border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;margin-top:-1px;transition:background .15s}
 /* bigger tap areas without changing the look (Apple suggests at least 44pt) */
 .check,.sec-h button,.wempty button,.more,.lrow button:not(.pswitch){position:relative}
@@ -2896,12 +2897,12 @@ function section(title,items,o,extra){
   // o.split names the pinned group a job sits in; a small label shows where each group starts
   // (only when there's more than one), so it's clear why a job won't drag past it.
   const K=o.split?items.map(o.split):[],show=new Set(K.filter(Boolean)).size>1;let last=null;
-  const rows=items.map((t,i)=>{let lab='';if(show&&K[i]&&K[i]!==last)lab=`<li class="grp">${GRP[K[i]]}</li>`;if(K[i])last=K[i];return lab+row(t,o);}).join('');
+  const rows=items.map((t,i)=>{let lab='';if(show&&K[i]&&K[i]!==last)lab=K[i]==='time'?`<li class="grp">${GRP[K[i]]}</li>`:i?'<li class="grp gl" aria-hidden="true"></li>':''; /* v1.44.6: Important / Everything else are just a line now; the star says which is important */if(K[i])last=K[i];return lab+row(t,o);}).join('');
   return `<section class="sec"><div class="sec-h"><h2>${title}</h2>${extra||''}</div><ul class="list">${rows}</ul></section>`;
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.44.5';
+const APPV='1.44.6';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
