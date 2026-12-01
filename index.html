@@ -136,9 +136,9 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 
 /* sections + tasks */
 .sec{margin-bottom:calc(24px * var(--sp))}
-.sec-h{display:flex;align-items:center;gap:10px;padding:0 4px 10px}
+.sec-h{display:flex;align-items:center;gap:8px;padding:0 4px 10px}
 .sec-h h2{margin:0;flex:none;font-size:calc(14px * var(--ts));font-weight:600;color:var(--muted)}
-.sec-h::after{content:"";flex:1;min-width:12px;height:1px;background:var(--line);order:1}
+.sec-h::after{content:"";flex:1;min-width:6px;height:1px;background:var(--line);order:1}
 .sec-h>:not(h2){order:2;flex:none}
 .sec-h.wopen{width:100%;text-align:left;font:inherit} /* v1.38.6: tap a Week day heading to open it */
 .wchev{display:flex;color:var(--muted);opacity:.7}
@@ -404,7 +404,8 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .addslot span{flex:1}
 .addslot i{width:38px;height:38px;border-radius:50%;background:var(--fab);color:#fff;display:grid;place-items:center;flex:none}
 .addslot i svg{width:18px;height:18px}
-.addslot{padding-right:4px} /* v1.44.1: the + sits right above the big + button, like Brain dump */
+.addslot{padding-right:7px;padding-top:0;padding-bottom:0;min-height:46px} /* v1.45.5: slimmer; the + still sits right above the big + button */
+.addslot i{width:32px!important;height:32px!important}.addslot i svg{width:15px;height:15px}
 /* compact: one line per job, tags on the right */
 :root[data-sp="compact"] .task{align-items:center}
 :root[data-sp="compact"] .task .body{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:3px}
@@ -4939,7 +4940,7 @@ const SROWS=[
     {k:'start',l:'Open app on',f:'Open app on',ic:'home',v:()=>segV('s-start'),intro:'Where '+BRAND.short+' opens, and where it goes back to after 10 minutes away.'},
     {k:'wk',l:'Week view',f:'Week view',ic:'week',v:()=>segV('s-wk'),intro:'Mon – Sun shows the whole week, including days already gone. Next 7 days always starts from today, with earlier days folded at the top.'},
     {k:'nudge',l:'Morning sort',sw:'nudge',ic:'sun',sub:'3 jobs from your brain dump to sort each morning'},
-    {k:'lite',l:'Lighter day',sw:'lite',ic:'feather',sub:'One tap on Today moves unstarred jobs to tomorrow'},
+    {k:'lite',l:'Lighter day',sw:'lite',ic:'feather',sub:'Starred jobs stay, the rest move to tomorrow'},
     {k:'tidy',l:'Tidy away finished jobs',f:'Tidy away finished jobs',ic:'tidy',v:()=>segV('s-tidy'),intro:'Ticked-off jobs stay on your list for a while so you can see what you’ve done. Choose when they’re cleared away for good.'},
     {k:'cel',l:'Celebration',f:'Celebration',ic:'party',v:()=>segV('s-cele')},
     {k:'bh',l:'Bank holidays',f:'Bank holidays',part:'bh',ic:'flag',v:()=>segV('s-bh'),show:()=>!document.getElementById('s-bhw').hidden},
