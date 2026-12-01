@@ -113,10 +113,12 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 .lighter-line{display:flex;align-items:center;justify-content:center;gap:6px;margin:-12px auto 24px;height:40px;padding:0 14px;font-size:14.5px;font-weight:600;color:var(--accent)}
 .lighter-line svg{width:15px;height:15px}
 .egrp{margin:2px 0 24px}
-.ecd{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:6px 16px 6px 14px;text-align:left;background:none}
-.ecd .ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
-.ecd .ic svg{width:16px;height:16px}.ecd .tx{flex:1;min-width:0}
-.ecd b{display:block;font-size:calc(14px * var(--ts));font-weight:600;color:var(--accent)}.ecd small{display:block;font-size:calc(12.5px * var(--ts));color:var(--muted);margin-top:1px}
+/* v1.45.2: the action rows line up with the jobs above: icon the size and place of a tick circle, label where job names start, icon centred on the label */
+.ecd{--ck:calc(26px * var(--ts));display:flex;align-items:flex-start;gap:12px;width:100%;padding:7px 12px 7px 14px;text-align:left;background:none}
+:root[data-sp="compact"] .ecd{--ck:calc(23px * var(--ts))}
+.ecd .ic{flex:none;width:var(--ck);height:var(--ck);border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.ecd .ic svg{width:55%;height:55%}.ecd .tx{flex:1;min-width:0}
+.ecd b{display:block;line-height:var(--ck);font-size:calc(14px * var(--ts));font-weight:600;color:var(--accent)}.ecd small{display:block;font-size:calc(12.5px * var(--ts));line-height:1.3;color:var(--muted)}
 .progress{margin-top:18px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
 .bar{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .35s ease}
@@ -2911,7 +2913,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.45.1';
+const APPV='1.45.2';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
