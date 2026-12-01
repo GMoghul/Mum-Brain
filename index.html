@@ -910,6 +910,72 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .tags svg{width:12px;height:12px}
 @keyframes wlblink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#welcome{transition:none}.wl-art .cur{animation:none}}
+
+/* v1.43.0: job sheet in the Settings style: cards of rows, pop-up menus, the phone's own date and time wheels */
+#editor .sheet{background:var(--bg)}
+#editor .f-title,#editor .f-note{background:var(--solid);border-radius:16px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04)}
+#editor .f-title:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent),0 4px 14px rgba(40,32,24,.04)}
+#editor .f-title.bad{box-shadow:inset 0 0 0 1.5px var(--warn)}
+#editor .sugg button{background:var(--solid);box-shadow:0 1px 2px rgba(40,32,24,.05)}
+.ecard{margin-top:16px;background:var(--solid);border-radius:20px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);overflow:hidden}
+#editor .ecard .field{margin:0;position:relative}
+#f-sharef:not([hidden]){display:contents}
+#editor .eb.sep::before,#editor .cl li+li::before,#editor .cl:not(:empty)+.cl-add::before{content:'';position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--line);z-index:1}
+.etop{display:flex;align-items:center;gap:14px;min-height:52px;padding:8px 16px 8px 14px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.etop:active{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.etop .sl>span{font-size:inherit;font-weight:inherit;color:inherit;margin:0}
+#editor .etop .sv{max-width:52%}
+#editor .etop .sv.on{color:var(--accent);font-weight:500}
+.etop.dim .sic,.etop.dim .stx,.etop.dim .sv{opacity:.45}
+.eov{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-width:0!important;opacity:0;border:0;margin:0;padding:0;-webkit-appearance:none;appearance:none;z-index:1;cursor:pointer}
+.eclr{position:relative;z-index:2;flex:none;width:24px;height:24px;border-radius:50%;background:var(--bg);color:var(--muted);font-size:17px;line-height:1;display:grid;place-items:center;padding:0;margin-left:-4px}
+.eclr[hidden]{display:none}
+.etop .eclr:not([hidden])+.schev{display:none}
+#editor .etop .more{margin:0;position:relative;z-index:2;font-size:14px}
+#editor .eb>.row,#editor .eb>.newlist,#editor #f-days,#editor #f-colors,#editor #f-more{margin:0 16px 14px 60px}
+#editor .eb>.row{gap:8px}
+#editor .eb>.row .opt{height:38px;padding:0 14px;border-radius:12px;font-size:15px}
+#f-date-w{border-radius:12px;overflow:hidden}
+#editor #f-date-w>span{display:flex;position:relative;inset:auto;height:38px;padding:0 14px;border-radius:12px;background:var(--bg);font-size:15px;color:var(--muted)}
+#editor #f-date-w.on>span{background:var(--accent-soft);color:var(--accent);font-weight:600}
+#editor #f-date-w>input{position:absolute;inset:0;width:100%;height:100%;min-width:0!important;opacity:0;-webkit-appearance:none;appearance:none}
+#editor #f-days{gap:5px}
+#editor #f-days button{height:36px;border-radius:11px;font-size:13px}
+#editor #f-colors{gap:7px;flex-wrap:nowrap}
+#editor #f-colors .sw{width:25px;height:25px;flex:none}
+#editor #f-colors .sw svg,#editor #f-more .sw svg{width:13px;height:13px}
+#editor #f-colors .sw.on,#editor #f-more .sw.on{box-shadow:0 0 0 2px var(--solid),0 0 0 3.5px var(--c)}
+#editor #f-more{margin-top:-4px;gap:8px}
+#editor #f-more .sw{width:26px;height:26px}
+#editor .cl{margin:0;padding:0}
+#editor .cl li{position:relative;gap:14px;min-height:50px;padding:4px 10px 4px 14px}
+#editor .cl .cbox{width:22px;height:22px;margin:0 5px;border-radius:50%;border:1.8px solid color-mix(in srgb,var(--muted) 60%,transparent)}
+#editor .cl .cbox.on{border-color:var(--accent)}
+#editor .cl input{padding:8px 0}
+.cl-add{position:relative}
+#editor .cl-add{align-items:center;gap:14px;min-height:52px;padding:8px 12px 8px 14px}
+#editor .cl-add input{height:36px;padding:0;background:none;border-radius:0}
+#editor .cl-add input::placeholder{color:var(--muted)}
+.eplus{flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;padding:0}
+#editor #f-ev{gap:14px;justify-content:flex-start;padding:9px 16px 9px 14px;border-radius:0;background:none;min-height:52px}
+#editor #f-ev>span:not(.sic){flex:1;min-width:0}
+#editor #f-ev b{font-size:16px;font-weight:400}
+#editor #f-ev small{font-size:12.5px;margin-top:2px;line-height:1.3}
+#editor #f-ev i{width:50px;height:30px;border-radius:15px}
+#editor #f-ev i::after{top:2px;left:2px;width:26px;height:26px}
+#editor #f-ev.on i::after{transform:translateX(20px)}
+.estar{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 16px 8px 14px;text-align:left;background:none;color:var(--ink)}
+#editor .ecard .rep-hint{margin:0 16px 12px 60px}
+.emenu-w{position:fixed;inset:0;z-index:80}
+.emenu{position:absolute;width:240px;max-height:min(60vh,420px);overflow-y:auto;background:color-mix(in srgb,var(--solid) 94%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:16px;box-shadow:0 10px 40px rgba(40,32,24,.22),0 0 0 .5px rgba(0,0,0,.06);transform-origin:top right;animation:emIn .16s ease-out}
+@keyframes emIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.emenu button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:10px 16px;font-size:16px;color:var(--ink);text-align:left;border-top:.5px solid var(--line);background:none}
+.emenu button:first-child{border-top:0}
+.emenu button>span{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.emenu button.on::after{content:'';flex:none;width:6px;height:11px;border-right:2.2px solid var(--accent);border-bottom:2.2px solid var(--accent);transform:rotate(45deg);margin:-3px 4px 0 0}
+.emenu button:disabled{opacity:.4}
+.emenu button:active{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.efoot{margin:0;padding:10px 16px 12px;font-size:12.5px;line-height:1.35;color:var(--muted);border-top:.5px solid var(--line)}
 </style>
 </head>
 <body>
@@ -2821,7 +2887,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.42.1';
+const APPV='1.43.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3570,7 +3636,10 @@ fMore.innerHTML=MORE.map(c=>`<button class="sw" style="--c:${c}" data-color="${c
 function setMore(open){fMore.hidden=!open;moreBtn.setAttribute('aria-expanded',open);moreBtn.textContent=open?'Fewer colours':'More colours';}
 moreBtn.addEventListener('click',()=>setMore(fMore.hidden));
 document.getElementById('f-custom').addEventListener('input',e=>{draft.color=e.target.value.toUpperCase();paint();});
-fTime.addEventListener('change',()=>{draft.time=fTime.value||null;if(!draft.time){draft.alarm='none';draft.etime=null;}paint();});
+fTime.addEventListener('change',()=>{const was=draft.time;draft.time=fTime.value||null;if(!draft.time){draft.alarm='none';draft.etime=null;}
+  // v1.43.0: a job that's just been given a time gets the alarm you chose last
+  else if(!was&&(draft.alarm||'none')==='none'){const la=state.prefs&&state.prefs.lastAlarm;if(la&&la!=='none')draft.alarm=la;}
+  paint();});
 /* events: the Event switch, an end date for multi-day ones, a finish time, and a name for the colour */
 const fEv=document.getElementById('f-ev'),fEnd=document.getElementById('f-end'),fEtime=document.getElementById('f-etime');
 let cnEdit=null; // v1.37.1: colour names replaced by event groups (old names are left in prefs, unused)
@@ -3689,7 +3758,7 @@ function paint(){
   document.getElementById('alarm-hint').textContent=(!draft.time?'Set a time to add an alarm. ':'')+(NATIVE?'Alarms arrive as a notification, even when '+BRAND.short+' is closed. If your phone is on silent, it won\'t make a sound.':'Alarms only sound while '+BRAND.short+' is open on your screen.');
   paintShareFields();paintEvent();
   fStar.classList.toggle('on',!!draft.starred);
-  document.getElementById('f-star-txt').textContent=draft.starred?'Marked as important':'Mark as important';
+  edSync();
 }
 const fShareF=document.getElementById('f-sharef'),fDue=document.getElementById('f-due'),fOwn=document.getElementById('f-own');
 function paintShareFields(){
@@ -3840,6 +3909,176 @@ ed.addEventListener('click',e=>{
   paint();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&draft)closeEditor();});
+/* v1.43.0: the job sheet in the Settings style. The old buttons all stay (hidden) so the saving logic is untouched;
+   each row shows the choice and opens a small pop-up menu, or the phone's own date/time wheel, right where you tapped. */
+var ER=null;
+function edSync(){if(ER&&draft)ER.sync();}
+(function(){
+  const $=id=>document.getElementById(id);
+  const ic=(d,w)=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="${w||1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const CAL='<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>';
+  const EI={
+    check:ic('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+    ev:ic(CAL+'<circle cx="12" cy="15.5" r="2"/>'),
+    day:ic(CAL),
+    end:ic(CAL+'<path d="M9 15.5h6M13 13.5l2 2-2 2"/>'),
+    time:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    fin:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/>'),
+    bell:ic('<path d="M18 16V11a6 6 0 1 0-12 0v5l-2 2h16z"/><path d="M10 21h4"/>'),
+    rep:ic('<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>'),
+    until:ic('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+    list:ic('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
+    grp:ic('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>'),
+    due:ic(CAL+'<path d="M12 13v3l2 1"/>'),
+    who:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+    proj:ic('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+    col:ic('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.3-1.7-.4-1.1.3-2.3 1.5-2.3H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>'),
+    star:ic('<path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9L3.4 9.4l6-.7z"/>'),
+    plus:ic('<path d="M12 5.5v13M5.5 12h13"/>',2.2)};
+  const sheet=ed.querySelector('.sheet'),acts=sheet.querySelector('.actions');
+  const hold=document.createElement('div');hold.className='ehold';hold.hidden=true;sheet.appendChild(hold); // old buttons the rows still press
+  const stash=(...els)=>els.forEach(el=>el&&hold.appendChild(el));
+  const fieldOf=id=>$(id).closest('.field');
+  const lblOf=F=>F.querySelector(':scope>.lbl');
+  function top(F,icon,lbl,o){
+    o=o||{};const t=document.createElement('div');t.className='etop';
+    t.innerHTML=`<span class="sic">${EI[icon]}</span><span class="stx"><span class="sl"></span><span class="ssub" hidden></span></span>`
+      +(o.sv===false?'':'<span class="sv"></span>')+(o.clr?'<button type="button" class="eclr" aria-label="Clear">×</button>':'')+(o.menu||o.clr?'<i class="schev"></i>':'');
+    const sl=t.querySelector('.sl');
+    if(typeof lbl==='string')sl.textContent=lbl;else{lbl.className='';sl.appendChild(lbl);} // keeps ids like day-lbl, which the old code renames
+    if(o.menu){t.dataset.emenu=o.menu;t.setAttribute('role','button');t.tabIndex=0;}
+    F.classList.add('eb');F.prepend(t);return t;
+  }
+  function overlay(t,input){const w=input.parentNode;input.classList.add('eov');t.appendChild(input);if(w&&w.classList&&w.classList.contains('pick'))stash(w);
+    if(!NATIVE)input.addEventListener('click',()=>{try{input.showPicker()}catch(e){}});}
+  const card=id=>{const c=document.createElement('div');c.className='ecard';c.id=id;sheet.insertBefore(c,acts);return c;};
+
+  /* --- what: checklist and Event --- */
+  const clF=$('f-clf'),evF=$('f-evf');
+  stash(lblOf(clF));
+  const clAdd=clF.querySelector('.cl-add'),clBtn=$('cl-btn');
+  clAdd.insertAdjacentHTML('afterbegin',`<span class="sic">${EI.check}</span>`);
+  clIn.placeholder='Add a checklist item';
+  clBtn.className='eplus';clBtn.innerHTML=EI.plus;clBtn.setAttribute('aria-label','Add to the checklist');
+  clBtn.addEventListener('pointerdown',e=>{if(document.activeElement===clIn)e.preventDefault();}); // keeps the keyboard up
+  clBtn.addEventListener('click',()=>{if(!clIn.value.trim())clIn.focus();});
+  fEv.insertAdjacentHTML('afterbegin',`<span class="sic">${EI.ev}</span>`);
+  const cA=card('ec-what');cA.append(clF,evF);
+
+  /* --- when: day, ends, time, finishes, alarm, repeat, until --- */
+  const dayF=fieldOf('f-date');top(dayF,'day',$('day-lbl'),{sv:false});
+  const endF=$('f-endf'),endT=top(endF,'end',$('end-lbl'),{clr:true});endF.dataset.ek='end';
+  overlay(endT,fEnd);stash(...endF.querySelectorAll(':scope>.row,:scope>.rep-hint'));
+  const timeF=fieldOf('f-time'),timeT=top(timeF,'time',$('time-lbl'),{clr:true});timeF.dataset.ek='time';
+  overlay(timeT,fTime);
+  const ew=$('f-etime-w');
+  const finF=document.createElement('div');finF.className='field';finF.id='er-fin';finF.dataset.ek='fin';
+  const finT=top(finF,'fin','Finish time',{clr:true});overlay(finT,fEtime);stash(timeF.querySelector(':scope>.row'));ew.style.display='none';stash(ew);
+  const alF=fieldOf('f-alarm'),alT=top(alF,'bell',$('alarm-lbl'),{menu:'alarm'});stash($('f-alarm'),$('alarm-hint'));
+  const repF=fieldOf('f-rep'),repT=top(repF,'rep',lblOf(repF),{menu:'rep'});stash($('f-rep'),$('rep-hint'));
+  const unF=$('f-untilf'),unT=top(unF,'until',$('until-lbl'),{clr:true});unF.dataset.ek='until';
+  overlay(unT,$('f-until'));stash(unF.querySelector(':scope>.row'));
+  const cB=card('ec-when');cB.append(dayF,endF,timeF,finF,alF,repF,unF);
+
+  /* --- more: list, group, shared, project, colour, important --- */
+  const liF=fieldOf('f-lists'),liT=top(liF,'list',lblOf(liF),{menu:'list'});stash($('f-lists'));
+  const grF=$('f-grpf'),grHint=grF.querySelector(':scope>.rep-hint'),grT=top(grF,'grp',lblOf(grF),{menu:'grp'});stash($('f-grps'),grHint);
+  const shF=$('f-sharef');
+  const duF=fieldOf('f-due'),duT=top(duF,'due',$('due-lbl'),{clr:true});duF.dataset.ek='due';
+  overlay(duT,fDue);stash(duF.querySelector(':scope>.row'),$('due-hint'));
+  const owF=fieldOf('f-own'),owT=top(owF,'who',lblOf(owF),{menu:'own'});stash($('f-own'),$('own-hint'));
+  const prF=$('f-projf'),prT=top(prF,'proj',lblOf(prF),{menu:'proj'});stash($('f-projs'),$('proj-hint'));
+  const coF=fieldOf('f-colors'),coT=top(coF,'col',lblOf(coF),{sv:false});coT.appendChild(moreBtn);
+  const stF=$('f-starf');stF.classList.add('eb');
+  fStar.className='estar';fStar.innerHTML=`<span class="sic">${EI.star}</span><span class="stx"><span class="sl" id="f-star-txt">Mark as important</span></span><span class="ssw"><i></i></span>`;
+  fStar.setAttribute('role','switch');
+  const cC=card('ec-more');cC.append(liF,grF,shF,prF,coF,stF);
+  [clF,evF].forEach(F=>F.classList.add('eb'));
+
+  /* --- values --- */
+  function setV(t,txt,on,sub){
+    const v=t.querySelector('.sv');if(v){v.textContent=txt;v.classList.toggle('on',!!on);}
+    const c=t.querySelector('.eclr');if(c)c.hidden=!on;
+    const ss=t.querySelector('.ssub');if(ss){ss.textContent=sub||'';ss.hidden=!sub;}
+  }
+  const onTxt=(id,dflt)=>{const b=$(id).querySelector('button.on');return b?b.textContent.trim():dflt;};
+  const vis=el=>el.getClientRects().length>0;
+  function sync(){
+    const ev=evOn()&&!!draft.ev,t0=today();
+    // day: a picked date shows on its own button
+    const pk=!!draft.date&&draft.date!==t0&&draft.date!==addDays(t0,1),dw=$('f-date-w');
+    dw.classList.toggle('on',pk);dw.querySelector('span').textContent=pk?dayLabel(draft.date):'Pick a date';
+    $('time-lbl').textContent=ev&&draft.time?'Start time':'Time';
+    setV(timeT,draft.time?fmtTime(draft.time):(ev?'All day':'No time'),!!draft.time);
+    finF.hidden=!(ev&&draft.time);
+    setV(finT,draft.etime?fmtTime(draft.etime):'Optional',!!draft.etime);
+    setV(endT,draft.end?dayLabel(draft.end):'Same day',!!draft.end);
+    const ab=$('f-alarm').querySelector('button.on'),aOn=!!draft.time&&!!ab&&ab.dataset.alarm!=='none';
+    setV(alT,aOn?ab.textContent.trim():'None',aOn);alT.classList.toggle('dim',!draft.time);
+    const rep=isRep(draft);
+    setV(repT,draft.repeat==='days'?'Set days':onTxt('f-rep','Never'),rep,rep?$('rep-hint').textContent:'');
+    setV(unT,draft.until?dayLabel(draft.until):'No end',!!draft.until);
+    setV(liT,draft.list?onTxt('f-lists','Shared'):'None',false);
+    setV(grT,draft.grp?onTxt('f-grps',draft.grp):'None',false);
+    setV(duT,draft.due?dayLabel(draft.due):'No deadline',!!draft.due,$('due-hint').textContent);
+    setV(owT,onTxt('f-own','Anyone'),false);
+    setV(prT,draft.proj?onTxt('f-projs',''):'None',false,$('f-projs').children.length?'':$('proj-hint').textContent);
+    fStar.querySelector('.ssw').classList.toggle('on',!!draft.starred);fStar.setAttribute('aria-checked',String(!!draft.starred));
+    $('f-star-txt').textContent='Mark as important';
+    // separators between visible rows; a card with nothing in it is hidden
+    [cA,cB,cC].forEach(c=>{c.hidden=false;let n=0;
+      c.querySelectorAll(':scope>.field,:scope>#f-sharef>.field').forEach(F=>{const v=vis(F);F.classList.toggle('sep',v&&n>0);if(v)n++;});
+      c.hidden=!n;});
+  }
+  ER={sync};
+
+  /* --- clearing a date or time --- */
+  const CLR={time:()=>{draft.time=null;draft.alarm='none';draft.etime=null;},fin:()=>{draft.etime=null;},end:()=>{draft.end=null;},
+    until:()=>{delete draft.until;},due:()=>{draft.due=null;}};
+
+  /* --- pop-up menus --- */
+  let menuW=null,menuY=0;
+  function closeMenu(){if(menuW){menuW.remove();menuW=null;}}
+  const MENU={
+    alarm:()=>({btns:$('f-alarm').querySelectorAll('button'),foot:$('alarm-hint').textContent}),
+    rep:()=>({btns:$('f-rep').querySelectorAll('button')}),
+    list:()=>({btns:$('f-lists').querySelectorAll('button')}),
+    grp:()=>({btns:$('f-grps').querySelectorAll('button'),foot:grHint.textContent}),
+    own:()=>({btns:$('f-own').querySelectorAll('button'),foot:$('own-hint').textContent}),
+    proj:()=>({btns:$('f-projs').querySelectorAll('button'),foot:$('proj-hint').textContent})};
+  function openMenu(t){
+    closeMenu();menuY=sheet.scrollTop;const k=t.dataset.emenu,m=MENU[k]();
+    const B=[...m.btns].filter(b=>b.style.display!=='none');
+    if(!B.length)return;
+    menuW=document.createElement('div');menuW.className='emenu-w';
+    const items=B.map((b,i)=>{const tx=b.textContent.trim(),add=/^\+\s/.test(tx);
+      return `<button type="button" data-mi="${i}"${b.disabled?' disabled':''} class="${b.classList.contains('on')?'on':''}"><span>${add?esc(tx.replace(/^\+\s*/,''))+'…':b.innerHTML}</span></button>`;}).join('');
+    menuW.innerHTML=`<div class="emenu" role="menu">${items}${m.foot?`<p class="efoot">${esc(m.foot)}</p>`:''}</div>`;
+    document.body.appendChild(menuW);
+    const mu=menuW.firstChild,r=t.getBoundingClientRect(),vh=window.innerHeight,h=mu.offsetHeight;
+    mu.style.right=Math.max(12,window.innerWidth-r.right+12)+'px';
+    if(r.bottom+4+h<vh-16){mu.style.top=(r.bottom+4)+'px';}
+    else{mu.style.top=Math.max(16,r.top-4-h)+'px';mu.style.transformOrigin='bottom right';}
+    menuW.addEventListener('click',e=>{
+      const it=e.target.closest('[data-mi]');
+      if(it&&!it.disabled){const b=B[+it.dataset.mi];
+        if(k==='alarm'){state.prefs=state.prefs||{};state.prefs.lastAlarm=b.dataset.alarm;}
+        closeMenu();b.click();edSync();return;}
+      if(!e.target.closest('.emenu'))closeMenu();
+    });
+  }
+  sheet.addEventListener('scroll',()=>{if(menuW&&Math.abs(sheet.scrollTop-menuY)>8)closeMenu();},{passive:true});
+  ed.addEventListener('click',e=>{
+    const c=e.target.closest('.eclr');
+    if(c){e.preventDefault();const k=c.closest('[data-ek]').dataset.ek;CLR[k]();paint();return;}
+    const t=e.target.closest('.etop[data-emenu]');
+    if(t&&!e.target.closest('.more')){openMenu(t);return;}
+    setTimeout(edSync,0);
+  });
+  ed.addEventListener('keydown',e=>{if(e.key==='Enter')setTimeout(edSync,0);if((e.key==='Enter'||e.key===' ')&&e.target.matches('.etop[data-emenu]')){e.preventDefault();openMenu(e.target);}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuW){e.stopImmediatePropagation();closeMenu();}},true);
+  const oc=closeEditor;closeEditor=function(){closeMenu();oc();};
+})();
 
 /* ---------- project sheet: new, edit, use again ---------- */
 const ps=document.getElementById('psheet'),pName=document.getElementById('p-name'),pDue=document.getElementById('p-due');
