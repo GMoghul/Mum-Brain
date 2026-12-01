@@ -1002,6 +1002,9 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .emenu button:disabled{opacity:.4}
 .emenu button:active{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 .efoot{margin:0;padding:10px 16px 12px;font-size:12.5px;line-height:1.35;color:var(--muted);border-top:.5px solid var(--line)}
+
+/* v1.47.1: one-line things have rounded ends (capsules, like the iPhone's own tab bar); lists keep rounded corners */
+.quick,.addslot,.tabs,.tab,.nudge.mini,.wempty{border-radius:999px!important}
 </style>
 </head>
 <body>
@@ -2924,7 +2927,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.47.0';
+const APPV='1.47.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
