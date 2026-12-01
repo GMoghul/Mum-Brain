@@ -1006,11 +1006,12 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 /* v1.47.1: one-line things have rounded ends (capsules, like the iPhone's own tab bar); lists keep rounded corners */
 .quick,.addslot,.tabs,.tab,.nudge.mini,.wempty{border-radius:999px!important}
 
-/* v1.47.3: slim frosted header once the page title has scrolled away */
-#minibar{position:fixed;top:0;left:0;right:0;z-index:15;height:calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) + 52px);padding:max(env(safe-area-inset-top,0px),var(--sat0,0px)) 0 0 22px;display:flex;align-items:center;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:.5px solid var(--line);opacity:0;pointer-events:none;transition:opacity .18s}
-#minibar.on{opacity:1}
-#minibar b{font-family:var(--font-head);font-weight:400;font-size:21px;letter-spacing:var(--hls);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 170px)}
-.topbar.pinned{position:fixed!important;top:calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) + 26px)!important;transform:translateY(-50%) scale(.88);transform-origin:right center;z-index:16}
+/* v1.47.3: slim frosted header once the page title has scrolled away
+   v1.47.4: fades in with the scroll (no snap); icon pill keeps its size and just stops at the top */
+#minibar{position:fixed;top:0;left:0;right:0;z-index:15;height:calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) + 52px);padding:max(env(safe-area-inset-top,0px),var(--sat0,0px)) 0 0 22px;display:flex;align-items:center;pointer-events:none;--p:0}
+#minibar::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:.5px solid var(--line);opacity:calc(var(--p) * 1.6)}
+#minibar b{position:relative;font-family:var(--font-head);font-weight:400;font-size:21px;letter-spacing:var(--hls);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 170px);opacity:calc((var(--p) - .6) * 2.5);transform:translateY(calc((1 - var(--p)) * 8px))}
+.topbar.pinned{position:fixed!important;top:calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) + 26px)!important;right:var(--pinR,18px)!important;transform:translateY(-50%);z-index:16}
 </style>
 </head>
 <body>
@@ -2933,7 +2934,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.47.3';
+const APPV='1.47.4';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3672,24 +3673,38 @@ function render(){
 // v1.41.5: sit the icon pill level with the middle of the page heading, whatever the tab, font or text size
 function alignTopbar(){
   const tb=document.querySelector('.topbar');if(!tb||tb.hidden)return;
+  tb.classList.remove('pinned'); // v1.47.4: measure the pill where it naturally sits; miniBar() re-pins it straight after
   const h=[...document.querySelectorAll('.head h1,.today-head .dow,.mhead h1')].find(e=>e.offsetParent!==null);if(!h)return;
   const hr=h.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(!hr.height||!tr.height)return;
   const cur=parseFloat(getComputedStyle(tb).top)||0,want=cur+(hr.top+hr.height/2)-(tr.top+tr.height/2);
   if(Math.abs(want-cur)>.5)tb.style.top=want+'px';
 }
-window.addEventListener('resize',()=>alignTopbar());
-/* v1.47.3: once the big page title scrolls away, a slim frosted bar keeps the page name and the icon pill at the top */
-let _mb=null;
+window.addEventListener('resize',()=>{alignTopbar();miniBar();});
+/* v1.47.3: once the big page title scrolls away, a slim frosted bar keeps the page name and the icon pill at the top
+   v1.47.4: the bar and small title fade in step with the scroll as the big title slides under; the pill scrolls
+   up with the page and simply stops when it reaches the bar's middle (same size, no jump) */
+let _mb=null,_mbRaf=0;
 function miniBar(){
   if(!_mb){_mb=document.createElement('div');_mb.id='minibar';_mb.setAttribute('aria-hidden','true');_mb.innerHTML='<b></b>';(document.querySelector('main')||document.body).prepend(_mb);} // same layer as the icon pill
   const tb=document.querySelector('.topbar');
   const h=[...document.querySelectorAll('.head h1,.today-head .dow,.mhead h1')].find(e=>e.offsetParent!==null);
-  const on=!!h&&!ui.searching&&window.scrollY>12&&h.getBoundingClientRect().bottom<_mb.offsetHeight-6;
-  if(on)_mb.firstChild.textContent=h.textContent.trim();
-  _mb.classList.toggle('on',on);if(tb)tb.classList.toggle('pinned',on);
+  const barH=_mb.offsetHeight,sat=barH-52;
+  let p=0;
+  if(h&&!ui.searching&&window.scrollY>0){const r=h.getBoundingClientRect();p=Math.min(1,Math.max(0,(window.scrollY-4)/Math.max(1,r.height)));}
+  _mb.style.setProperty('--p',p.toFixed(3));
+  if(h)h.style.opacity=p?(1-p*1.4).toFixed(3):'';
+  if(p>0&&h&&_mb.firstChild.textContent!==h.textContent.trim())_mb.firstChild.textContent=h.textContent.trim();
+  if(!tb)return;
+  if(ui.searching||tb.hidden){tb.classList.remove('pinned');return;}
+  // where the pill's middle would be if it just scrolled with the page
+  const pinned=tb.classList.contains('pinned');
+  if(!pinned){const r=tb.getBoundingClientRect();tb._doc=r.top+window.scrollY+r.height/2;tb._r=window.innerWidth-r.right;}
+  if(tb._doc==null)return;
+  const pin=tb._doc-window.scrollY<=sat+26;
+  if(pin!==pinned){if(pin)tb.style.setProperty('--pinR',tb._r+'px');tb.classList.toggle('pinned',pin);}
 }
-window.addEventListener('scroll',()=>miniBar(),{passive:true});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>alignTopbar());
+window.addEventListener('scroll',()=>{if(!_mbRaf)_mbRaf=requestAnimationFrame(()=>{_mbRaf=0;miniBar();});},{passive:true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{alignTopbar();miniBar();});
 
 /* ---------- editor ---------- */
 const ed=document.getElementById('editor'),fTitle=document.getElementById('f-title'),fNote=document.getElementById('f-note'),
