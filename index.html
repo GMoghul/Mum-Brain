@@ -129,7 +129,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 .progress .lighter svg{width:15px;height:15px}
 
 /* quick add */
-.quick{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:16px;padding:6px 6px 6px 16px;box-shadow:var(--shadow);margin-bottom:26px}
+.quick{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:18px;padding:6px 6px 6px 14px;box-shadow:var(--shadow);margin-bottom:26px}
 .quick input{flex:1;border:0;background:none;outline:none;font-size:max(16px,calc(16px * var(--ts)));padding:10px 0;min-width:0}
 .quick input::placeholder{color:var(--muted)}
 .quick button{width:38px;height:38px;border-radius:50%;background:var(--fab);color:#fff;display:grid;place-items:center;flex:none}
@@ -143,8 +143,9 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 .sec-h.wopen{width:100%;text-align:left;font:inherit} /* v1.38.6: tap a Week day heading to open it */
 .wchev{display:flex;color:var(--muted);opacity:.7}
 .wchev svg{width:16px;height:16px}
-.sec-h .count{font-size:14px;color:var(--muted)}
-.sec-h button{font-size:14px;color:var(--accent);font-weight:500}
+.sec-h .count{font-size:calc(14px * var(--ts));color:var(--muted);min-width:0;text-align:right;line-height:1.3}
+.sec-h>.count{flex:0 1 auto} /* v1.45.4: a long hint wraps at large text sizes instead of running off the screen */
+.sec-h button{font-size:calc(14px * var(--ts));color:var(--accent);font-weight:500}
 .list{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
 .task{display:flex;align-items:flex-start;gap:12px;padding:calc(14px * var(--sp)) 12px calc(14px * var(--sp)) 14px;cursor:pointer;position:relative}
 .task+.task::before{content:"";position:absolute;top:0;left:52px;right:0;height:1px;background:var(--line)}
@@ -379,7 +380,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 /* filters */
 .filters{display:flex;gap:8px;overflow-x:auto;margin:-6px -18px 18px;padding:2px 18px 4px;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
-.fchip{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--surface);box-shadow:var(--shadow);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.fchip{flex:none;height:calc(34px * var(--ts));padding:0 14px;border-radius:calc(17px * var(--ts));background:var(--surface);box-shadow:var(--shadow);font-size:calc(14px * var(--ts));font-weight:500;display:inline-flex;align-items:center;gap:6px}
 .fchip.on{background:var(--accent-soft);color:var(--accent);font-weight:600} /* v1.41.5: soft theme colour (was black) */
 .fchip .pdot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
 .fchip.on .pdot{background:var(--accent)}
@@ -399,7 +400,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .newlist{display:flex;gap:8px;margin-top:10px}
 .newlist input{flex:1}
 /* dashed add line under the day's jobs */
-.addslot{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin:calc(10px - 24px * var(--sp)) 0 calc(24px * var(--sp));padding:6px 6px 6px 16px;border:0;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);color:var(--muted);font-size:calc(16px * var(--ts));text-align:left} /* v1.45.3: follows Text size, like job names. v1.41.6: matches the add-a-job box on Brain dump (was a dashed box) */
+.addslot{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin:calc(10px - 24px * var(--sp)) 0 calc(24px * var(--sp));padding:6px 6px 6px 14px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);color:var(--muted);font-size:calc(16px * var(--ts));text-align:left} /* v1.45.3: follows Text size, like job names. v1.41.6: matches the add-a-job box on Brain dump (was a dashed box) */
 .addslot span{flex:1}
 .addslot i{width:38px;height:38px;border-radius:50%;background:var(--fab);color:#fff;display:grid;place-items:center;flex:none}
 .addslot i svg{width:18px;height:18px}
@@ -424,7 +425,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .wday{margin-bottom:calc(14px * var(--sp));border-radius:18px;transition:background .15s,box-shadow .15s}
 .wday.wover{background:var(--accent-soft);box-shadow:0 0 0 6px var(--accent-soft)}
 .wday.wover .sec-h h2{color:var(--accent)}
-.whint{margin:-4px 0 12px;font-size:13px;color:var(--muted);text-align:right}
+.whint{margin:-4px 0 12px;font-size:calc(13px * var(--ts));color:var(--muted);text-align:right}
 .wearly{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 calc(14px * var(--sp));padding:10px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);color:var(--muted);font-size:14px;font-weight:600}
 .wearly svg{transition:transform .2s}
 .wearly[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -440,8 +441,8 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .wday .sec-h h2{display:flex;align-items:center;gap:8px}
 .wday.is-today .sec-h h2{color:var(--accent)}
 .wday .dot-today{width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.wempty{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;color:var(--muted);font-size:14px}
-.wempty button{color:var(--accent);font-weight:600;font-size:14px}
+.wempty{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:10px 14px;color:var(--muted);font-size:calc(14px * var(--ts))}
+.wempty button{color:var(--accent);font-weight:600;font-size:calc(14px * var(--ts))}
 /* v1.41.7: faint grey + on empty days so it's clear you can tap to add */
 .wempty .wplus{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;color:color-mix(in srgb,var(--muted) 75%,transparent);background:var(--bg);margin:-4px -2px -4px 8px}
 :root[data-sp="compact"] .wempty .wplus{margin-right:5px} /* v1.43.8: lines up with the right edge of the tags */
@@ -593,19 +594,19 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .dragging.settle{transition:transform .16s ease,box-shadow .16s,scale .16s;scale:1;box-shadow:none}
 .task.dragging::before,.task.dragging+.task::before{opacity:0}
 body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
-.sec-h .hint{font-size:13px;color:var(--muted);font-weight:400}
+.sec-h .hint{font-size:calc(13px * var(--ts));color:var(--muted);font-weight:400}
 .field>.lbl.lbl-row{display:flex;align-items:baseline;justify-content:space-between}
 .lbl-btn{font-size:14px;font-weight:500;color:var(--accent)}
-.nudge{background:var(--accent-soft);border-radius:18px;padding:16px 16px 8px;margin-bottom:22px}
+.nudge{background:var(--accent-soft);border-radius:18px;padding:16px 16px 8px 14px;margin-bottom:22px}
 .nudge-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.nudge-h b{font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(18px * var(--hs, 1));font-weight:400} /* v1.44.2: heading font, not bold */
-.nudge-h button{flex:none;font-size:14px;color:var(--muted)}
+.nudge-h b{font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(18px * var(--hs, 1) * var(--ts));font-weight:400} /* v1.44.2: heading font, not bold */
+.nudge-h button{flex:none;font-size:calc(14px * var(--ts));color:var(--muted)}
 .nudge-btns{flex:none;display:flex;gap:14px}
 .nudge-h .nh-hide{color:var(--accent);font-weight:600}
 .nudge.mini{padding:0;margin:-8px 0 20px}
-.nudge-line{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;text-align:left}
-.nudge-line b{flex:1;min-width:0;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(17.5px * var(--hs, 1));font-weight:400}
-.nudge-line span{flex:none;font-size:14px;font-weight:600;color:var(--accent)}
+.nudge-line{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px 12px 14px;text-align:left}
+.nudge-line b{flex:1;min-width:0;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(17.5px * var(--hs, 1) * var(--ts));font-weight:400}
+.nudge-line span{flex:none;font-size:calc(14px * var(--ts));font-weight:600;color:var(--accent)}
 .nudge .x{flex:none;width:32px;height:32px;margin-left:auto;border-radius:9px;color:var(--muted);font-size:20px;line-height:1}
 .nudge p{margin:3px 0 8px;font-size:14px;color:var(--muted)}
 .nudge ul{list-style:none;margin:0;padding:0}
@@ -797,7 +798,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 #settings .sheet.paging{min-height:min(86vh,calc(100% - 40px))}
 .st-lead{margin:-4px 2px 4px;font-size:15px;color:var(--muted)}
 .sgp h3{margin:24px 4px 8px;padding-left:16px;font-size:15px;font-weight:600;color:var(--muted)} /* v1.44.3: iPhone-style section headings */
-.scard{background:var(--solid);border-radius:20px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);overflow:hidden}
+.scard{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);overflow:hidden}
 .setrow{display:flex;align-items:center;gap:14px;min-height:54px;padding:9px 16px 9px 14px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .setrow:active{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .setrow+.setrow::before{content:'';position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--line)}
@@ -931,11 +932,11 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 
 /* v1.43.0: job sheet in the Settings style: cards of rows, pop-up menus, the phone's own date and time wheels */
 #editor .sheet{background:var(--bg)}
-#editor .f-title,#editor .f-note{background:var(--solid);border-radius:16px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04)}
+#editor .f-title,#editor .f-note{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04)}
 #editor .f-title:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent),0 4px 14px rgba(40,32,24,.04)}
 #editor .f-title.bad{box-shadow:inset 0 0 0 1.5px var(--warn)}
 #editor .sugg button{background:var(--solid);box-shadow:0 1px 2px rgba(40,32,24,.05)}
-.ecard{margin-top:16px;background:var(--solid);border-radius:20px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);overflow:hidden}
+.ecard{margin-top:16px;background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);overflow:hidden}
 #editor .ecard .field{margin:0;position:relative}
 #f-sharef:not([hidden]){display:contents}
 #editor .eb.sep::before,#editor .cl li+li::before,#editor .cl-add+.cl li:first-child::before{content:'';position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--line);z-index:1}
@@ -2913,7 +2914,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.45.3';
+const APPV='1.45.4';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
