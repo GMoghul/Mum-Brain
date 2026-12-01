@@ -783,7 +783,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 #settings .sheet{background:var(--bg)}
 #settings .sheet.paging{min-height:min(86vh,calc(100% - 40px))}
 .st-lead{margin:-4px 2px 4px;font-size:15px;color:var(--muted)}
-.sgp h3{margin:24px 4px 10px;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(19px * var(--hs));font-weight:600}
+.sgp h3{margin:24px 4px 8px;padding-left:16px;font-size:15px;font-weight:600;color:var(--muted)} /* v1.44.3: iPhone-style section headings */
 .scard{background:var(--solid);border-radius:20px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);overflow:hidden}
 .setrow{display:flex;align-items:center;gap:14px;min-height:54px;padding:9px 16px 9px 14px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .setrow:active{background:color-mix(in srgb,var(--ink) 4%,transparent)}
@@ -2897,7 +2897,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.44.2';
+const APPV='1.44.3';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
