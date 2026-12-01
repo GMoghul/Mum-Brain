@@ -823,6 +823,11 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .paging .pg-on>.lbl:first-child,.paging .pg-on>.pg-dup{display:none}
 .paging[data-part="bh"] #s-grpw,.paging[data-part="grp"] #s-bhw{display:none!important}
 .paging[data-part="grp"] #s-grpw>.lbl{display:none}
+.siri-card{border-radius:16px;padding:13px 15px;margin:0 0 10px;background:var(--accent-soft)} /* v1.46.2 Settings › Siri & Shortcuts */
+.siri-card b{display:block;font-size:calc(16px * var(--ts));color:var(--ink);line-height:1.3}
+.siri-card b::before{content:'“'}.siri-card b::after{content:'”'}
+.siri-card small{display:block;margin-top:4px;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.4}
+.siri-tip{margin:14px 4px 0;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.45}
 .pg-intro{margin:4px 4px 14px;font-size:15px;color:var(--muted);line-height:1.45}
 .paging .seg.vlist{display:flex;flex-direction:column;background:none;padding:0;gap:0;margin:-8px -16px}
 .paging .seg.vlist>button{height:auto;min-height:50px;padding:0 16px;border-radius:0;display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:16px;font-weight:400;color:var(--ink);background:none;box-shadow:none;position:relative}
@@ -1358,6 +1363,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
       <div class="row" id="bdr-own" hidden style="margin-top:8px"><input type="time" class="f-date" id="bdr-at" aria-label="Brain dump reminder time" style="width:124px"></div>
       <div class="rep-hint" id="bdr-hint"></div>
     </div>
+    <div class="field" id="siri-field" hidden><span class="lbl">Siri &amp; Shortcuts</span><div id="siri-box"></div></div>
     <div class="field"><span class="lbl">Tidy away finished jobs</span>
       <div class="seg" id="s-tidy" style="grid-template-columns:repeat(4,1fr)"><button data-tidy="off">Never</button><button data-tidy="3">3 days</button><button data-tidy="7">1 week</button><button data-tidy="30">1 month</button></div>
       <div class="rep-hint">Ticked-off jobs are cleared this long after you finish them.</div>
@@ -1444,6 +1450,7 @@ const BRAND={
   backupPrefix:'Mum-Brain-backup-',    // start of backup file names
   egJob:'Book dentist',                // New job box example
   egQuick:'Dentist Fri 3pm',           // Quick-add box example
+  egSiri:'Dentist Friday 3pm',         // v1.46.2 spoken example in Settings › Siri & Shortcuts
   egEvent:'Swimming lesson',           // New event box example (v1.34.0 events)
   egGroup:'Kids',                      // New event group example (v1.37.0 Events calendar)
   egProject:'Camping trip',            // New project name example
@@ -2917,7 +2924,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.46.1';
+const APPV='1.46.2';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4928,6 +4935,7 @@ const SI={chat:SICO('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 
   cloud:SICO('<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>'),
   heart:SICO('<path d="M20.5 8.5a5 5 0 0 0-8.5-3.5 5 5 0 0 0-8.5 3.5c0 5 8.5 11 8.5 11s8.5-6 8.5-11z"/>'),
   play:SICO('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>'),
+  mic:SICO('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
   hello:SICO('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>')};
 const AB_ICONS=['brain','bulb','layers','heart','ring','book'];
 Object.assign(SI,{bulb:SICO('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
@@ -4959,6 +4967,7 @@ const SROWS=[
   ['Notifications',[
     {k:'morn',l:'Morning summary',f:'Morning summary',ic:'bell',v:()=>morningOn()?fmtTime(morningTime()):'Off'},
     {k:'bdr',l:'Brain dump reminder',f:'Brain dump reminder',ic:'brain',v:()=>{const m=segV('s-bdr');return m==='Pick a time'?fmtTime(bdrTime()||'21:00'):m;}}]],
+  ['Siri & Shortcuts',[{k:'siri',l:'Siri & Shortcuts',f:'Siri & Shortcuts',ic:'mic',intro:'Nothing to switch on. Siri already knows these, so just say:'}]],
   ['Backup',[{k:'bk',l:'Backup',f:'Backup',ic:'cloud',v:()=>document.getElementById('icb-box').hidden?'':'iCloud '+(segV('s-icb')==='On'?'on':'off')}]],
   ['Help & about',[
     {k:'about',l:'About '+BRAND.short+' & support',ic:'heart',click:'ab-open'},
@@ -5093,6 +5102,12 @@ function paintSettings(){
   document.querySelectorAll('[data-wkv]').forEach(b=>b.classList.toggle('on',b.dataset.wkv===(P.wkv||'cal')));
   document.getElementById('morn-field').hidden=!NATIVE;
   document.getElementById('bdr-field').hidden=!NATIVE;
+  /* v1.46.2: Settings › Siri & Shortcuts shows the two built-in Siri phrases (SiriIntents.swift); app only */
+  document.getElementById('siri-field').hidden=!NATIVE;
+  document.getElementById('siri-box').innerHTML=`<div class="siri-card"><b>Hey Siri, add to ${esc(BRAND.short)}</b><small>Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
+    <div class="siri-card"><b>Hey Siri, what’s on today in ${esc(BRAND.short)}?</b><small>Siri reads out today’s events and the jobs still to do.</small></div>
+    <p class="siri-tip">Jobs you add with Siri appear when you next open the app.</p>
+    <p class="siri-tip">Got an Action Button? Go to iPhone Settings › Action Button › Shortcut › ${esc(BRAND.short)} › Add a job, for one-press adding. Both are also in the Shortcuts app.</p>`;
   if(NATIVE){const bm=bdrMode();document.querySelectorAll('[data-bdr]').forEach(b=>b.classList.toggle('on',b.dataset.bdr===bm));
     document.getElementById('bdr-own').hidden=bm!=='own';document.getElementById('bdr-at').value=bdrTime()||'21:00';}
   if(NATIVE){document.querySelectorAll('[data-morn]').forEach(b=>b.classList.toggle('on',b.dataset.morn===(P.morn||'on')));const mt=document.getElementById('morn-at');mt.value=morningTime();mt.disabled=!morningOn();paintNotifHint();
