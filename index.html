@@ -587,13 +587,13 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .lbl-btn{font-size:14px;font-weight:500;color:var(--accent)}
 .nudge{background:var(--accent-soft);border-radius:18px;padding:16px 16px 8px;margin-bottom:22px}
 .nudge-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.nudge-h b{font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(17px * var(--hs, 1));font-weight:600}
+.nudge-h b{font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(18px * var(--hs, 1));font-weight:400} /* v1.44.2: heading font, not bold */
 .nudge-h button{flex:none;font-size:14px;color:var(--muted)}
 .nudge-btns{flex:none;display:flex;gap:14px}
 .nudge-h .nh-hide{color:var(--accent);font-weight:600}
 .nudge.mini{padding:0;margin:-8px 0 20px}
 .nudge-line{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;text-align:left}
-.nudge-line b{flex:1;min-width:0;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(16px * var(--hs, 1));font-weight:600}
+.nudge-line b{flex:1;min-width:0;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(17.5px * var(--hs, 1));font-weight:400}
 .nudge-line span{flex:none;font-size:14px;font-weight:600;color:var(--accent)}
 .nudge .x{flex:none;width:32px;height:32px;margin-left:auto;border-radius:9px;color:var(--muted);font-size:20px;line-height:1}
 .nudge p{margin:3px 0 8px;font-size:14px;color:var(--muted)}
@@ -1533,6 +1533,11 @@ document.title=BRAND.name;
 const GRIP='<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.4"/><circle cx="10.5" cy="3.5" r="1.4"/><circle cx="5.5" cy="8" r="1.4"/><circle cx="10.5" cy="8" r="1.4"/><circle cx="5.5" cy="12.5" r="1.4"/><circle cx="10.5" cy="12.5" r="1.4"/></svg>';
 (function(){
 const KEY='todo-app-v1';
+/* v1.44.2: the 'Hold a job…' hints show for the first week, and come back for a week after a month away (kept on this phone only) */
+function hintsOn(){try{const f=localStorage.getItem(KEY+'-hint0');return !f||(Date.now()-Number(f))<7*864e5;}catch(e){return true;}}
+function hintsTouch(){try{const now=Date.now(),last=Number(localStorage.getItem(KEY+'-lastopen')||0),f=localStorage.getItem(KEY+'-hint0');
+  if(!f||(last&&now-last>=30*864e5))localStorage.setItem(KEY+'-hint0',String(now));localStorage.setItem(KEY+'-lastopen',String(now));}catch(e){}}
+hintsTouch();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')hintsTouch();});
 {const set=(id,a,v)=>{const e=document.getElementById(id);if(e)e[a]=v;};
  set('f-title','placeholder','Type your job here, e.g. '+BRAND.egJob);
  set('p-name','placeholder','Project name, e.g. '+BRAND.egProject);
@@ -2892,7 +2897,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.44.1';
+const APPV='1.44.2';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -2968,7 +2973,7 @@ function renderDump(){
   if(!undated.length&&!sched.length&&!reps.length&&!done.length){
     h+=`<div class="empty"><strong>Nothing here yet${ui.filter===STAR?' starred':ui.filter?' in '+esc(listName(ui.filter)):''}</strong>Type anything on your mind above. You can give it a day, a colour or a repeat whenever you like.</div>`;
   }
-  h+=section('No day yet',undated,{showDay:false,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
+  h+=section('No day yet',undated,{showDay:false,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1&&hintsOn()?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
   if(sched.length){
     const open=ui.showSched;
     h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${open}">${open?'Hide':'Show'}</button></div>${open?`<ul class="list">${sched.map(t=>row(t,{showDay:true})).join('')}</ul>`:''}</section>`;
@@ -3387,7 +3392,7 @@ function renderProject(p){
   if(st.total&&st.done===st.total)h+=`<div class="pfin"><span><b>All done!</b>Archive it now – you can use it again any time.</span><button data-act="parchive" data-id="${p.id}">Archive</button></div>`;
   h+=`<div class="quick"><input id="quick" placeholder="Add a job to ${esc(p.name)}…" autocomplete="off" enterkeyhint="done" aria-label="Add a job to ${esc(p.name)}"><button data-act="quick" aria-label="Add">${I.plus}</button></div>`;
   if(!J.length)h+=`<div class="empty"><strong>Nothing in here yet</strong>Add every job this needs above. Give each one a day when you're ready and it'll show on Today and Week with this project's tag.</div>`;
-  h+=section('No day yet',undated,{showDay:false,inProj:true,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
+  h+=section('No day yet',undated,{showDay:false,inProj:true,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1&&hintsOn()?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
   if(sched.length)h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${ui.showSched}">${ui.showSched?'Hide':'Show'}</button></div>${ui.showSched?`<ul class="list">${sched.map(t=>row(t,{showDay:true,inProj:true})).join('')}</ul>`:''}</section>`;
   if(reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Repeating</h2><button data-act="togrep" aria-expanded="${ui.showRep}">${ui.showRep?'Hide':'Show'}</button></div>${ui.showRep?`<ul class="list">${reps.map(t=>row(t,{ctx:occurs(t,t0)?t0:null,inProj:true})).join('')}</ul>`:''}</section>`;
   if(done.length)h+=`<section class="sec"><div class="sec-h"><h2>Done (${done.length})</h2><button data-act="showdone">${ui.showDone?'Hide':'Show'}</button></div>${ui.showDone?`<ul class="list">${done.map(t=>row(t,{showDay:true,inProj:true})).join('')}</ul>`:''}</section>`;
@@ -3507,7 +3512,7 @@ function renderToday(){
   if(overdue.length>3&&!ui.showEarlier)h+=`<button class="earlier-line" data-act="togearlier" aria-expanded="false"><b>${overdue.length} still to do from earlier</b><span>Show</span></button>`;
   else h+=section('Still to do from earlier',overdue,{showDay:true,back:true},overdue.length>3?`<button class="earlier-btn" data-act="togearlier" aria-expanded="true">Hide</button>`:'');
   const canMove=list.some(t=>!isRep(t)&&!isEv(t)&&!isDone(t,dayS));
-  if(list.length)h+=section(isT?'Today':'Jobs',list,{ctx:dayS,drag:true,dg:t=>`${isDone(t,dayS)?1:0}${t.starred?1:0}${t.time||''}`,split:t=>isDone(t,dayS)?null:t.time?'time':t.starred?'imp':'rest'},canMove?`<span class="count"><span class="hint">Hold a job and swipe to move to another day</span></span>`:'');
+  if(list.length)h+=section(isT?'Today':'Jobs',list,{ctx:dayS,drag:true,dg:t=>`${isDone(t,dayS)?1:0}${t.starred?1:0}${t.time||''}`,split:t=>isDone(t,dayS)?null:t.time?'time':t.starred?'imp':'rest'},canMove&&hintsOn()?`<span class="count"><span class="hint">Hold a job and swipe to move to another day</span></span>`:'');
   if(list.length)h+=`<button class="addslot" data-act="addto" data-date="${dayS}"><span>Add a job for ${isT?'today':'this day'}…</span><i>${I.plus}</i></button>`;
   const left=isT?overdue.length+list.filter(t=>!isRep(t)&&!t.done).length:0;
   if(left)h+=`<button class="roll" data-act="roll">${I.right}Move ${left} unfinished to tomorrow</button>`;
@@ -3570,7 +3575,7 @@ function renderWeek(){
     ${thisW?'':`<button class="pill sm" data-act="wtoday">This week</button>`}
     <button class="navbtn" data-act="wprev" aria-label="Previous week">${I.left}</button>
     <button class="navbtn" data-act="wnext" aria-label="Next week">${I.right}</button></div></header>${filterBar()}${evFilter()}`;
-  if(state.tasks.some(t=>vis(t)&&!isEv(t)&&!isRep(t)&&t.date&&t.date>=w0&&t.date<=w6))h+=`<p class="whint">Hold a job and swipe to move to another day or week</p>`;
+  if(hintsOn()&&state.tasks.some(t=>vis(t)&&!isEv(t)&&!isRep(t)&&t.date&&t.date>=w0&&t.date<=w6))h+=`<p class="whint">Hold a job and swipe to move to another day or week</p>`;
   if(weekRoll()&&thisW){
     // the 6 days before today, so the full 7-day stretch (and what got ticked off) is still in reach
     const past=[];let nd=0;
