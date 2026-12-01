@@ -618,7 +618,9 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .chip.c-proj{color:color-mix(in srgb,var(--pc) 70%,var(--ink));background:color-mix(in srgb,var(--pc) 14%,var(--solid))}
 /* v1.34.0 events: a colour bar where the tick ring would be, on top of each day with the jobs underneath */
 .task.ev .evbar{flex:none;width:calc(26px * var(--ts));height:calc(26px * var(--ts));display:grid;place-items:center;margin-top:-1px}
-.task.ev .evbar::before{content:"";width:100%;height:100%;border-radius:50%;background:var(--c)} /* v1.35.4: a filled circle the same size as the tick ring */
+/* v1.44.4: a soft round calendar icon tinted with the event colour (was a filled circle, which looked like a ticked box) */
+.task.ev .evbar{border-radius:50%;background:color-mix(in srgb,var(--c) 20%,var(--solid));color:color-mix(in srgb,var(--c) 80%,var(--ink))}
+.task.ev .evbar svg{width:58%;height:58%}
 :root[data-sp="compact"] .task.ev .evbar{width:calc(23px * var(--ts));height:calc(23px * var(--ts));margin-top:0}
 .task.ev.past{opacity:.55}
 .wday .evlist+.list{margin-top:8px}
@@ -2694,6 +2696,8 @@ function evWhen(t,s){
   if(e&&s===e)return b?'Until '+b:'All day';
   return a?a+(b?' – '+b:''):'All day';
 }
+const EV_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  EV_FLAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
 function evRow(t,o){
   const c=hex(t.color),s=o.ctx||null,e=evEnd(t),t0=today();
   let chips='';
@@ -2706,8 +2710,8 @@ function evRow(t,o){
   if(t.list===SHARED&&(!ui.filter||ui.filter===STAR))chips+=`<span class="chip c-list">${I.people}<span class="ct">${esc(listName(SHARED))}</span></span>`;
   const past=isRep(t)?(s&&s<t0):evLast(t)<t0;
   const star=t.starred?`<button class="star on" data-act="star" data-id="${t.id}" aria-label="Unmark as important">${I.star}</button>`:'';
-  if(t.bh)return `<li class="task ev bh${past?' past':''}"><span class="evbar" style="--c:${c}" aria-hidden="true"></span><div class="body"><div class="title">${esc(t.title)}</div><div class="chips"><span class="chip"><span class="ct">Bank holiday</span></span></div></div></li>`;
-  return `<li class="task ev${past?' past':''}" data-open="${t.id}"${o&&o.ctx&&isRep(t)?` data-occ="${o.ctx}"`:''}${o.edrag?` data-edrag="${t.id}"`:''}><span class="evbar" style="--c:${c}" aria-hidden="true"></span>
+  if(t.bh)return `<li class="task ev bh${past?' past':''}"><span class="evbar" style="--c:${c}" aria-hidden="true">${EV_FLAG}</span><div class="body"><div class="title">${esc(t.title)}</div><div class="chips"><span class="chip"><span class="ct">Bank holiday</span></span></div></div></li>`;
+  return `<li class="task ev${past?' past':''}" data-open="${t.id}"${o&&o.ctx&&isRep(t)?` data-occ="${o.ctx}"`:''}${o.edrag?` data-edrag="${t.id}"`:''}><span class="evbar" style="--c:${c}" aria-hidden="true">${EV_CAL}</span>
     <div class="body"><div class="title">${esc(t.title)}</div>${t.note?`<div class="note">${esc(t.note.split('\n')[0])}</div>`:''}<div class="chips">${chips}</div></div>${star}${o.edrag?`<span class="grip" aria-label="Drag to reorder">${GRIP}</span>`:''}</li>`;
 }
 /* v1.40.0: UK bank holidays (Settings › General › Events). Built in from gov.uk for 2026–2028; the app also
@@ -2897,7 +2901,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.44.3';
+const APPV='1.44.4';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
