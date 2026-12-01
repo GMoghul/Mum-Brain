@@ -2907,7 +2907,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.44.7';
+const APPV='1.44.8';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4173,7 +4173,7 @@ document.getElementById('fab').addEventListener('click',()=>{
   const L=newDefaults();
   if(ui.searching)openEditor(null,{});
   else if(ui.tab==='today')openEditor(null,Object.assign(L,{date:ui.day}));
-  else if(ui.tab==='month'&&calMode())newEvent(ui.sel);
+  // v1.44.8: the big + always starts a job (event switch off, checklist there), even in Month's Events view
   else if(ui.tab==='month')openEditor(null,Object.assign(L,{date:ui.sel}));
   else if(ui.tab==='week'){const t0=today();openEditor(null,Object.assign(L,{date:(t0>=ui.week&&t0<=addDays(ui.week,6))?t0:ui.week}));}
   else if(ui.filter===PROJ&&!ui.proj)openPSheet('new');
