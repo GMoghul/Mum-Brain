@@ -2741,7 +2741,7 @@ function dayEvents(s){
 }
 function evSection(s,title){
   const L=dayEvents(s);if(!L.length)return'';
-  return `<section class="sec evsec"><div class="sec-h"><h2>${title||'Events'}</h2><span class="count">${L.length}</span></div><ul class="list">${L.map(t=>evRow(t,{ctx:s})).join('')}</ul></section>`;
+  return `<section class="sec evsec"><div class="sec-h"><h2>${title||'Events'}</h2></div><ul class="list">${L.map(t=>evRow(t,{ctx:s})).join('')}</ul></section>`;
 }
 const evFilter=()=>evOn()&&state.tasks.some(t=>isEv(t)&&t.list===SHARED)&&(!ui.filter)
   ?`<div class="evf seg seg3" role="group" aria-label="Which events to show">${[['all','All'],['mine','Mine'],['shared','Shared']].map(([k,n])=>`<button class="${(ui.evf||'all')===k?'on':''}" data-act="evf" data-evf="${k}">${n}</button>`).join('')}</div>`:'';
@@ -2884,11 +2884,11 @@ function section(title,items,o,extra){
   // (only when there's more than one), so it's clear why a job won't drag past it.
   const K=o.split?items.map(o.split):[],show=new Set(K.filter(Boolean)).size>1;let last=null;
   const rows=items.map((t,i)=>{let lab='';if(show&&K[i]&&K[i]!==last)lab=`<li class="grp">${GRP[K[i]]}</li>`;if(K[i])last=K[i];return lab+row(t,o);}).join('');
-  return `<section class="sec"><div class="sec-h"><h2>${title}</h2>${extra||`<span class="count">${items.length}</span>`}</div><ul class="list">${rows}</ul></section>`;
+  return `<section class="sec"><div class="sec-h"><h2>${title}</h2>${extra||''}</div><ul class="list">${rows}</ul></section>`;
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.43.4';
+const APPV='1.43.5';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -2964,10 +2964,10 @@ function renderDump(){
   if(!undated.length&&!sched.length&&!reps.length&&!done.length){
     h+=`<div class="empty"><strong>Nothing here yet${ui.filter===STAR?' starred':ui.filter?' in '+esc(listName(ui.filter)):''}</strong>Type anything on your mind above. You can give it a day, a colour or a repeat whenever you like.</div>`;
   }
-  h+=section('No day yet',undated,{showDay:false,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1?`<span class="count"><span class="hint">Hold a job to move it · </span>${undated.length}</span>`:'');
+  h+=section('No day yet',undated,{showDay:false,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
   if(sched.length){
     const open=ui.showSched;
-    h+=`<section class="sec"><div class="sec-h"><h2>Scheduled (${sched.length})</h2><button data-act="togsched" aria-expanded="${open}">${open?'Hide':'Show'}</button></div>${open?`<ul class="list">${sched.map(t=>row(t,{showDay:true})).join('')}</ul>`:''}</section>`;
+    h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${open}">${open?'Hide':'Show'}</button></div>${open?`<ul class="list">${sched.map(t=>row(t,{showDay:true})).join('')}</ul>`:''}</section>`;
   }
   // repeating jobs can be ticked here only on days they fall
   if(reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Repeating (${reps.length})</h2><button data-act="togrep" aria-expanded="${ui.showRep}">${ui.showRep?'Hide':'Show'}</button></div>${ui.showRep?`<ul class="list">${reps.map(t=>row(t,{ctx:occurs(t,t0)?t0:null})).join('')}</ul>`:''}</section>`;
@@ -3115,7 +3115,7 @@ function renderShop(){
     let rows='';
     for(const [a,name] of AISLES){const R=buy.filter(t=>(AISLES.some(x=>x[0]===t.aisle)?t.aisle:'other')===a).sort((x,y)=>ko(x)-ko(y));
       if(R.length)rows+=`<li class="grp">${name}</li>`+R.map(shopRow).join('');}
-    h+=`<section class="sec"><div class="sec-h"><h2>To buy</h2><span class="count">${buy.length}</span></div><ul class="list">${rows}</ul></section>`;
+    h+=`<section class="sec"><div class="sec-h"><h2>To buy</h2></div><ul class="list">${rows}</ul></section>`;
   }
   if(got.length){
     const open=!!ui.showBasket;
@@ -3187,7 +3187,7 @@ function renderPark(){
   if(ui.parkNew&&!worry(ui.parkNew))ui.parkNew=null;
   let h=`<header class="head"><h1>Brain dump</h1><p class="sub">${BRAND.slogan}</p></header>${filterBar()}
   <div class="quick"><input id="quick" placeholder="Park a worry…" autocomplete="off" enterkeyhint="done" aria-label="Park a worry"><button data-act="parkadd" aria-label="Park it">${I.plus}</button></div>${askCard()}${lookCard()}`;
-  if(P.length)h+=`<section class="sec"><div class="sec-h"><h2>Parked</h2><span class="count">${P.length}</span></div><ul class="list">${P.map(worryRow).join('')}</ul></section>`;
+  if(P.length)h+=`<section class="sec"><div class="sec-h"><h2>Parked</h2></div><ul class="list">${P.map(worryRow).join('')}</ul></section>`;
   else h+=`<div class="empty" style="margin-bottom:26px"><strong>Nothing parked</strong>Some thoughts aren't jobs. Type a worry above, however it comes out, and set it aside until you're ready.</div>`;
   if(G.length){
     h+=`<section class="sec"><div class="sec-h"><h2>Let go (${G.length})</h2><button data-act="pgone" aria-expanded="${!!ui.showGone}">${ui.showGone?'Hide':'Show'}</button></div>${ui.showGone?`<ul class="list">${G.map(w=>`<li class="worry gone"><div class="title">${esc(wFirst(w))}</div><div class="row wacts"><button class="opt" data-act="wback" data-id="${w.id}">Park again</button><button class="opt warnopt" data-act="wdel" data-id="${w.id}">Delete</button></div></li>`).join('')}</ul>`:''}</section>`;
@@ -3362,7 +3362,7 @@ function projCard(p){
 function renderProjects(){
   const L=liveProjs(),A=(state.projects||[]).filter(p=>p.archived).sort((a,b)=>(b.archivedAt||0)-(a.archivedAt||0));
   let h=`<header class="head"><h1>Brain dump</h1><p class="sub">${BRAND.slogan}</p></header>${filterBar()}`;
-  if(L.length)h+=`<section class="sec"><div class="sec-h"><h2>Projects</h2><span class="count">${L.length}</span></div><ul class="pcards">${L.map(projCard).join('')}<li><button class="pnew" data-act="pnew">${I.plus}New project</button></li></ul></section>`;
+  if(L.length)h+=`<section class="sec"><div class="sec-h"><h2>Projects</h2></div><ul class="pcards">${L.map(projCard).join('')}<li><button class="pnew" data-act="pnew">${I.plus}New project</button></li></ul></section>`;
   else h+=`<div class="empty"><strong>${A.length?'No projects on the go':'No projects yet'}</strong>Group the jobs for something bigger, like ${BRAND.egProjects}. Give each job a day when you're ready.<div style="margin-top:16px"><button class="pill" data-act="pnew">New project</button></div></div>`;
   if(A.length){
     h+=`<button class="parch-btn" data-act="parch" aria-expanded="${!!ui.showArch}">${ui.showArch?'Hide':'Show'} archived (${A.length})</button>`;
@@ -3383,8 +3383,8 @@ function renderProject(p){
   if(st.total&&st.done===st.total)h+=`<div class="pfin"><span><b>All done!</b>Archive it now – you can use it again any time.</span><button data-act="parchive" data-id="${p.id}">Archive</button></div>`;
   h+=`<div class="quick"><input id="quick" placeholder="Add a job to ${esc(p.name)}…" autocomplete="off" enterkeyhint="done" aria-label="Add a job to ${esc(p.name)}"><button data-act="quick" aria-label="Add">${I.plus}</button></div>`;
   if(!J.length)h+=`<div class="empty"><strong>Nothing in here yet</strong>Add every job this needs above. Give each one a day when you're ready and it'll show on Today and Week with this project's tag.</div>`;
-  h+=section('No day yet',undated,{showDay:false,inProj:true,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1?`<span class="count"><span class="hint">Hold a job to move it · </span>${undated.length}</span>`:'');
-  if(sched.length)h+=`<section class="sec"><div class="sec-h"><h2>Scheduled (${sched.length})</h2><button data-act="togsched" aria-expanded="${ui.showSched}">${ui.showSched?'Hide':'Show'}</button></div>${ui.showSched?`<ul class="list">${sched.map(t=>row(t,{showDay:true,inProj:true})).join('')}</ul>`:''}</section>`;
+  h+=section('No day yet',undated,{showDay:false,inProj:true,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
+  if(sched.length)h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${ui.showSched}">${ui.showSched?'Hide':'Show'}</button></div>${ui.showSched?`<ul class="list">${sched.map(t=>row(t,{showDay:true,inProj:true})).join('')}</ul>`:''}</section>`;
   if(reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Repeating (${reps.length})</h2><button data-act="togrep" aria-expanded="${ui.showRep}">${ui.showRep?'Hide':'Show'}</button></div>${ui.showRep?`<ul class="list">${reps.map(t=>row(t,{ctx:occurs(t,t0)?t0:null,inProj:true})).join('')}</ul>`:''}</section>`;
   if(done.length)h+=`<section class="sec"><div class="sec-h"><h2>Done (${done.length})</h2><button data-act="showdone">${ui.showDone?'Hide':'Show'}</button></div>${ui.showDone?`<ul class="list">${done.map(t=>row(t,{showDay:true,inProj:true})).join('')}</ul>`:''}</section>`;
   view.innerHTML=h;
@@ -3502,7 +3502,7 @@ function renderToday(){
   // more than 3 old jobs fold to one line, so today's jobs come first
   if(overdue.length>3&&!ui.showEarlier)h+=`<button class="earlier-line" data-act="togearlier" aria-expanded="false"><b>${overdue.length} still to do from earlier</b><span>Show</span></button>`;
   else h+=section('Still to do from earlier',overdue,{showDay:true,back:true},overdue.length>3?`<button class="earlier-btn" data-act="togearlier" aria-expanded="true">Hide</button>`:'');
-  if(list.length)h+=section(isT?'Today':'Jobs',list,{ctx:dayS,drag:list.length>1,dg:t=>`${isDone(t,dayS)?1:0}${t.starred?1:0}${t.time||''}`,split:t=>isDone(t,dayS)?null:t.time?'time':t.starred?'imp':'rest'},list.length>1?`<span class="count"><span class="hint">Hold a job to move it · </span>${list.length}</span>`:'');
+  if(list.length)h+=section(isT?'Today':'Jobs',list,{ctx:dayS,drag:list.length>1,dg:t=>`${isDone(t,dayS)?1:0}${t.starred?1:0}${t.time||''}`,split:t=>isDone(t,dayS)?null:t.time?'time':t.starred?'imp':'rest'},list.length>1?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
   if(list.length)h+=`<button class="addslot" data-act="addto" data-date="${dayS}"><span>Add a job for ${isT?'today':'this day'}…</span><i>${I.plus}</i></button>`;
   const left=isT?overdue.length+list.filter(t=>!isRep(t)&&!t.done).length:0;
   if(left)h+=`<button class="roll" data-act="roll">${I.right}Move ${left} unfinished to tomorrow</button>`;
