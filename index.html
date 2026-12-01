@@ -404,8 +404,9 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .addslot span{flex:1}
 .addslot i{width:38px;height:38px;border-radius:50%;background:var(--fab);color:#fff;display:grid;place-items:center;flex:none}
 .addslot i svg{width:18px;height:18px}
-.addslot{padding-right:7px;padding-top:0;padding-bottom:0;min-height:46px} /* v1.45.5: slimmer; the + still sits right above the big + button */
-.addslot i{width:32px!important;height:32px!important}.addslot i svg{width:15px;height:15px}
+.addslot{padding-right:8px;--ck:calc(26px * var(--ts));padding-top:max(2px,calc(14px * var(--sp) + var(--ck) / 2 - 15px));padding-bottom:max(2px,calc(14px * var(--sp) + var(--ck) / 2 - 15px));min-height:0}
+:root[data-sp="compact"] .addslot{--ck:calc(23px * var(--ts))} /* v1.46.1: exactly the height of a job row; the + still sits right above the big + button */
+.addslot i{width:30px!important;height:30px!important}.addslot i svg{width:14px;height:14px}
 /* compact: one line per job, tags on the right */
 :root[data-sp="compact"] .task{align-items:center}
 :root[data-sp="compact"] .task .body{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:3px}
@@ -2916,7 +2917,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.46.0';
+const APPV='1.46.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
