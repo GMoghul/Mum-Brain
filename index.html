@@ -2727,9 +2727,9 @@ function applyOrder(ids){
 }
 function filterBar(){
   const nStar=state.tasks.filter(t=>t.starred&&!(!isRep(t)&&t.done)).length;
-  const all=[[null,'All'],[STAR,'Starred'+(nStar?' '+nStar:'')]].concat(listOrder());
-  const drag=listOrder().length>1,pdue=dueNow().length,nShop=shopOn()?shopToBuy().length:0; // a quiet dot on the Park it tag when a nudge has come round
-  return `<div class="filters" role="tablist" aria-label="Lists">${all.map(([id,n])=>`<button class="fchip${(ui.filter||null)===id?' on':''}" data-act="filter" data-f="${id||''}"${drag&&id&&id!==STAR?` data-lid="${id}"`:''}>${id===SHARED?I.people:id===PROJ?I.folder:id===SHOP?I.basket:id===STAR?'<span aria-hidden="true">★</span>':''}${id===PARK&&pdue?'<i class="pdot" role="img" aria-label="Ready for another look"></i>':''}${esc(n)}${id===SHOP&&nShop?' '+nShop:''}</button>`).join('')}</div>`;
+  const all=[[null,'All'],[STAR,'Starred']].concat(listOrder()); // v1.48.1: no counts on the filters
+  const drag=listOrder().length>1,pdue=dueNow().length; // a quiet dot on the Park it tag when a nudge has come round
+  return `<div class="filters" role="tablist" aria-label="Lists">${all.map(([id,n])=>`<button class="fchip${(ui.filter||null)===id?' on':''}" data-act="filter" data-f="${id||''}"${drag&&id&&id!==STAR?` data-lid="${id}"`:''}>${id===SHARED?I.people:id===PROJ?I.folder:id===SHOP?I.basket:id===STAR?'<span aria-hidden="true">★</span>':''}${id===PARK&&pdue?'<i class="pdot" role="img" aria-label="Ready for another look"></i>':''}${esc(n)}</button>`).join('')}</div>`;
 }
 
 /* events: a colour bar instead of a tick ring, the time (or "All day") and no star */
@@ -2813,11 +2813,11 @@ function pickBar(mode){
   const pk=[],nStar=state.tasks.filter(t=>t.starred&&!(!isRep(t)&&t.done)).length;
   if(mode!=='events'){
     if(ui.filter===SHOP||ui.filter===PARK)ui.filter=null; // those two open their own lists on Brain dump
-    const O=[[null,'All'],[STAR,'Starred'+(nStar?' '+nStar:'')]].concat(listOrder()),cur=ui.filter||null;
+    const O=[[null,'All'],[STAR,'Starred']].concat(listOrder().filter(o=>o[0]!==SHOP&&o[0]!==PARK)),cur=ui.filter||null; // v1.48.1: Shopping and Park it live on Brain dump only
     const ic=id=>id===SHARED?I.people:id===PROJ?I.folder:id===SHOP?I.basket:id===STAR?'<span aria-hidden="true">★</span>':'';
     const lab=cur===STAR?'Starred':(O.find(o=>o[0]===cur)||[null,'All'])[1];
     pk.push({m:'jobs',ic:I.checks,lab:'Jobs: '+lab,on:!!cur,items:O.map(([id,n])=>{const go=id===SHOP||id===PARK;
-      return `<button class="fmi${!go&&cur===id?' on':''}" role="menuitem" data-act="${go?'fgo':'filter'}" data-f="${id||''}">${ic(id)}<span class="tx">${esc(n)}${id===SHOP&&shopOn()&&shopToBuy().length?' '+shopToBuy().length:''}</span>${go?`<span class="ck">${I.right}</span>`:!go&&cur===id?`<span class="ck">${I.tick}</span>`:''}</button>`;}).join('')});
+      return `<button class="fmi${!go&&cur===id?' on':''}" role="menuitem" data-act="${go?'fgo':'filter'}" data-f="${id||''}">${ic(id)}<span class="tx">${esc(n)}</span>${go?`<span class="ck">${I.right}</span>`:!go&&cur===id?`<span class="ck">${I.tick}</span>`:''}</button>`;}).join('')});
   }
   if(mode!=='jobs'&&evOn()){
     const O=evOpts(),cur=ui.evc||null;
@@ -2965,7 +2965,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.48.0';
+const APPV='1.48.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
