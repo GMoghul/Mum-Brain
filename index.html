@@ -130,7 +130,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 
 /* quick add */
 .quick{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:16px;padding:6px 6px 6px 16px;box-shadow:var(--shadow);margin-bottom:26px}
-.quick input{flex:1;border:0;background:none;outline:none;font-size:16px;padding:10px 0;min-width:0}
+.quick input{flex:1;border:0;background:none;outline:none;font-size:max(16px,calc(16px * var(--ts)));padding:10px 0;min-width:0}
 .quick input::placeholder{color:var(--muted)}
 .quick button{width:38px;height:38px;border-radius:50%;background:var(--fab);color:#fff;display:grid;place-items:center;flex:none}
 
@@ -399,7 +399,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .newlist{display:flex;gap:8px;margin-top:10px}
 .newlist input{flex:1}
 /* dashed add line under the day's jobs */
-.addslot{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin:calc(10px - 24px * var(--sp)) 0 calc(24px * var(--sp));padding:6px 6px 6px 16px;border:0;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);color:var(--muted);font-size:16px;text-align:left} /* v1.41.6: matches the add-a-job box on Brain dump (was a dashed box) */
+.addslot{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin:calc(10px - 24px * var(--sp)) 0 calc(24px * var(--sp));padding:6px 6px 6px 16px;border:0;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);color:var(--muted);font-size:calc(16px * var(--ts));text-align:left} /* v1.45.3: follows Text size, like job names. v1.41.6: matches the add-a-job box on Brain dump (was a dashed box) */
 .addslot span{flex:1}
 .addslot i{width:38px;height:38px;border-radius:50%;background:var(--fab);color:#fff;display:grid;place-items:center;flex:none}
 .addslot i svg{width:18px;height:18px}
@@ -2913,7 +2913,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.45.2';
+const APPV='1.45.3';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
