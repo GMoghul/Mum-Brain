@@ -412,7 +412,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .wday{margin-bottom:calc(14px * var(--sp));border-radius:18px;transition:background .15s,box-shadow .15s}
 .wday.wover{background:var(--accent-soft);box-shadow:0 0 0 6px var(--accent-soft)}
 .wday.wover .sec-h h2{color:var(--accent)}
-.whint{margin:-4px 0 12px;font-size:13px;color:var(--muted)}
+.whint{margin:-4px 0 12px;font-size:13px;color:var(--muted);text-align:right}
 .wearly{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 calc(14px * var(--sp));padding:10px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);color:var(--muted);font-size:14px;font-weight:600}
 .wearly svg{transition:transform .2s}
 .wearly[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -2888,7 +2888,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.43.6';
+const APPV='1.43.7';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3502,7 +3502,8 @@ function renderToday(){
   // more than 3 old jobs fold to one line, so today's jobs come first
   if(overdue.length>3&&!ui.showEarlier)h+=`<button class="earlier-line" data-act="togearlier" aria-expanded="false"><b>${overdue.length} still to do from earlier</b><span>Show</span></button>`;
   else h+=section('Still to do from earlier',overdue,{showDay:true,back:true},overdue.length>3?`<button class="earlier-btn" data-act="togearlier" aria-expanded="true">Hide</button>`:'');
-  if(list.length)h+=section(isT?'Today':'Jobs',list,{ctx:dayS,drag:list.length>1,dg:t=>`${isDone(t,dayS)?1:0}${t.starred?1:0}${t.time||''}`,split:t=>isDone(t,dayS)?null:t.time?'time':t.starred?'imp':'rest'},list.length>1?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
+  const canMove=list.some(t=>!isRep(t)&&!isEv(t)&&!isDone(t,dayS));
+  if(list.length)h+=section(isT?'Today':'Jobs',list,{ctx:dayS,drag:true,dg:t=>`${isDone(t,dayS)?1:0}${t.starred?1:0}${t.time||''}`,split:t=>isDone(t,dayS)?null:t.time?'time':t.starred?'imp':'rest'},canMove?`<span class="count"><span class="hint">Hold a job and swipe to move to another day</span></span>`:'');
   if(list.length)h+=`<button class="addslot" data-act="addto" data-date="${dayS}"><span>Add a job for ${isT?'today':'this day'}…</span><i>${I.plus}</i></button>`;
   const left=isT?overdue.length+list.filter(t=>!isRep(t)&&!t.done).length:0;
   if(left)h+=`<button class="roll" data-act="roll">${I.right}Move ${left} unfinished to tomorrow</button>`;
@@ -3565,7 +3566,7 @@ function renderWeek(){
     ${thisW?'':`<button class="pill sm" data-act="wtoday">This week</button>`}
     <button class="navbtn" data-act="wprev" aria-label="Previous week">${I.left}</button>
     <button class="navbtn" data-act="wnext" aria-label="Next week">${I.right}</button></div></header>${filterBar()}${evFilter()}`;
-  if(state.tasks.some(t=>vis(t)&&!isEv(t)&&!isRep(t)&&t.date&&t.date>=w0&&t.date<=w6))h+=`<p class="whint">Hold a job to move it to another day</p>`;
+  if(state.tasks.some(t=>vis(t)&&!isEv(t)&&!isRep(t)&&t.date&&t.date>=w0&&t.date<=w6))h+=`<p class="whint">Hold a job and swipe to move to another day or week</p>`;
   if(weekRoll()&&thisW){
     // the 6 days before today, so the full 7-day stretch (and what got ticked off) is still in reach
     const past=[];let nd=0;
@@ -4288,8 +4289,10 @@ function begin(s){
   const list=[...s.el.parentElement.children].filter(x=>x.matches(s.sel)),from=list.indexOf(s.el);
   const g=x=>s.o.group?s.o.group(x):'';let lo=from,hi=from;
   while(lo>0&&g(list[lo-1])===g(s.el))lo--;while(hi<list.length-1&&g(list[hi+1])===g(s.el))hi++;
-  if(lo===hi){pend=null;return;}
+  s.de=s.o.dayEdge?s.o.dayEdge(s.el):null;
+  if(lo===hi&&!s.de){pend=null;return;}
   s.on=true;dragging=s;
+  if(s.de)s.de.edges=s.de.dirs.map(k=>{const e=document.createElement('div');e.className='wedge '+(k<0?'l':'r');e.innerHTML=k<0?I.left:I.right;document.body.appendChild(e);return e;});
   if(sw&&!sw.on)sw=null;
   const X=s.X;s.sc=scroller(s.el,X);s.st0=scTop(s.sc,X);
   const R=list.map(x=>x.getBoundingClientRect()),a=X?'left':'top',b=X?'right':'bottom';
@@ -4318,10 +4321,12 @@ function autoScroll(){
   if(s.cy<lo+edge)v=-Math.min(1,(lo+edge-s.cy)/edge)*(s.X?8:14);
   else if(s.cy>hi-edge)v=Math.min(1,(s.cy-(hi-edge))/edge)*(s.X?8:14);
   if(v){if(s.sc){if(s.X)s.sc.scrollLeft+=v;else s.sc.scrollTop+=v;}else window.scrollBy(s.X?v:0,s.X?0:v);layoutDrag(s);}
+  if(s.de&&dayEdgeTick(s))return;
   requestAnimationFrame(autoScroll);
 }
 function endDrag(s,commit){
   clearTimeout(s.timer);pend=null;if(!s.on)return;dragging=null;
+  if(s.de)s.de.edges.forEach(e=>e.remove());
   document.body.classList.remove('is-dragging');
   const eat=ev=>{ev.stopPropagation();ev.preventDefault();};
   window.addEventListener('click',eat,true);setTimeout(()=>window.removeEventListener('click',eat,true),350);
@@ -4333,7 +4338,7 @@ function endDrag(s,commit){
   },170);
 }
 window.addEventListener('pointermove',e=>{
-  const s=pend;if(!s||e.pointerId!==s.pid)return;s.cy=s.X?e.clientX:e.clientY;
+  const s=pend;if(!s||e.pointerId!==s.pid)return;s.cy=s.X?e.clientX:e.clientY;s.cx=e.clientX;
   if(!s.on){if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>8){clearTimeout(s.timer);pend=null;}return;}
   e.preventDefault();layoutDrag(s);
 },{passive:false});
@@ -4342,7 +4347,26 @@ window.addEventListener('pointercancel',e=>{const s=pend;if(s&&e.pointerId===s.p
 document.addEventListener('touchmove',e=>{if(dragging)e.preventDefault();},{passive:false});
 document.addEventListener('contextmenu',e=>{if(pend||dragging)e.preventDefault();});
 document.addEventListener('selectstart',e=>{if(pend||dragging)e.preventDefault();});
-dragSort(view,'.task[data-drag]',{group:el=>el.dataset.g,drop:dropJob});
+/* v1.43.7: on Today (or any single day), hold a job and take it to the right edge for the next day, or the left edge for the day before
+   (left only when that day isn't in the past). Repeating jobs and events stay put. */
+function todayEdge(el){
+  if(ui.tab!=='today'||ui.searching)return null;
+  const t=find(el.dataset.drag);if(!t||isRep(t)||isEv(t)||!t.date||isDone(t,ui.day))return null;
+  return {id:t.id,dirs:ui.day>today()?[-1,1]:[1]};
+}
+function dayEdgeTick(s){
+  const W=window.innerWidth,x=s.cx==null?W/2:s.cx;let dir=x<34?-1:x>W-34?1:0;
+  if(!s.de.dirs.includes(dir))dir=0;
+  s.de.edges.forEach((e,i)=>e.classList.toggle('hot',dir===s.de.dirs[i]));
+  if(!dir){s.de.at=0;return false;}
+  if(s.de.dir!==dir||!s.de.at){s.de.dir=dir;s.de.at=Date.now();return false;}
+  if(Date.now()-s.de.at<650)return false;
+  const t=find(s.de.id),d=addDays(ui.day,dir);
+  endDrag(s,false);if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}
+  if(t)undoable('Moved to '+dayLabel(d),()=>{t.date=d;return 1;});
+  return true;
+}
+dragSort(view,'.task[data-drag]',{group:el=>el.dataset.g,drop:dropJob,dayEdge:todayEdge});
 /* v1.39.0: reorder a day's events in the day card */
 dragSort(document.getElementById('is-body'),'.task[data-edrag]',{handle:'.grip',drop:(from,to,el)=>{
   const ids=[...el.parentElement.querySelectorAll('.task[data-edrag]')].map(x=>x.dataset.edrag);
