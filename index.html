@@ -1437,6 +1437,7 @@ const BRAND={
   short:'Mum Brain',                   // short name (home-screen icon, hints)
   slogan:'Out of your head. Into your day.',
   dumpNudge:'Time for a quick brain dump. Out of your head, into your day 💭', // Brain dump reminder notification
+  topUp:'Pop into Mum Brain when you get a sec, so your reminders and morning messages keep coming 💜', // v1.46.0: sent when the planned notifications are about to run out
   recommendQ:'Would you recommend Mum Brain to another mum?', // feedback question
   backupPrefix:'Mum-Brain-backup-',    // start of backup file names
   egJob:'Book dentist',                // New job box example
@@ -2914,7 +2915,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.45.4';
+const APPV='1.46.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4552,9 +4553,10 @@ if(!NATIVE){setInterval(checkAlarms,20000);setTimeout(checkAlarms,1500);}
 /* ---------- phone app: alarms + morning summary that work when the app is closed ---------- */
 // Only runs in the App Store version. Everything is scheduled on the phone itself (no server),
 // and re-planned every time the jobs change or the app is opened.
-// iPhone allows 64 waiting notifications per app, so: up to 10 morning summaries + the 50 soonest alarms.
+// iPhone allows 64 waiting notifications per app. v1.46.0: reminders for the next 14 days come first, then 7 morning
+// summaries, then the rest; reminders reach up to 60 days ahead if there's room, plus one 'top up' nudge (see planNotifs).
 var LN=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('LocalNotifications'))):null;
-var MORNING_ID=900000,MORNING_DAYS=10,MAX_ALARMS=50,MAX_PENDING=60;
+var MORNING_ID=900000,MORNING_DAYS=7,MAX_ALARMS=59,MAX_PENDING=62,ALARM_DAYS=60,ALARM_FIRST=14,KEEP_ID=950000;
 var MJOB_ID=800000,MJOB_DAYS=2,MJOB_SHOW=5; // jobs as their own notifications: next 2 mornings, 5 shown (or all 6), then "+N more"
 // Good morning messages: 3 styles, 7 greetings in each (a different one each morning), plus a line for days with no jobs.
 // (n,j,one): the number of jobs, "job"/"jobs", and whether it's just the one.
@@ -4616,7 +4618,14 @@ function greetText(n,day,style){const g=GREETS[style||mornStyle()];return n?g.pi
 function dueJobs(day){return state.tasks.filter(t=>!archivedJob(t)&&!isEv(t)&&occurs(t,day)&&!isDone(t,day)).sort(byTime);}
 function morningText(day){return greetText(dueJobs(day).length,day);}
 function planNotifs(){
-  const now=Date.now(),t0=today(),out=[];
+  /* v1.46.0: planned in order of importance, because iPhone only keeps 64 waiting notifications per app:
+       1. job and event reminders for the next 14 days (soonest first)
+       2. the morning message for the next 7 days (+ the jobs underneath for the next 2)
+       3. deadlines, Park it nudges and the Brain dump reminder
+       4. reminders further ahead (up to 60 days), in whatever room is left
+     Plus one "top up" notification, so a mum who hasn't opened the app for a while is told before
+     anything goes quiet (morning messages run out after 7 days, reminders when there's no more room). */
+  const now=Date.now(),t0=today(),morn=[],other=[],cand=[];
   if(morningOn()){
     const[h,m]=morningTime().split(':').map(Number);
     for(let i=0;i<MORNING_DAYS;i++){
@@ -4633,18 +4642,18 @@ function planNotifs(){
         const dd=parse(day),dayLbl=DAYS[dd.getDay()].slice(0,3)+' '+dd.getDate()+' '+MONTHS[dd.getMonth()].slice(0,3);
         show.forEach((t,k)=>list.push({id:MJOB_ID+i*10+k,title:t.title,body:dayLbl+(t.time?' · '+fmtTime(t.time):''),actionTypeId:'job',interruptionLevel:'passive',extra:{kind:'mjob',id:t.id,day}}));
         if(more)list.push({id:MJOB_ID+i*10+9,title:'+'+more+' more in '+BRAND.short,body:'Tap to see the rest of today',interruptionLevel:'passive',extra:{kind:'morning',day}});
-        list.reverse().forEach(n=>{n.threadIdentifier=thread;n.schedule={at:new Date(base+gap*1000),allowWhileIdle:true};gap++;out.push(n);});
+        list.reverse().forEach(n=>{n.threadIdentifier=thread;n.schedule={at:new Date(base+gap*1000),allowWhileIdle:true};gap++;morn.push(n);});
         gap++;
       }
-      out.push({id:MORNING_ID+i,title:'',body:greetText(L.length,day),sound:'default',threadIdentifier:thread,schedule:{at:new Date(base+gap*1000),allowWhileIdle:true},extra:{kind:'morning',day}});
+      morn.push({id:MORNING_ID+i,title:'',body:greetText(L.length,day),sound:'default',threadIdentifier:thread,schedule:{at:new Date(base+gap*1000),allowWhileIdle:true},extra:{kind:'morning',day}});
     }
   }
   if(bdrMode()!=='off'){
     const[h,m]=bdrTime().split(':').map(Number);
-    for(let i=0;i<BDR_DAYS+1&&out.filter(n=>n.extra.kind==='bdump').length<BDR_DAYS;i++){
+    for(let i=0;i<BDR_DAYS+1&&other.filter(n=>n.extra.kind==='bdump').length<BDR_DAYS;i++){
       const day=addDays(t0,i),at=parse(day);at.setHours(h,m,0,0);
       if(at.getTime()<=now+30000)continue;
-      out.push({id:BDR_ID+i,title:'',body:BRAND.dumpNudge,sound:'default',schedule:{at,allowWhileIdle:true},extra:{kind:'bdump'}});
+      other.push({id:BDR_ID+i,title:'',body:BRAND.dumpNudge,sound:'default',schedule:{at,allowWhileIdle:true},extra:{kind:'bdump'}});
     }
   }
   // Park it nudges: a quiet notification when a worry's nudge comes round. It never shows what the worry is,
@@ -4656,7 +4665,7 @@ function planNotifs(){
       const k=nIdx(w.nudge,now);
       for(let j=k<0?0:1;j<(w.nudge.rep==='once'?1:PARK_MAX+1);j++){const at=nStep(w.nudge,Math.max(k,0)+j);if(at>now+30000)times.add(Math.floor(at/60000)*60000);}
     }
-    [...times].sort((a,b)=>a-b).slice(0,PARK_MAX).forEach((at,i)=>out.push({id:PARK_ID+i,title:'',body:'You asked for a nudge about a parked worry. Have a look when you\'re ready.',sound:'default',schedule:{at:new Date(at),allowWhileIdle:true},extra:{kind:'park'}}));
+    [...times].sort((a,b)=>a-b).slice(0,PARK_MAX).forEach((at,i)=>other.push({id:PARK_ID+i,title:'',body:'You asked for a nudge about a parked worry. Have a look when you\'re ready.',sound:'default',schedule:{at:new Date(at),allowWhileIdle:true},extra:{kind:'park'}}));
   }
   // shared jobs with a deadline: a reminder the morning before, for whoever is doing it (or everyone if it's anyone's)
   if(SHARING){
@@ -4665,13 +4674,13 @@ function planNotifs(){
       if(t.list!==SHARED||!t.due||t.done||isRep(t)||(t.own&&!ownIsMe(t))||k>=DUE_MAX)continue;
       const day=addDays(t.due,-1),at=parse(day);at.setHours(h,m,0,0);
       if(at.getTime()<=now+30000)continue;
-      out.push({id:DUE_ID+k,title:t.title,body:'Deadline tomorrow, '+absDay(t.due),sound:'default',actionTypeId:'job',schedule:{at:new Date(at.getTime()+90000),allowWhileIdle:true},extra:{kind:'due',id:t.id,day:t.due}});k++;
+      other.push({id:DUE_ID+k,title:t.title,body:'Deadline tomorrow, '+absDay(t.due),sound:'default',actionTypeId:'job',schedule:{at:new Date(at.getTime()+90000),allowWhileIdle:true},extra:{kind:'due',id:t.id,day:t.due}});k++;
     }
   }
-  const al=[];
+  // job and event reminders, up to ALARM_DAYS ahead
   for(const t of state.tasks){
     if(!hasAlarm(t)||archivedJob(t))continue;
-    for(let i=-1;i<15;i++){
+    for(let i=-1;i<ALARM_DAYS;i++){
       const day=addDays(t0,i);
       if(!occurs(t,day)||isDone(t,day))continue;
       const[h,m]=t.time.split(':').map(Number);const at=parse(day);at.setHours(h,m,0,0);
@@ -4679,11 +4688,26 @@ function planNotifs(){
       if(fire<=now+5000)continue;
       const when=day===t0?'today':day===addDays(t0,1)?'tomorrow':dayLabel(day);
       if(isEv(t)){if(evEnd(t)&&day!==t.date)continue; // a multi-day event reminds once, before it starts
-        al.push({fire,n:{title:t.title,sound:'default',body:(t.alarm==='0'?'Starting now':'Starts at '+fmtTime(t.time)+' '+when),extra:{kind:'alarm',id:t.id,day}}});continue;}
-      al.push({fire,n:{title:t.title,sound:'default',body:t.alarm==='0'?'Now':'At '+fmtTime(t.time)+' '+when,actionTypeId:'job',extra:{kind:'alarm',id:t.id,day}}});
+        cand.push({fire,n:{title:t.title,sound:'default',body:(t.alarm==='0'?'Starting now':'Starts at '+fmtTime(t.time)+' '+when),extra:{kind:'alarm',id:t.id,day}}});continue;}
+      cand.push({fire,n:{title:t.title,sound:'default',body:t.alarm==='0'?'Now':'At '+fmtTime(t.time)+' '+when,actionTypeId:'job',extra:{kind:'alarm',id:t.id,day}}});
     }
   }
-  al.sort((a,b)=>a.fire-b.fire).slice(0,Math.min(MAX_ALARMS,MAX_PENDING-out.length)).forEach((a,i)=>{a.n.id=i+1;a.n.schedule={at:new Date(a.fire),allowWhileIdle:true};out.push(a.n);});
+  cand.sort((a,b)=>a.fire-b.fire);
+  const soon=now+ALARM_FIRST*864e5,room=MAX_PENDING-1; // 1 kept for the top-up notification
+  const near=cand.filter(a=>a.fire<soon),far=cand.filter(a=>a.fire>=soon);
+  const al=near.slice(0,Math.min(MAX_ALARMS,room));
+  const out=[];
+  for(const n of morn.concat(other)){if(al.length+out.length>=room)break;out.push(n);}
+  for(const a of far){if(al.length+out.length>=room||al.length>=MAX_ALARMS)break;al.push(a);}
+  al.forEach((a,i)=>{a.n.id=i+1;a.n.schedule={at:new Date(a.fire),allowWhileIdle:true};out.push(a.n);});
+  // Top up: when the plan runs out (morning messages stop after 7 days, or a reminder didn't fit),
+  // a gentle nudge to open the app for a second, so everything is planned again.
+  const dropped=cand.filter(a=>!al.includes(a)).map(a=>a.fire);
+  const[kh,km]=morningTime().split(':').map(Number);
+  const end=parse(addDays(t0,morningOn()||bdrMode()!=='off'?MORNING_DAYS:ALARM_FIRST));end.setHours(kh,km,0,0);
+  let keep=end.getTime();
+  if(dropped.length){const first=Math.min(...dropped);keep=Math.min(keep,first-6*3600000);if(keep<=now+3600000)keep=first-600000;}
+  if(keep>now+60000&&(morningOn()||bdrMode()!=='off'||cand.length))out.push({id:KEEP_ID,title:'',body:BRAND.topUp,sound:'default',schedule:{at:new Date(keep),allowWhileIdle:true},extra:{kind:'keep'}});
   return out;
 }
 async function notifAllowed(ask){
@@ -4738,6 +4762,7 @@ if(LN){
     const x=(r&&r.notification&&r.notification.extra)||{};ui.linkAt=Date.now();
     if(r.actionId==='done'&&(x.kind==='alarm'||x.kind==='mjob'||x.kind==='due')){const t=find(x.id);if(t&&!isDone(t,x.day))toggle(x.id,x.day);return;}
     if(x.kind==='bdump'){ui.searching=false;ui.tab='dump';ui.proj=null;render();return;}
+    if(x.kind==='keep'){ui.searching=false;ui.tab='today';ui.day=today();render();return;} // v1.46.0 top-up nudge: opening the app re-plans everything
     if(x.kind==='park'){ui.searching=false;ui.tab='dump';if(parkOn())goPark();else render();return;}
     if(x.kind==='due'){ui.searching=false;ui.tab='dump';ui.proj=null;ui.filter=SHARED;window.scrollTo(0,0);render();return;}
     if(x.day){ui.searching=false;ui.tab='today';ui.day=x.day;render();}
@@ -4764,6 +4789,31 @@ async function takeWidgetTicks(){
     });
     if(n){widgetLast='';save();render();}
   }catch(e){}
+}
+// v1.46.0 Siri: jobs said to Siri ("Add to Mum Brain") wait in the shared space until the app opens.
+// Dates and times are read like the Brain dump box; Siri writes "3 p.m.", so that's tidied to "3pm" first.
+async function takeSiriAdds(){
+  if(!WB||!WB.takeAdds)return;
+  try{
+    const r=await WB.takeAdds(),L=JSON.parse((r&&r.adds)||'[]');
+    if(L.length)addSpoken(L.sort((a,b)=>(a.at||0)-(b.at||0)).map(k=>k.t),'Siri');
+  }catch(e){}
+}
+function addSpoken(texts,from){
+  let n=0,last=null;
+  for(const raw of texts){
+    let v=String(raw||'').replace(/\b([ap])\.\s?m\.?/gi,'$1m').replace(/[.!]+$/,'').replace(/\s+/g,' ').trim().slice(0,300);
+    if(!v)continue;
+    v=v[0].toUpperCase()+v.slice(1);
+    const p=nlParse(v);
+    last=blank(Object.assign({title:v},p?{title:p.title,date:p.date,time:p.time}:{}));
+    state.tasks.push(last);n++;
+  }
+  if(!n)return;
+  widgetLast='';save();render();
+  const tail=from?' from '+from:'';
+  if(n===1&&last.date)snack('Added'+tail+' for '+whenLabel(last.date,last.time));
+  else snack(n===1?'Added to Brain dump'+tail:'Added '+n+' jobs'+tail);
 }
 function widgetData(){
   const t0=today(),P=state.prefs||{},live=state.tasks.filter(t=>!archivedJob(t));
@@ -4820,6 +4870,13 @@ var CAPP=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.App)||(wind
 function openLink(u){
   if(!u||!/^mumbrain:/i.test(u))return;
   ui.searching=false;ui.proj=null;ui.linkAt=Date.now();
+  // v1.46.0 mumbrain://add?text=Dentist%20Fri%203pm adds a job (for homemade Shortcuts); mumbrain://add on its own opens the add box
+  if(/^mumbrain:\/\/add/i.test(u)){
+    const m=u.match(/[?&]text=([^&#]*)/i);let v='';try{v=m?decodeURIComponent(m[1].replace(/\+/g,' ')):'';}catch(e){}
+    ui.tab='dump';ui.filter=null;
+    if(v.trim()){addSpoken([v]);}else{ui.refocus=true;window.scrollTo(0,0);render();}
+    return;
+  }
   if(/dump/i.test(u))ui.tab='dump';else if(/week/i.test(u)){ui.tab='week';ui.week=null;}else{ui.tab='today';ui.day=today();}
   window.scrollTo(0,0);render();
 }
@@ -4830,8 +4887,8 @@ if(CAPP){
 if(WB){
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(widgetTimer);widgetSync();}});
   // Jobs ticked off on the widget (iOS 17+) are waiting in the shared space: apply them when the app opens
-  takeWidgetTicks();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)takeWidgetTicks();});
+  takeWidgetTicks();takeSiriAdds();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){takeWidgetTicks();takeSiriAdds();}});
   setTimeout(widgetSync,2000);
 }
 

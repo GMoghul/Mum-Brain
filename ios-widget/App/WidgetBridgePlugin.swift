@@ -10,7 +10,8 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setNotify", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "takeTicks", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "takeTicks", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "takeAdds", returnType: CAPPluginReturnPromise)
     ]
 
     static let group = "group.com.gmoghul.mumbrainsorted"
@@ -41,5 +42,14 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         d?.removeObject(forKey: "widgetTicks")
         let data = (try? JSONSerialization.data(withJSONObject: ticks)) ?? Data("[]".utf8)
         call.resolve(["ticks": String(data: data, encoding: .utf8) ?? "[]"])
+    }
+
+    // v1.46.0: jobs added with Siri since the app was last open. Handed over once, then cleared.
+    @objc func takeAdds(_ call: CAPPluginCall) {
+        let d = UserDefaults(suiteName: WidgetBridgePlugin.group)
+        let adds = (d?.array(forKey: "siriAdds") as? [[String: Any]]) ?? []
+        d?.removeObject(forKey: "siriAdds")
+        let data = (try? JSONSerialization.data(withJSONObject: adds)) ?? Data("[]".utf8)
+        call.resolve(["adds": String(data: data, encoding: .utf8) ?? "[]"])
     }
 }
