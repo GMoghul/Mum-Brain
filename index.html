@@ -118,7 +118,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 :root[data-sp="compact"] .ecd{--ck:calc(23px * var(--ts))}
 .ecd .ic{flex:none;width:var(--ck);height:var(--ck);border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
 .ecd .ic svg{width:55%;height:55%}.ecd .tx{flex:1;min-width:0}
-.ecd b{display:block;line-height:var(--ck);font-size:calc(14px * var(--ts));font-weight:600;color:var(--accent)}.ecd small{display:block;font-size:calc(12.5px * var(--ts));line-height:1.3;color:var(--muted)}
+.ecd b{display:block;line-height:var(--ck);font-size:calc(15px * var(--ts));font-weight:600;color:var(--accent)}.ecd small{display:block;font-size:calc(12.5px * var(--ts));line-height:1.3;color:var(--muted)}
 .progress{margin-top:18px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
 .bar{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .35s ease}
@@ -2927,7 +2927,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.47.1';
+const APPV='1.47.2';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
