@@ -2887,7 +2887,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.43.2';
+const APPV='1.43.3';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3629,10 +3629,21 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>alignTopba
 /* ---------- editor ---------- */
 const ed=document.getElementById('editor'),fTitle=document.getElementById('f-title'),fNote=document.getElementById('f-note'),
   fDate=document.getElementById('f-date'),fDel=document.getElementById('f-del'),fStar=document.getElementById('f-star');
-document.getElementById('f-colors').innerHTML=COLORS.map(c=>`<button class="sw" style="--c:${c[1]}" data-color="${c[0]}" aria-label="${c[0]}">${I.tick}</button>`).join('');
 const fMore=document.getElementById('f-more'),moreBtn=document.getElementById('more-btn'),fTime=document.getElementById('f-time');
-fMore.innerHTML=MORE.map(c=>`<button class="sw" style="--c:${c}" data-color="${c}" aria-label="Colour ${c}">${I.tick}</button>`).join('')
-  +`<label class="sw custom" id="sw-custom" title="Pick any colour"><span class="plus">+</span>${I.tick}<input type="color" id="f-custom" aria-label="Pick any colour"></label>`;
+fMore.innerHTML=`<label class="sw custom" id="sw-custom" title="Pick any colour"><span class="plus">+</span>${I.tick}<input type="color" id="f-custom" aria-label="Pick any colour"></label>`;
+/* v1.43.3: grey always comes first, then the colours used most on your jobs; the rest sit under More colours */
+let frontCols=COLORS.map(c=>c[0]);
+function paintSwatches(){
+  const n={};(state.tasks||[]).forEach(t=>{if(t.color&&t.color!=='grey')n[t.color]=(n[t.color]||0)+1;});
+  const all=COLORS.slice(1).map(c=>c[0]).concat(MORE),pos=id=>all.indexOf(id);
+  const order=all.slice().sort((a,b)=>(n[b]||0)-(n[a]||0)||pos(a)-pos(b));
+  frontCols=['grey'].concat(order.slice(0,COLORS.length-1));
+  const sw=id=>`<button class="sw" style="--c:${hex(id)}" data-color="${id}" aria-label="${id[0]==='#'?'Colour '+id:id}">${I.tick}</button>`;
+  document.getElementById('f-colors').innerHTML=frontCols.map(sw).join('');
+  fMore.querySelectorAll('.sw[data-color]').forEach(b=>b.remove());
+  fMore.insertAdjacentHTML('afterbegin',all.filter(id=>!frontCols.includes(id)).map(sw).join(''));
+}
+paintSwatches();
 function setMore(open){fMore.hidden=!open;moreBtn.setAttribute('aria-expanded',open);moreBtn.textContent=open?'Fewer colours':'More colours';}
 moreBtn.addEventListener('click',()=>setMore(fMore.hidden));
 document.getElementById('f-custom').addEventListener('input',e=>{draft.color=e.target.value.toUpperCase();paint();});
@@ -3691,7 +3702,7 @@ function openEditor(id,defaults){
   fTitle.value=draft.title;fNote.value=draft.note||'';fTitle.classList.remove('bad');
   document.getElementById('ed-h').textContent=isNew?'New job':'Edit job';
   fDel.style.display=isNew?'none':'';
-  const c=draft.color||'';setMore(!!c&&c[0]==='#');newlist.hidden=true;clIn.value='';paintCl();fDel.classList.remove('arm');fDel.textContent='Delete';
+  paintSwatches();const c=draft.color||'';setMore(!!c&&!frontCols.includes(c));newlist.hidden=true;clIn.value='';paintCl();fDel.classList.remove('arm');fDel.textContent='Delete';
   document.getElementById('own-add').hidden=true;document.getElementById('own-in').value='';
   document.getElementById('grp-add').hidden=true;grpIn.value='';
   suggL=[];fSugg.hidden=true;fSugg.innerHTML='';
