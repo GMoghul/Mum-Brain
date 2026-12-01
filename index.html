@@ -2882,6 +2882,7 @@ function row(t,o){
     :`<span class="check rep" style="--c:${c}" title="Repeating">${I.rep}</span>`;
   let chips='';
   if(o.showDay&&!isRep(t)&&t.date){const late=!t.done&&t.date<today();chips+=`<span class="chip${late?' late':''}">${I.cal}<span class="ct">${esc(dayLabel(t.date))}</span></span>`;}
+  else if(o.nextDay)chips+=`<span class="chip">${I.cal}<span class="ct">${esc(dayLabel(o.nextDay))}</span></span>`; // v1.45.1: a repeating job's next date, on Brain dump
   if(t.time)chips+=`<span class="chip">${I.clock}<span class="ct">${fmtTime(t.time)}</span></span>`;
   if(hasAlarm(t))chips+=`<span class="chip c-alarm" title="${ALARMS[t.alarm]||''}">${I.bell}<span class="ct">${t.alarm==='0'?'Alarm':esc((ALARMS[t.alarm]||'').replace(' before',''))}</span></span>`;
   if(isRep(t))chips+=`<span class="chip c-ico" title="${esc(repLabel(t))}">${I.rep}<span class="ct">${esc(repLabel(t))}</span></span>`;
@@ -2910,7 +2911,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.45.0';
+const APPV='1.45.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -2970,6 +2971,13 @@ function homeCard(){
     ${n?'<button class="go" data-act="homesave">Save a backup</button>':''}</section>`;
 }
 function fbMark(k){let m={};try{m=JSON.parse(localStorage.getItem(KEY+'-fb')||'{}');}catch(e){}m[k]=Date.now();try{localStorage.setItem(KEY+'-fb',JSON.stringify(m));}catch(e){}}
+/* v1.45.1: repeating jobs sit in Scheduled at their next date (not yet ticked off), with the repeat icon */
+function nextOcc(t,from){for(let i=0,d=from;i<400;i++,d=addDays(d,1))if(occurs(t,d)&&!isDone(t,d))return d;return null;}
+function schedRows(sched,reps,t0,extra){
+  const L=sched.map(t=>[t.date,t,null]).concat(reps.map(t=>{const n=nextOcc(t,t0);return [n||'9999',t,n];}));
+  L.sort((a,b)=>a[0].localeCompare(b[0])||byStar(a[1],b[1]));
+  return L.map(([k,t,n])=>row(t,Object.assign({showDay:true},extra||{},n!==null||isRep(t)?{ctx:isRep(t)&&n===t0?t0:null,nextDay:isRep(t)?n:null}:{}))).join('');
+}
 function renderDump(){
   if(ui.filter===PROJ){if(ui.proj&&projOf(ui.proj)&&!projOf(ui.proj).archived)return renderProject(projOf(ui.proj));ui.proj=null;return renderProjects();}
   ui.proj=null;
@@ -2987,12 +2995,11 @@ function renderDump(){
     h+=`<div class="empty"><strong>Nothing here yet${ui.filter===STAR?' starred':ui.filter?' in '+esc(listName(ui.filter)):''}</strong>Type anything on your mind above. You can give it a day, a colour or a repeat whenever you like.</div>`;
   }
   h+=section('No day yet',undated,{showDay:false,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1&&hintsOn()?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
-  if(sched.length){
+  if(sched.length||reps.length){
     const open=ui.showSched;
-    h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${open}">${open?'Hide':'Show'}</button></div>${open?`<ul class="list">${sched.map(t=>row(t,{showDay:true})).join('')}</ul>`:''}</section>`;
+    // repeating jobs can be ticked here only when they're due today
+    h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${open}">${open?'Hide':'Show'}</button></div>${open?`<ul class="list">${schedRows(sched,reps,t0)}</ul>`:''}</section>`;
   }
-  // repeating jobs can be ticked here only on days they fall
-  if(reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Repeating</h2><button data-act="togrep" aria-expanded="${ui.showRep}">${ui.showRep?'Hide':'Show'}</button></div>${ui.showRep?`<ul class="list">${reps.map(t=>row(t,{ctx:occurs(t,t0)?t0:null})).join('')}</ul>`:''}</section>`;
   if(done.length){
     const btns=`<span><button data-act="showdone">${ui.showDone?'Hide':'Show'}</button>${ui.showDone?` &nbsp;<button data-act="cleardone">Clear</button>`:''}</span>`;
     h+=`<section class="sec"><div class="sec-h"><h2>Done (${done.length})</h2>${btns}</div>${ui.showDone?`<ul class="list">${done.map(t=>row(t,{showDay:true})).join('')}</ul>`:''}</section>`;
@@ -3406,8 +3413,7 @@ function renderProject(p){
   h+=`<div class="quick"><input id="quick" placeholder="Add a job to ${esc(p.name)}…" autocomplete="off" enterkeyhint="done" aria-label="Add a job to ${esc(p.name)}"><button data-act="quick" aria-label="Add">${I.plus}</button></div>`;
   if(!J.length)h+=`<div class="empty"><strong>Nothing in here yet</strong>Add every job this needs above. Give each one a day when you're ready and it'll show on Today and Week with this project's tag.</div>`;
   h+=section('No day yet',undated,{showDay:false,inProj:true,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1&&hintsOn()?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
-  if(sched.length)h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${ui.showSched}">${ui.showSched?'Hide':'Show'}</button></div>${ui.showSched?`<ul class="list">${sched.map(t=>row(t,{showDay:true,inProj:true})).join('')}</ul>`:''}</section>`;
-  if(reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Repeating</h2><button data-act="togrep" aria-expanded="${ui.showRep}">${ui.showRep?'Hide':'Show'}</button></div>${ui.showRep?`<ul class="list">${reps.map(t=>row(t,{ctx:occurs(t,t0)?t0:null,inProj:true})).join('')}</ul>`:''}</section>`;
+  if(sched.length||reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${ui.showSched}">${ui.showSched?'Hide':'Show'}</button></div>${ui.showSched?`<ul class="list">${schedRows(sched,reps,t0,{inProj:true})}</ul>`:''}</section>`;
   if(done.length)h+=`<section class="sec"><div class="sec-h"><h2>Done (${done.length})</h2><button data-act="showdone">${ui.showDone?'Hide':'Show'}</button></div>${ui.showDone?`<ul class="list">${done.map(t=>row(t,{showDay:true,inProj:true})).join('')}</ul>`:''}</section>`;
   view.innerHTML=h;
   const q=document.getElementById('quick');
