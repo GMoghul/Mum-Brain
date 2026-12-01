@@ -2888,7 +2888,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.43.5';
+const APPV='1.43.6';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3612,7 +3612,7 @@ function render(){
   {const mv=document.getElementById('mvbtn'),c=calMode();mv.hidden=true;mv.classList.toggle('on',c);mv.setAttribute('aria-pressed',String(c));mv.setAttribute('aria-label',c?'Back to the planner':'Events calendar');}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===ui.tab));
   document.documentElement.dataset.view=ui.searching?'search':ui.tab; // v1.43.4: empty stars only where you sort (Brain dump, search)
-  {const db=document.querySelector('.tab[data-tab="dump"]'),n=startTab()!=='dump'&&ui.tab!=='dump'?state.tasks.filter(undatedJob).length:0;db.classList.toggle('hasdot',n>0);db.setAttribute('aria-label',n?`Brain dump, ${n} job${n>1?'s':''} without a day`:'Brain dump');}
+  // v1.43.6: no dot on the Brain dump tab: it felt like an 'unread' badge
   if(ui.tab==='dump')renderDump();else if(ui.tab==='month')renderMonth();else if(ui.tab==='week')renderWeek();else renderToday();
   alignTopbar();
   queueNotifs();
