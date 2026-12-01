@@ -431,7 +431,8 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .wempty{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;color:var(--muted);font-size:14px}
 .wempty button{color:var(--accent);font-weight:600;font-size:14px}
 /* v1.41.7: faint grey + on empty days so it's clear you can tap to add */
-.wempty .wplus{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;color:color-mix(in srgb,var(--muted) 75%,transparent);background:var(--bg);margin:-4px -6px -4px 8px}
+.wempty .wplus{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;color:color-mix(in srgb,var(--muted) 75%,transparent);background:var(--bg);margin:-4px -2px -4px 8px}
+:root[data-sp="compact"] .wempty .wplus{margin-right:5px} /* v1.43.8: lines up with the right edge of the tags */
 .wempty .wplus svg{width:16px;height:16px}
 .whead-sub{margin-top:6px;font-size:17.5px;color:var(--muted);font-weight:500}
 /* search */
@@ -2888,7 +2889,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.43.7';
+const APPV='1.43.8';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
