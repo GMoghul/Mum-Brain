@@ -703,6 +703,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .fmi.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .fmi .ck{display:flex;margin-left:auto;opacity:.75}
 .fmi svg{flex:none}
+.fmi>svg,.fmi>span[aria-hidden]{width:17px;height:17px;flex:none;display:inline-grid;place-items:center} /* v1.48.2: icons line up in one column */
 /* who's doing it (Shared list) */
 .whobar{display:flex;gap:6px;overflow-x:auto;margin:-8px -18px 16px;padding:2px 18px 2px;scrollbar-width:none}
 .whobar::-webkit-scrollbar{display:none}
@@ -2809,12 +2810,14 @@ function evOpts(){
   if(!sh&&(ui.evc==='mine'||ui.evc==='shared'))ui.evc=null;
   return [[null,'All']].concat(sh?[['mine','Mine'],['shared','Shared']]:[]).concat(G.map(n=>['g:'+grpKey(n),n]));
 }
+const FI_ALL='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>',
+  FI_TAG='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>';
 function pickBar(mode){
   const pk=[],nStar=state.tasks.filter(t=>t.starred&&!(!isRep(t)&&t.done)).length;
   if(mode!=='events'){
     if(ui.filter===SHOP||ui.filter===PARK)ui.filter=null; // those two open their own lists on Brain dump
     const O=[[null,'All'],[STAR,'Starred']].concat(listOrder().filter(o=>o[0]!==SHOP&&o[0]!==PARK)),cur=ui.filter||null; // v1.48.1: Shopping and Park it live on Brain dump only
-    const ic=id=>id===SHARED?I.people:id===PROJ?I.folder:id===SHOP?I.basket:id===STAR?'<span aria-hidden="true">★</span>':'';
+    const ic=id=>id===SHARED?I.people:id===PROJ?I.folder:id===SHOP?I.basket:id===STAR?'<span aria-hidden="true">★</span>':id==null?FI_ALL:I.list; // v1.48.2: every option has an icon
     const lab=cur===STAR?'Starred':(O.find(o=>o[0]===cur)||[null,'All'])[1];
     pk.push({m:'jobs',ic:I.checks,lab:'Jobs: '+lab,on:!!cur,items:O.map(([id,n])=>{const go=id===SHOP||id===PARK;
       return `<button class="fmi${!go&&cur===id?' on':''}" role="menuitem" data-act="${go?'fgo':'filter'}" data-f="${id||''}">${ic(id)}<span class="tx">${esc(n)}</span>${go?`<span class="ck">${I.right}</span>`:!go&&cur===id?`<span class="ck">${I.tick}</span>`:''}</button>`;}).join('')});
@@ -2822,7 +2825,7 @@ function pickBar(mode){
   if(mode!=='jobs'&&evOn()){
     const O=evOpts(),cur=ui.evc||null;
     if(O.length>1)pk.push({m:'events',ic:I.cal,lab:'Events: '+(O.find(o=>o[0]===cur)||[null,'All'])[1],on:!!cur,
-      items:O.map(([k,n])=>`<button class="fmi${cur===k?' on':''}" role="menuitem" data-act="evc" data-evc="${k?esc(k):''}">${k==='shared'?I.people:''}<span class="tx">${esc(n)}</span>${cur===k?`<span class="ck">${I.tick}</span>`:''}</button>`).join('')});
+      items:O.map(([k,n])=>`<button class="fmi${cur===k?' on':''}" role="menuitem" data-act="evc" data-evc="${k?esc(k):''}">${k==='shared'?I.people:k==='mine'?I.person:k==null?FI_ALL:FI_TAG}<span class="tx">${esc(n)}</span>${cur===k?`<span class="ck">${I.tick}</span>`:''}</button>`).join('')});
   }
   if(!pk.length)return'';
   return `<div class="fpicks">${pk.map((p,i)=>{const open=ui.fmenu===p.m;
@@ -2965,7 +2968,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.48.1';
+const APPV='1.48.2';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
