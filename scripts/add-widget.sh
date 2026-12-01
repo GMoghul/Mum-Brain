@@ -3,6 +3,7 @@
 set -euo pipefail
 cp -R ios-widget/MumBrainWidget ios/App/MumBrainWidget
 cp -R ios-widget/MumBrainNotify ios/App/MumBrainNotify
+cp -R ios-widget/MumBrainShare ios/App/MumBrainShare
 cp ios-widget/App/*.swift ios-widget/App/App.entitlements ios/App/App/
 
 # Main screen uses MainViewController (registers the widget bridge plugin)
@@ -22,3 +23,6 @@ PLIST=ios/App/App/Info.plist
 ruby -e "require 'xcodeproj'" 2>/dev/null || sudo gem install xcodeproj --no-document
 ruby scripts/add-widget.rb
 ruby scripts/add-notify.rb
+# v1.47.0 Share sheet. Switched on once the App ID com.gmoghul.mumbrainsorted.share exists on
+# developer.apple.com (with the App Group); until then the build leaves it out.
+if [ -f ios-widget/MumBrainShare/ENABLED ]; then ruby scripts/add-share.rb; else echo "Share extension not switched on yet (no ios-widget/MumBrainShare/ENABLED)"; fi

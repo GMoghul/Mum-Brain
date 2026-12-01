@@ -2924,7 +2924,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.46.2';
+const APPV='1.47.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4800,29 +4800,35 @@ async function takeWidgetTicks(){
   }catch(e){}
 }
 // v1.46.0 Siri: jobs said to Siri ("Add to Mum Brain") wait in the shared space until the app opens.
-// Dates and times are read like the Brain dump box; Siri writes "3 p.m.", so that's tidied to "3pm" first.
+// v1.47.0: the Share sheet uses the same queue, with extra text (n), a link (u) and where it goes (w:
+// dump, today, tomorrow or shop). Dates and times are read like the Brain dump box; Siri writes "3 p.m.", tidied to "3pm".
 async function takeSiriAdds(){
   if(!WB||!WB.takeAdds)return;
   try{
     const r=await WB.takeAdds(),L=JSON.parse((r&&r.adds)||'[]');
-    if(L.length)addSpoken(L.sort((a,b)=>(a.at||0)-(b.at||0)).map(k=>k.t),'Siri');
+    if(L.length)addSpoken(L.sort((a,b)=>(a.at||0)-(b.at||0)),L.every(k=>k.src==='share')?'':'Siri');
   }catch(e){}
 }
-function addSpoken(texts,from){
-  let n=0,last=null;
-  for(const raw of texts){
-    let v=String(raw||'').replace(/\b([ap])\.\s?m\.?/gi,'$1m').replace(/[.!]+$/,'').replace(/\s+/g,' ').trim().slice(0,300);
+function addSpoken(items,from){
+  let n=0,s=0,last=null;const t0=today();
+  for(const k of items){
+    const it=typeof k==='string'?{t:k}:(k||{});
+    let v=String(it.t||'').replace(/\b([ap])\.\s?m\.?/gi,'$1m').replace(/[.!]+$/,'').replace(/\s+/g,' ').trim().slice(0,300);
     if(!v)continue;
     v=v[0].toUpperCase()+v.slice(1);
-    const p=nlParse(v);
-    last=blank(Object.assign({title:v},p?{title:p.title,date:p.date,time:p.time}:{}));
-    state.tasks.push(last);n++;
+    const note=[String(it.n||'').trim(),String(it.u||'').trim()].filter(Boolean).join('\n').slice(0,4000);
+    if(it.w==='shop'){if(state.prefs.shop!=='on')state.prefs.shop='on';s+=shopAdd([v,String(it.n||'')].filter(Boolean).join('\n'))?1:0;continue;}
+    const p=nlParse(v),o={title:v,note};
+    if(p){o.title=p.title;o.date=p.date;o.time=p.time;}
+    if(it.w==='today'||it.w==='tomorrow')o.date=it.w==='today'?t0:addDays(t0,1); // the day picked on the Share card wins; a time said in the job is kept
+    last=blank(o);state.tasks.push(last);n++;
   }
-  if(!n)return;
+  if(!n&&!s)return;
   widgetLast='';save();render();
   const tail=from?' from '+from:'';
-  if(n===1&&last.date)snack('Added'+tail+' for '+whenLabel(last.date,last.time));
-  else snack(n===1?'Added to Brain dump'+tail:'Added '+n+' jobs'+tail);
+  if(s&&!n)snack('Added to Shopping'+tail);
+  else if(n===1&&!s&&last.date)snack('Added'+tail+' for '+whenLabel(last.date,last.time));
+  else snack(n+s===1?'Added to Brain dump'+tail:'Added '+(n+s)+' jobs'+tail);
 }
 function widgetData(){
   const t0=today(),P=state.prefs||{},live=state.tasks.filter(t=>!archivedJob(t));
@@ -4867,6 +4873,7 @@ function widgetData(){
   return {v:1,days,marks,wk,wl,
     dump:live.filter(undatedJob).length,
     late:live.filter(t=>!isRep(t)&&!t.ev&&t.date&&t.date<t0&&!t.done).length,
+    shop:shopOn(), // v1.47.0: the Share sheet only offers Shopping when it's switched on
     theme:{accent:pal.accent,bg:pal.bg,ink:pal.ink||'',muted:pal.muted||'',line:pal.line||'',w:pal.w,wash:pal.wash,mode:P.mode||'auto',font:P.font||'sfround'}};
 }
 async function widgetSync(){
