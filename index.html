@@ -1005,6 +1005,12 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 
 /* v1.47.1: one-line things have rounded ends (capsules, like the iPhone's own tab bar); lists keep rounded corners */
 .quick,.addslot,.tabs,.tab,.nudge.mini,.wempty{border-radius:999px!important}
+
+/* v1.47.3: slim frosted header once the page title has scrolled away */
+#minibar{position:fixed;top:0;left:0;right:0;z-index:15;height:calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) + 52px);padding:max(env(safe-area-inset-top,0px),var(--sat0,0px)) 0 0 22px;display:flex;align-items:center;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:.5px solid var(--line);opacity:0;pointer-events:none;transition:opacity .18s}
+#minibar.on{opacity:1}
+#minibar b{font-family:var(--font-head);font-weight:400;font-size:21px;letter-spacing:var(--hls);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 170px)}
+.topbar.pinned{position:fixed!important;top:calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) + 26px)!important;transform:translateY(-50%) scale(.88);transform-origin:right center;z-index:16}
 </style>
 </head>
 <body>
@@ -2927,7 +2933,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.47.2';
+const APPV='1.47.3';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3660,7 +3666,7 @@ function render(){
   document.documentElement.dataset.view=ui.searching?'search':ui.tab; // v1.43.4: empty stars only where you sort (Brain dump, search)
   // v1.43.6: no dot on the Brain dump tab: it felt like an 'unread' badge
   if(ui.tab==='dump')renderDump();else if(ui.tab==='month')renderMonth();else if(ui.tab==='week')renderWeek();else renderToday();
-  alignTopbar();
+  alignTopbar();miniBar();
   queueNotifs();
 }
 // v1.41.5: sit the icon pill level with the middle of the page heading, whatever the tab, font or text size
@@ -3672,6 +3678,17 @@ function alignTopbar(){
   if(Math.abs(want-cur)>.5)tb.style.top=want+'px';
 }
 window.addEventListener('resize',()=>alignTopbar());
+/* v1.47.3: once the big page title scrolls away, a slim frosted bar keeps the page name and the icon pill at the top */
+let _mb=null;
+function miniBar(){
+  if(!_mb){_mb=document.createElement('div');_mb.id='minibar';_mb.setAttribute('aria-hidden','true');_mb.innerHTML='<b></b>';(document.querySelector('main')||document.body).prepend(_mb);} // same layer as the icon pill
+  const tb=document.querySelector('.topbar');
+  const h=[...document.querySelectorAll('.head h1,.today-head .dow,.mhead h1')].find(e=>e.offsetParent!==null);
+  const on=!!h&&!ui.searching&&window.scrollY>12&&h.getBoundingClientRect().bottom<_mb.offsetHeight-6;
+  if(on)_mb.firstChild.textContent=h.textContent.trim();
+  _mb.classList.toggle('on',on);if(tb)tb.classList.toggle('pinned',on);
+}
+window.addEventListener('scroll',()=>miniBar(),{passive:true});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>alignTopbar());
 
 /* ---------- editor ---------- */
