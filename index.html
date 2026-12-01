@@ -638,7 +638,6 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 :root[data-sp="compact"] .task.ev .evbar{width:calc(23px * var(--ts));height:calc(23px * var(--ts));margin-top:0}
 .task.ev.past{opacity:.55}
 .wday .evlist+.list{margin-top:8px}
-.evf.seg{background:color-mix(in srgb,var(--ink) 6%,transparent);margin:-8px 0 16px}
 .cell.hasev{height:47px}
 .evbs{display:flex;flex-direction:column;gap:2px;width:100%;min-height:4px}
 .evb{display:block;height:3px;margin:0 6px;border-radius:2px;background:color-mix(in srgb,var(--accent) 60%,transparent)} /* v1.35.10: the theme's colour, not the event's */
@@ -691,6 +690,19 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .chip .pdot{width:7px;height:7px;border-radius:2px;background:var(--pc);flex:none}
 :root[data-sp="compact"] .task .c-proj .ct{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fchip svg{flex:none}
+/* v1.48.0: Jobs / Events dropdown pills on Today, Week and Month */
+.fpicks{display:flex;gap:8px;margin:-6px 0 18px;position:relative;z-index:20}
+.fpk{position:relative;min-width:0}
+.fpill .fl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9.5em}
+.fpill .chev{opacity:.6;margin-left:-2px}
+.fpill[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.fmenu{position:absolute;top:calc(100% + 6px);left:0;min-width:200px;max-width:min(280px,calc(100vw - 36px));max-height:60vh;overflow-y:auto;background:var(--solid,var(--surface));border-radius:18px;box-shadow:var(--shadow),0 10px 28px rgba(40,32,24,.14);padding:6px;z-index:30}
+.fpk.r .fmenu{left:auto;right:0}
+.fmi{display:flex;width:100%;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;font-size:calc(15px * var(--ts));text-align:left;color:inherit}
+.fmi .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmi.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.fmi .ck{display:flex;margin-left:auto;opacity:.75}
+.fmi svg{flex:none}
 /* who's doing it (Shared list) */
 .whobar{display:flex;gap:6px;overflow-x:auto;margin:-8px -18px 16px;padding:2px 18px 2px;scrollbar-width:none}
 .whobar::-webkit-scrollbar{display:none}
@@ -2779,17 +2791,43 @@ const evCmp=s=>(a,b)=>{const ra=evRank(a,s),rb=evRank(b,s);
   if(rb!=null)return a.starred?-1:1;
   return ((b.starred?1:0)-(a.starred?1:0))||evDef(a,b);};
 /* the events for one day, kept apart from the jobs (they sit on top, with jobs underneath) */
-const evShow=t=>t.bh||!ui.evf||ui.evf==='all'||(ui.evf==='shared'?t.list===SHARED:t.list!==SHARED);
+const evShow=t=>evCalShow(t); // v1.48.0: one events filter (All / Mine / Shared / groups) for Today, Week and Month
 function dayEvents(s){
   if(!evOn())return[];
-  return evPool().filter(t=>isEv(t)&&!archivedJob(t)&&(!ui.filter||(ui.filter===SHARED&&t.list===SHARED))&&evShow(t)&&occurs(t,s)).sort(evCmp(s));
+  return evPool().filter(t=>isEv(t)&&!archivedJob(t)&&evShow(t)&&occurs(t,s)).sort(evCmp(s));
 }
 function evSection(s,title){
   const L=dayEvents(s);if(!L.length)return'';
   return `<section class="sec evsec"><div class="sec-h"><h2>${title||'Events'}</h2></div><ul class="list">${L.map(t=>evRow(t,{ctx:s})).join('')}</ul></section>`;
 }
-const evFilter=()=>evOn()&&state.tasks.some(t=>isEv(t)&&t.list===SHARED)&&(!ui.filter)
-  ?`<div class="evf seg seg3" role="group" aria-label="Which events to show">${[['all','All'],['mine','Mine'],['shared','Shared']].map(([k,n])=>`<button class="${(ui.evf||'all')===k?'on':''}" data-act="evf" data-evf="${k}">${n}</button>`).join('')}</div>`:'';
+/* v1.48.0: Today, Week and Month use two dropdown pills, 'Jobs: All' and 'Events: All', so the jobs tags and the
+   events Mine/Shared choice can't be mixed up. Brain dump keeps its one-tap tag row. */
+const CHEV='<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function evOpts(){
+  const G=evGroups(),sh=SHARING||state.tasks.some(t=>isEv(t)&&t.list===SHARED);
+  if(ui.evc&&ui.evc.startsWith('g:')&&!G.some(n=>'g:'+grpKey(n)===ui.evc))ui.evc=null;
+  if(!sh&&(ui.evc==='mine'||ui.evc==='shared'))ui.evc=null;
+  return [[null,'All']].concat(sh?[['mine','Mine'],['shared','Shared']]:[]).concat(G.map(n=>['g:'+grpKey(n),n]));
+}
+function pickBar(mode){
+  const pk=[],nStar=state.tasks.filter(t=>t.starred&&!(!isRep(t)&&t.done)).length;
+  if(mode!=='events'){
+    if(ui.filter===SHOP||ui.filter===PARK)ui.filter=null; // those two open their own lists on Brain dump
+    const O=[[null,'All'],[STAR,'Starred'+(nStar?' '+nStar:'')]].concat(listOrder()),cur=ui.filter||null;
+    const ic=id=>id===SHARED?I.people:id===PROJ?I.folder:id===SHOP?I.basket:id===STAR?'<span aria-hidden="true">★</span>':'';
+    const lab=cur===STAR?'Starred':(O.find(o=>o[0]===cur)||[null,'All'])[1];
+    pk.push({m:'jobs',ic:I.checks,lab:'Jobs: '+lab,on:!!cur,items:O.map(([id,n])=>{const go=id===SHOP||id===PARK;
+      return `<button class="fmi${!go&&cur===id?' on':''}" role="menuitem" data-act="${go?'fgo':'filter'}" data-f="${id||''}">${ic(id)}<span class="tx">${esc(n)}${id===SHOP&&shopOn()&&shopToBuy().length?' '+shopToBuy().length:''}</span>${go?`<span class="ck">${I.right}</span>`:!go&&cur===id?`<span class="ck">${I.tick}</span>`:''}</button>`;}).join('')});
+  }
+  if(mode!=='jobs'&&evOn()){
+    const O=evOpts(),cur=ui.evc||null;
+    if(O.length>1)pk.push({m:'events',ic:I.cal,lab:'Events: '+(O.find(o=>o[0]===cur)||[null,'All'])[1],on:!!cur,
+      items:O.map(([k,n])=>`<button class="fmi${cur===k?' on':''}" role="menuitem" data-act="evc" data-evc="${k?esc(k):''}">${k==='shared'?I.people:''}<span class="tx">${esc(n)}</span>${cur===k?`<span class="ck">${I.tick}</span>`:''}</button>`).join('')});
+  }
+  if(!pk.length)return'';
+  return `<div class="fpicks">${pk.map((p,i)=>{const open=ui.fmenu===p.m;
+    return `<div class="fpk${i&&pk.length>1?' r':''}"><button class="fchip fpill${p.on||open?' on':''}" data-act="fmenu" data-m="${p.m}" aria-haspopup="menu" aria-expanded="${open}">${p.ic}<span class="fl">${esc(p.lab)}</span>${CHEV}</button>${open?`<div class="fmenu" role="menu">${p.items}</div>`:''}</div>`;}).join('')}</div>`;
+}
 /* v1.37.0 Events calendar: the Month tab's second view. Planner = jobs only, Events = events only.
    The choice is kept per phone (not in backups). */
 const calMode=()=>evOn()&&ui.mview==='cal';
@@ -2815,13 +2853,6 @@ function delGroup(name){
   save();
 }
 const evCalShow=t=>{const f=ui.evc;if(!f)return true;if(t.bh)return !f.startsWith('g:');if(f==='mine')return t.list!==SHARED;if(f==='shared')return t.list===SHARED;return !!t.grp&&('g:'+grpKey(t.grp))===f;};
-function evCalBar(){
-  const G=evGroups(),sh=SHARING||state.tasks.some(t=>isEv(t)&&t.list===SHARED);
-  if(ui.evc&&ui.evc.startsWith('g:')&&!G.some(n=>'g:'+grpKey(n)===ui.evc))ui.evc=null;
-  if(!sh&&(ui.evc==='mine'||ui.evc==='shared'))ui.evc=null;
-  const all=[[null,'All']].concat(sh?[['mine','Mine'],['shared','Shared']]:[]).concat(G.map(n=>['g:'+grpKey(n),n]));
-  return `<div class="filters" role="tablist" aria-label="Which events to show">${all.map(([k,n])=>`<button class="fchip${(ui.evc||null)===k?' on':''}" data-act="evc" data-evc="${k?esc(k):''}">${k==='shared'?I.people:''}${esc(n)}</button>`).join('')}</div>`;
-}
 const inkOn=c=>{let h=(c||'').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);if(isNaN(n))return'#fff';
   const r=n>>16&255,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#2a2a2a':'#fff';};
 function evCalWeeks(y,m){
@@ -2878,7 +2909,7 @@ function calNav(){
 }
 function renderEvCal(head,y,m){
   // v1.37.2: no list underneath any more; tapping a day opens its day card
-  view.innerHTML=head+evCalBar()+`<div class="cal ecal"${ui.mpick?' hidden':''}>${calNav()}<div class="wk">${['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')}</div>${evCalWeeks(y,m)}</div>`;
+  view.innerHTML=head+pickBar('events')+`<div class="cal ecal"${ui.mpick?' hidden':''}>${calNav()}<div class="wk">${['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')}</div>${evCalWeeks(y,m)}</div>`;
 }
 /* v1.37.2: the day card, slides up when a day on the Events calendar is tapped */
 function evDayList(s){
@@ -2934,7 +2965,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.47.4';
+const APPV='1.48.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3549,7 +3580,7 @@ function renderToday(){
     <button class="navbtn" data-act="dnext" aria-label="Next day">${I.right}</button></div>
 </header>`; // v1.38.4: progress bar removed; Lighter day moved to the bottom
   if(isT)h+=nudgeCard()+fbCard();
-  h+=filterBar()+evFilter()+evSection(dayS);
+  h+=pickBar('both')+evSection(dayS);
   // more than 3 old jobs fold to one line, so today's jobs come first
   if(overdue.length>3&&!ui.showEarlier)h+=`<button class="earlier-line" data-act="togearlier" aria-expanded="false"><b>${overdue.length} still to do from earlier</b><span>Show</span></button>`;
   else h+=section('Still to do from earlier',overdue,{showDay:true,back:true},overdue.length>3?`<button class="earlier-btn" data-act="togearlier" aria-expanded="true">Hide</button>`:'');
@@ -3595,7 +3626,7 @@ function renderMonth(){
   ${ui.mpick?picker(y,m):''}`;
   if(calMode())return renderEvCal(head,y,m);
   let h=head+`
-  ${filterBar()}
+  ${pickBar('jobs')}
   <div class="cal"${ui.mpick?' hidden':''}>${calNav()}<div class="wk">${['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')}</div><div class="grid">${cells}</div></div>`;
   const title=`${DAYS[sd.getDay()]} ${sd.getDate()} ${MONTHS[sd.getMonth()]}`;
   const od=`<button class="open-day" data-act="openday">Open day</button>`;
@@ -3617,7 +3648,7 @@ function renderWeek(){
     <div class="date-row"><div class="date whead-sub">${range}</div>
     ${thisW?'':`<button class="pill sm" data-act="wtoday">This week</button>`}
     <button class="navbtn" data-act="wprev" aria-label="Previous week">${I.left}</button>
-    <button class="navbtn" data-act="wnext" aria-label="Next week">${I.right}</button></div></header>${filterBar()}${evFilter()}`;
+    <button class="navbtn" data-act="wnext" aria-label="Next week">${I.right}</button></div></header>${pickBar('both')}`;
   if(hintsOn()&&state.tasks.some(t=>vis(t)&&!isEv(t)&&!isRep(t)&&t.date&&t.date>=w0&&t.date<=w6))h+=`<p class="whint">Hold a job and swipe to move to another day or week</p>`;
   if(weekRoll()&&thisW){
     // the 6 days before today, so the full 7-day stretch (and what got ticked off) is still in reach
@@ -4238,11 +4269,16 @@ document.getElementById('fab').addEventListener('click',()=>{
   else if(ui.filter===SHOP){const q=document.getElementById('quick');window.scrollTo(0,0);if(q)q.focus();}
   else openEditor(null,L);
 });
+document.addEventListener('click',e=>{
+  if(!ui.fmenu||e.target.closest('.fpk'))return;
+  ui.fmenu=null;if(view.contains(e.target)){e.stopPropagation();e.preventDefault();}render();
+},true);
 view.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');
   if(a){
     const act=a.dataset.act;
     if(Date.now()-swipedAt<400)return;
+    if(act!=='fmenu')ui.fmenu=null;
     if(act==='toggle'){toggle(a.dataset.id,a.dataset.date||today());return;}
     if(act==='star'){const t=find(a.dataset.id);if(t){t.starred=!t.starred;save();render();}return;}
     if(act==='quick'){quickAdd();return;}
@@ -4302,7 +4338,8 @@ view.addEventListener('click',e=>{
     if(act==='paskno'){ui.parkAsk=null;render();return;}
     if(act==='roll'){const t0=today(),tm=addDays(t0,1);
       undoable(n=>`Moved ${n} to tomorrow`,()=>{let n=0;state.tasks.forEach(t=>{if(vis(t)&&!isRep(t)&&!t.done&&!t.ev&&t.date&&t.date<=t0){t.date=tm;n++;}});return n;});return;}
-    if(act==='evf'){ui.evf=a.dataset.evf;render();return;}
+    if(act==='fmenu'){ui.fmenu=ui.fmenu===a.dataset.m?null:a.dataset.m;render();return;}
+    if(act==='fgo'){ui.filter=a.dataset.f;ui.proj=null;ui.who=null;ui.tab='dump';window.scrollTo(0,0);render();if(ui.filter===PARK&&!park.seen)openIntro();return;}
     if(act==='lighter'){const tm=addDays(today(),1),L=lightJobs();
       undoable(n=>`Lighter day: ${n} moved to tomorrow`,()=>{L.forEach(t=>{t.date=tm;});return L.length;});return;}
     if(act==='wprev'||act==='wnext'){shiftWeek(act==='wnext'?1:-1);return;}
@@ -5198,7 +5235,7 @@ st.addEventListener('click',e=>{
   if(b.dataset.wkv){state.prefs.wkv=b.dataset.wkv;ui.week=weekHome();render();}
   if(b.dataset.tidy){state.prefs.tidy=b.dataset.tidy;tidy();render();}
   if(b.dataset.nudge){state.prefs.nudge=b.dataset.nudge;render();}
-  if(b.dataset.evon){state.prefs.evon=b.dataset.evon;if(b.dataset.evon==='off')ui.evf=null;paintSGroups();syncNotifs(true);render();} // v1.34.0 events trial (off to start)
+  if(b.dataset.evon){state.prefs.evon=b.dataset.evon;if(b.dataset.evon==='off')ui.evc=null;paintSGroups();syncNotifs(true);render();} // v1.34.0 events trial (off to start)
   if(b.dataset.bkpark)state.prefs.bkPark=b.dataset.bkpark; // v1.36.0: Park it worries can be left out of backup files, for privacy (in to start)
   if(b.dataset.lite){state.prefs.lite=b.dataset.lite;render();} // v1.33.2: the Lighter day button on Today can be switched off (on to start)
   if(b.dataset.morn){state.prefs.morn=b.dataset.morn;syncNotifs(true);}
