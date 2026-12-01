@@ -1130,7 +1130,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 
     <div id="f-sharef" hidden>
       <div class="field">
-        <span class="lbl" id="due-lbl">Needs doing by</span>
+        <span class="lbl" id="due-lbl">Deadline</span>
         <div class="row">
           <label class="pick" id="f-due-w"><input type="date" class="f-date" id="f-due" aria-labelledby="due-lbl"><span>Pick a date</span></label>
           <button class="opt" data-due="none">No deadline</button>
@@ -1138,7 +1138,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
         <div class="rep-hint" id="due-hint"></div>
       </div>
       <div class="field">
-        <span class="lbl">Who's doing it</span>
+        <span class="lbl">Assigned to</span>
         <div class="row" id="f-own"></div>
         <div class="newlist" id="own-add" hidden><input class="f-date" id="own-in" maxlength="24" placeholder="Their name, e.g. Grandma" autocomplete="off" enterkeyhint="done" aria-label="Their name"><button class="opt on" id="own-ok">Add</button></div>
         <div class="rep-hint" id="own-hint"></div>
@@ -2152,7 +2152,7 @@ function noteText(b,a,name){
   if(!b){
     const L=[];const w=whenOf(a);L.push(w||'No day yet');
     if(a.starred)L.push('Marked as important');
-    if(a.due)L.push('Needs doing by '+absDay(a.due));
+    if(a.due)L.push('Deadline '+absDay(a.due));
     if(a.own)L.push('With '+(a.ownN||'someone'));
     if(a.note)L.push('Note: '+clip(a.note,120));
     if(a.checklist&&a.checklist.length)L.push('Checklist: '+clip(a.checklist.map(x=>x.text).join(', '),120));
@@ -2175,7 +2175,7 @@ function noteText(b,a,name){
     if(wb!==wa)L.push('When: '+wb+' → '+wa);
   }
   if(alarmOf(a)!==alarmOf(b))L.push('Alarm: '+alarmOf(b)+' → '+alarmOf(a));
-  if((a.due||'')!==(b.due||''))L.push(a.due?'Needs doing by '+absDay(a.due)+(b.due?' (was '+absDay(b.due)+')':''):'No deadline now');
+  if((a.due||'')!==(b.due||''))L.push(a.due?'Deadline '+absDay(a.due)+(b.due?' (was '+absDay(b.due)+')':''):'No deadline now');
   if((a.own||'')!==(b.own||''))L.push(a.own?'Now with '+(a.ownN||'someone'):'Back to anyone');
   if(!!a.starred!==!!b.starred)L.push(a.starred?'Marked as important':'No longer marked as important');
   if((a.note||'')!==(b.note||''))L.push(a.note?(b.note?'Note changed: ':'Note added: ')+clip(a.note,160):'Note removed');
@@ -2593,7 +2593,7 @@ function whoBar(){
   if(ui.who&&!m.has(ui.who))ui.who=null;
   const rank=x=>x.k==='me'?0:x.k==='any'?2:1;
   const L=[{k:'',n:'Everyone',c:J.length}].concat([...m.values()].sort((a,b)=>rank(a)-rank(b)||a.n.localeCompare(b.n)));
-  return `<div class="whobar" role="tablist" aria-label="Who's doing it">${L.map(x=>{const on=(ui.who||'')===x.k;
+  return `<div class="whobar" role="tablist" aria-label="Assigned to">${L.map(x=>{const on=(ui.who||'')===x.k;
     return `<button class="wchip${on?' on':''}" data-act="who" data-w="${esc(x.k)}" role="tab" aria-selected="${on}">${x.k&&x.k!=='any'?I.person:''}${esc(x.n)}<span class="wc">${x.c}</span></button>`;}).join('')}</div>`;
 }
 const T=()=>state.tasks.filter(vis);
@@ -2887,7 +2887,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.43.1';
+const APPV='1.43.2';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3766,7 +3766,7 @@ function paintShareFields(){
   fDue.value=draft.due||'';fDue.parentNode.classList.toggle('unset',!draft.due);
   document.querySelector('[data-due="none"]').classList.toggle('on',!draft.due);
   document.getElementById('due-hint').textContent=draft.due
-    ?(NATIVE?'Whoever is doing it gets a reminder the morning before.':'Shows on the job so everyone knows when it needs doing.')
+    ?(NATIVE?'Whoever it’s assigned to gets a reminder the morning before.':'Shows on the job so everyone knows when it’s due.')
     :'Optional. Handy for jobs with a cut-off, like a form or a payment.';
   const me=devId(),mine=ownIsMe(draft),opts=[['','Anyone'],[me,'Me']].concat(famMembers().map(x=>[x.d,x.n]));
   if(draft.own&&!mine&&!opts.some(o=>o[0]===draft.own))opts.push([draft.own,draft.ownN||'Someone']);
@@ -3774,7 +3774,7 @@ function paintShareFields(){
     +'<button class="opt" data-ownadd="1">+ Someone else</button>';
   document.getElementById('own-hint').textContent=!myName()
     ?'Add your name in Settings › Family sharing so your family can see who a job is with.'
-    :opts.length<3?'Everyone in your family shows here once they open the app. Or tap + Someone else to type a name now.':'';
+    :opts.length<3?'Everyone in your family shows here once they open the app. Or choose Someone else to type a name now.':'';
 }
 fDue.addEventListener('change',()=>{draft.due=fDue.value||null;paintShareFields();});
 function ownAdd(){
@@ -4596,7 +4596,7 @@ function planNotifs(){
       if(t.list!==SHARED||!t.due||t.done||isRep(t)||(t.own&&!ownIsMe(t))||k>=DUE_MAX)continue;
       const day=addDays(t.due,-1),at=parse(day);at.setHours(h,m,0,0);
       if(at.getTime()<=now+30000)continue;
-      out.push({id:DUE_ID+k,title:t.title,body:'Needs doing by tomorrow, '+absDay(t.due),sound:'default',actionTypeId:'job',schedule:{at:new Date(at.getTime()+90000),allowWhileIdle:true},extra:{kind:'due',id:t.id,day:t.due}});k++;
+      out.push({id:DUE_ID+k,title:t.title,body:'Deadline tomorrow, '+absDay(t.due),sound:'default',actionTypeId:'job',schedule:{at:new Date(at.getTime()+90000),allowWhileIdle:true},extra:{kind:'due',id:t.id,day:t.due}});k++;
     }
   }
   const al=[];
