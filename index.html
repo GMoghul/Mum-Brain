@@ -435,6 +435,8 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .wempty .wplus{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;color:color-mix(in srgb,var(--muted) 75%,transparent);background:var(--bg);margin:-4px -2px -4px 8px}
 :root[data-sp="compact"] .wempty .wplus{margin-right:5px} /* v1.43.8: lines up with the right edge of the tags */
 .wempty .wplus svg{width:16px;height:16px}
+.wempty .wplus{background:var(--accent-soft);color:var(--accent)} /* v1.44.0: soft lilac, like the checklist + */
+.quick{padding-right:4px} /* v1.44.0: the + sits right above the big + button */
 .whead-sub{margin-top:6px;font-size:17.5px;color:var(--muted);font-weight:500}
 /* search */
 .sbar{display:flex;align-items:center;gap:12px;margin-bottom:20px}
@@ -2890,7 +2892,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.43.9';
+const APPV='1.44.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -2972,7 +2974,7 @@ function renderDump(){
     h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${open}">${open?'Hide':'Show'}</button></div>${open?`<ul class="list">${sched.map(t=>row(t,{showDay:true})).join('')}</ul>`:''}</section>`;
   }
   // repeating jobs can be ticked here only on days they fall
-  if(reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Repeating (${reps.length})</h2><button data-act="togrep" aria-expanded="${ui.showRep}">${ui.showRep?'Hide':'Show'}</button></div>${ui.showRep?`<ul class="list">${reps.map(t=>row(t,{ctx:occurs(t,t0)?t0:null})).join('')}</ul>`:''}</section>`;
+  if(reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Repeating</h2><button data-act="togrep" aria-expanded="${ui.showRep}">${ui.showRep?'Hide':'Show'}</button></div>${ui.showRep?`<ul class="list">${reps.map(t=>row(t,{ctx:occurs(t,t0)?t0:null})).join('')}</ul>`:''}</section>`;
   if(done.length){
     const btns=`<span><button data-act="showdone">${ui.showDone?'Hide':'Show'}</button>${ui.showDone?` &nbsp;<button data-act="cleardone">Clear</button>`:''}</span>`;
     h+=`<section class="sec"><div class="sec-h"><h2>Done (${done.length})</h2>${btns}</div>${ui.showDone?`<ul class="list">${done.map(t=>row(t,{showDay:true})).join('')}</ul>`:''}</section>`;
@@ -3387,7 +3389,7 @@ function renderProject(p){
   if(!J.length)h+=`<div class="empty"><strong>Nothing in here yet</strong>Add every job this needs above. Give each one a day when you're ready and it'll show on Today and Week with this project's tag.</div>`;
   h+=section('No day yet',undated,{showDay:false,inProj:true,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
   if(sched.length)h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${ui.showSched}">${ui.showSched?'Hide':'Show'}</button></div>${ui.showSched?`<ul class="list">${sched.map(t=>row(t,{showDay:true,inProj:true})).join('')}</ul>`:''}</section>`;
-  if(reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Repeating (${reps.length})</h2><button data-act="togrep" aria-expanded="${ui.showRep}">${ui.showRep?'Hide':'Show'}</button></div>${ui.showRep?`<ul class="list">${reps.map(t=>row(t,{ctx:occurs(t,t0)?t0:null,inProj:true})).join('')}</ul>`:''}</section>`;
+  if(reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Repeating</h2><button data-act="togrep" aria-expanded="${ui.showRep}">${ui.showRep?'Hide':'Show'}</button></div>${ui.showRep?`<ul class="list">${reps.map(t=>row(t,{ctx:occurs(t,t0)?t0:null,inProj:true})).join('')}</ul>`:''}</section>`;
   if(done.length)h+=`<section class="sec"><div class="sec-h"><h2>Done (${done.length})</h2><button data-act="showdone">${ui.showDone?'Hide':'Show'}</button></div>${ui.showDone?`<ul class="list">${done.map(t=>row(t,{showDay:true,inProj:true})).join('')}</ul>`:''}</section>`;
   view.innerHTML=h;
   const q=document.getElementById('quick');
