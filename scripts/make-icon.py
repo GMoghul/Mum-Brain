@@ -3,8 +3,9 @@ import sys
 from PIL import Image, ImageDraw
 
 OUT = sys.argv[1]
-BG = (241, 237, 251)
-LILAC, BLUE, TEAL = (201, 184, 238), (169, 198, 242), (191, 227, 224)
+# v1.47.4: richer colours so the icon stays clear at home-screen size (was BG 241,237,251; 201,184,238 / 169,198,242 / 191,227,224)
+BG = (236, 230, 250)
+LILAC, BLUE, TEAL = (178, 152, 232), (132, 170, 236), (146, 210, 204)
 
 # Outline in a 100x100 box: start point, then cubic segments (c1, c2, end) or lines (end,)
 START = (24, 58)
