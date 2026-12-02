@@ -252,6 +252,27 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 /* v1.44.9: with the watercolour on, the list fades out just above the brushstrokes, so they always sit on clean paper */
 :root[data-style="wash"] body::after{height:calc(94px + 42px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));background:linear-gradient(to bottom,transparent,var(--bg) 6px)} /* v1.45.0: the list runs right up to the paint */
 :root[data-style="wash"] .wash{z-index:5}
+
+/* v1.50.0: the add bar lives at the bottom of Brain dump and Today, in easy thumb reach (like Messages and Claude).
+   Frosted, so the watercolour shows softly through it. While you type it rides up with the keyboard, using the
+   keyboard's own timing, and the tab bar steps out of the way. The big + isn't needed on these two screens. */
+.kbar{display:none;position:fixed;left:max(12px,calc(50% - 268px));right:max(12px,calc(50% - 268px));bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));z-index:7;height:50px;box-sizing:border-box;align-items:center;gap:8px;padding:0 6px 0 18px;border-radius:999px;background:color-mix(in srgb,var(--solid) 66%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 0 0 1px rgba(40,32,24,.06),0 8px 24px rgba(20,24,32,.08);transition:transform .42s cubic-bezier(.38,.7,.125,1);will-change:transform}
+:root[data-kbar] .kbar{display:flex}
+.kbar input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink);font-size:max(16px,calc(16px * var(--ts)));padding:10px 0}
+.kbar input::placeholder{color:var(--muted)}
+.kbar button{width:38px;height:38px;border-radius:50%;background:var(--fab);color:#fff;display:grid;place-items:center;flex:none}
+.kbar button svg{width:20px;height:20px}
+:root[data-kbar] .fab{display:none}
+:root[data-kbar] .tabs{right:max(12px,calc(50% - 268px))}
+:root[data-kbar] main{padding-bottom:calc(210px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)))}
+:root[data-kbar] body::after{height:calc(146px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)))}
+/* typing: a frosted strip sits between the bar and the keyboard, and both move with the keyboard */
+.kfrost{position:fixed;left:0;right:0;bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));height:66px;z-index:6;pointer-events:none;opacity:0;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:transform .42s cubic-bezier(.38,.7,.125,1),opacity .2s}
+:root.kbon .kbar,:root.kbon .kfrost{transform:translateY(calc(80px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)) - var(--kb,0px)))}
+:root.kbon .kfrost{opacity:1}
+:root.kbon .kbar{background:var(--solid)}
+.tabs,.wash{transition:opacity .25s,transform .42s cubic-bezier(.38,.7,.125,1)}
+:root.kbon .tabs,:root.kbon .wash{opacity:0;transform:translateY(24px);pointer-events:none}
 .tabs nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:54px;padding:0;white-space:nowrap;border-radius:18px;font-size:11.5px;font-weight:600;color:var(--muted);transition:background .2s,color .2s}
 .tab[aria-selected="true"]{color:var(--accent);background:var(--accent-soft);font-weight:700}
@@ -1086,6 +1107,9 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
     Month</button>
 </nav></div>
+<div class="kfrost" aria-hidden="true"></div>
+<div class="kbar" id="kbar"><input id="kin" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add a job"><button id="kadd" aria-label="Add">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 
 <div id="editor" aria-hidden="true">
   <div class="scrim" data-act="close"></div>
@@ -1604,19 +1628,41 @@ const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capa
 /* iPhone app only: while a sheet (New job, project, Settings) is open, the page underneath is held still
    (it can't scroll), so the phone has nothing to push up when the keyboard appears and the sheet's top stays
    in view. When the sheet closes, the page goes back to exactly where it was. */
+const KB=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Keyboard;
 if(NATIVE){
   let locked=false,lockY=0;const B=document.body;
   const sync=()=>{const open=!!document.querySelector('.open .sheet,.sheet.open');
     if(open&&!locked){locked=true;lockY=window.scrollY||0;
-      Object.assign(B.style,{position:'fixed',top:'calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) - '+lockY+'px)',left:'0',right:'0',width:'100%',overflow:'hidden'});}
+      Object.assign(B.style,{position:'fixed',top:'calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) - '+lockY+'px)',left:'0',right:'0',width:'100%',overflow:'hidden'});
+      try{KB&&KB.setResizeMode({mode:'native'});}catch(e){}} // v1.50.0: sheets still fit themselves above the keyboard
     else if(!open&&locked){locked=false;
-      Object.assign(B.style,{position:'',top:'',left:'',right:'',width:'',overflow:''});window.scrollTo(0,lockY);}};
+      Object.assign(B.style,{position:'',top:'',left:'',right:'',width:'',overflow:''});window.scrollTo(0,lockY);
+      try{KB&&KB.setResizeMode({mode:'none'});}catch(e){}}};
   const watch=()=>{document.querySelectorAll('.sheet').forEach(sh=>{[sh,sh.parentElement].forEach(el=>el&&new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['class']}));});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
   const back=()=>{if(locked&&window.scrollY)window.scrollTo(0,0);};
   window.addEventListener('scroll',back,{passive:true});
   try{const K=window.Capacitor.Plugins&&window.Capacitor.Plugins.Keyboard;
     if(K){K.addListener('keyboardWillShow',back);K.addListener('keyboardDidShow',back);}}catch(e){}
+}
+/* v1.50.0: the bottom add bar. The page no longer squashes itself when the keyboard opens (that was the jump);
+   instead the bar slides up with the keyboard, on the keyboard's own timing, and the tab bar steps aside.
+   The list is held still while you type, so the phone has nothing to scroll out of the way. */
+{
+  const R=document.documentElement,k=document.getElementById('kin'),B=document.body;let held=false,hy=0;
+  const hold=on=>{if(on&&!held){held=true;hy=window.scrollY||0;Object.assign(B.style,{position:'fixed',top:'calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) - '+hy+'px)',left:'0',right:'0',width:'100%',overflow:'hidden'});}
+    else if(!on&&held){held=false;Object.assign(B.style,{position:'',top:'',left:'',right:'',width:'',overflow:''});window.scrollTo(0,hy);}};
+  const up=h=>{if(document.activeElement!==k)return;R.style.setProperty('--kb',h+'px');R.classList.add('kbon');};
+  const down=()=>{R.classList.remove('kbon');};
+  k.addEventListener('focus',()=>{if(!document.querySelector('.open .sheet,.sheet.open'))hold(true);});
+  k.addEventListener('blur',()=>{down();hold(false);});
+  k.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();quickAdd();}});
+  document.getElementById('kadd').addEventListener('pointerdown',e=>{if(document.activeElement===k)e.preventDefault();}); // keep the keyboard up
+  document.getElementById('kadd').addEventListener('click',()=>quickAdd());
+  window.addEventListener('scroll',()=>{if(held&&document.activeElement===k&&window.scrollY)window.scrollTo(0,0);},{passive:true});
+  if(KB){try{KB.addListener('keyboardWillShow',i=>up(i.keyboardHeight));KB.addListener('keyboardWillHide',down);}catch(e){}}
+  else if(window.visualViewport){const vv=window.visualViewport; // web version: follow the visible area instead
+    const f=()=>{const h=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);if(h>80)up(h);else down();};vv.addEventListener('resize',f);}
 }
 const COLORS=[['grey','#9AA1AB'],['coral','#EF6F63'],['apricot','#F29A4A'],['butter','#DDB43A'],['sage','#62B07D'],['teal','#3FA7A2'],['sky','#5B9FE0'],['lavender','#9483DB'],['rose','#E57FB0']];
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -2978,7 +3024,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.49.1';
+const APPV='1.50.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3056,10 +3102,9 @@ function renderDump(){
   const sched=T.filter(t=>!isRep(t)&&t.date&&!t.done&&!(t.ev&&(t.end||t.date)<t0)).sort((a,b)=>a.date.localeCompare(b.date)||byStar(a,b));
   const reps=T.filter(isRep).sort(byStar);
   const done=T.filter(t=>!isRep(t)&&t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  let h=`<header class="head"><h1>Brain dump</h1><p class="sub">${BRAND.slogan}</p></header>${filterBar()}${wb}
-  <div class="quick"><input id="quick" placeholder="Add a job… e.g. ${BRAND.egQuick}" autocomplete="off" enterkeyhint="done" aria-label="Add a job"><button data-act="quick" aria-label="Add">${I.plus}</button></div>${icloudCard()}${homeCard()}${nudgeCard()}`;
+  let h=`<header class="head"><h1>Brain dump</h1><p class="sub">${BRAND.slogan}</p></header>${filterBar()}${wb}${icloudCard()}${homeCard()}${nudgeCard()}`;
   if(!undated.length&&!sched.length&&!reps.length&&!done.length){
-    h+=`<div class="empty"><strong>Nothing here yet${ui.filter===STAR?' starred':ui.filter?' in '+esc(listName(ui.filter)):''}</strong>Type anything on your mind above. You can give it a day, a colour or a repeat whenever you like.</div>`;
+    h+=`<div class="empty"><strong>Nothing here yet${ui.filter===STAR?' starred':ui.filter?' in '+esc(listName(ui.filter)):''}</strong>Type anything on your mind below. You can give it a day, a colour or a repeat whenever you like.</div>`;
   }
   h+=section('No day yet',undated,{showDay:false,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1&&hintsOn()?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
   if(sched.length||reps.length){
@@ -3071,10 +3116,7 @@ function renderDump(){
     const btns=`<span><button data-act="showdone">${ui.showDone?'Hide':'Show'}</button>${ui.showDone?` &nbsp;<button data-act="cleardone">Clear</button>`:''}</span>`;
     h+=`<section class="sec"><div class="sec-h"><h2>Done (${done.length})</h2>${btns}</div>${ui.showDone?`<ul class="list">${done.map(t=>row(t,{showDay:true})).join('')}</ul>`:''}</section>`;
   }
-  view.innerHTML=h;
-  const q=document.getElementById('quick');
-  q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();quickAdd();}});
-  if(ui.refocus){q.focus();ui.refocus=false;}
+  view.innerHTML=h;ui.refocus=false;
 }
 /* ---------- Shopping list (v1.31.0) ----------
    A built-in tag like Projects and Park it. Items are kept with the jobs (marked shop:1) so they are saved,
@@ -3569,11 +3611,11 @@ function nlParse(text){
 }
 const whenLabel=(d,t)=>dayLabel(d)+(t?', '+fmtTime(t):'');
 function quickAdd(){
-  const q=document.getElementById('quick');const v=(q.value||'').trim();
-  if(!v){q.focus();return;}
-  const p=nlParse(v);
-  const t=blank(Object.assign({title:v},newDefaults(),p?{title:p.title,date:p.date,time:p.time}:{}));
-  state.tasks.push(t);save();ui.refocus=true;render();
+  const bar=document.documentElement.hasAttribute('data-kbar'),q=document.getElementById(bar?'kin':'quick');const v=(q.value||'').trim();
+  if(!v){if(bar){q.blur();document.getElementById('fab').click();}else q.focus();return;} // v1.50.0: empty bottom bar opens the full job card
+  const p=nlParse(v),day=bar&&ui.tab==='today'?ui.day:null; // on Today the job goes on the day you're looking at
+  const t=blank(Object.assign({title:v},newDefaults(),day?{date:day}:{},p?{title:p.title,date:p.date||day,time:p.time}:{}));
+  state.tasks.push(t);save();if(bar)q.value='';else ui.refocus=true;render();
   if(p)snack('Added for '+whenLabel(p.date,p.time),()=>{const x=find(t.id);if(!x)return;x.title=v;x.date=null;x.time=null;x.alarm='none';save();render();});
 }
 
@@ -3601,13 +3643,11 @@ function renderToday(){
   else h+=section('Still to do from earlier',overdue,{showDay:true,back:true},overdue.length>3?`<button class="earlier-btn" data-act="togearlier" aria-expanded="true">Hide</button>`:'');
   const canMove=list.some(t=>!isRep(t)&&!isEv(t)&&!isDone(t,dayS));
   if(list.length)h+=section(isT?'Today':'Jobs',list,{ctx:dayS,drag:true,dg:t=>`${isDone(t,dayS)?1:0}${t.starred?1:0}${t.time||''}`,split:t=>isDone(t,dayS)?null:t.time?'time':t.starred?'imp':'rest'},canMove&&hintsOn()?`<span class="count"><span class="hint">Hold a job and swipe to move to another day</span></span>`:'');
-  if(list.length)h+=`<button class="addslot" data-act="addto" data-date="${dayS}"><span>Add a job for ${isT?'today':'this day'}…</span><i>${I.plus}</i></button>`;
   const left=isT?overdue.length+list.filter(t=>!isRep(t)&&!t.done).length:0;
   /* v1.44.7: Lighter day all day; 'Move all jobs to tomorrow' joins it from 3pm (school pickup), no box so the add bar stays the focus */
   const lite=isT&&list.length&&state.prefs.lite!=='off'&&lightJobs().length,late=left&&new Date().getHours()>=15;
   if(lite||late)h+=`<div class="egrp">${lite?`<button class="ecd" data-act="lighter"><span class="ic">${I.leaf}</span><span class="tx"><b>Lighter day</b><small>Starred jobs stay, the rest move to tomorrow</small></span></button>`:''}${late?`<button class="ecd" data-act="roll"><span class="ic">${I.right}</span><span class="tx"><b>Move all jobs to tomorrow</b></span></button>`:''}</div>`;
-  if(!list.length&&!overdue.length&&evs.length)h+=`<button class="addslot" data-act="addto" data-date="${dayS}"><span>Add a job for ${isT?'today':'this day'}…</span><i>${I.plus}</i></button>`;
-  else if(!list.length&&!overdue.length)h+=`<div class="empty"><strong>Nothing planned${isT?' for today':''}</strong>Tap + to add a job${isT?', or give a day to something in your brain dump':' to this day'}.</div>`;
+  if(!list.length&&!overdue.length&&!evs.length)h+=`<div class="empty"><strong>Nothing planned${isT?' for today':''}</strong>Add one below${isT?', or give a day to something in your brain dump':' to this day'}.</div>`;
   view.innerHTML=h;
 }
 
@@ -3710,6 +3750,10 @@ function render(){
   document.getElementById('calbtn').hidden=ui.tab==='month';
   {const mv=document.getElementById('mvbtn'),c=calMode();mv.hidden=true;mv.classList.toggle('on',c);mv.setAttribute('aria-pressed',String(c));mv.setAttribute('aria-label',c?'Back to the planner':'Events calendar');}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===ui.tab));
+  {const on=ui.tab==='today'||(ui.tab==='dump'&&ui.filter!==PROJ&&ui.filter!==PARK&&ui.filter!==SHOP),k=document.getElementById('kin');
+   document.documentElement.toggleAttribute('data-kbar',on);
+   if(on)k.placeholder=ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+BRAND.egQuick;
+   else if(document.activeElement===k)k.blur();}
   document.documentElement.dataset.view=ui.searching?'search':ui.tab; // v1.43.4: empty stars only where you sort (Brain dump, search)
   // v1.43.6: no dot on the Brain dump tab: it felt like an 'unread' badge
   if(ui.tab==='dump')renderDump();else if(ui.tab==='month')renderMonth();else if(ui.tab==='week')renderWeek();else renderToday();
