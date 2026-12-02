@@ -273,7 +273,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 :root.kbon .kbar{background:var(--solid)}
 /* v1.50.5: small round button centred above the add bar (down arrow while typing, up arrow on a long list) */
 .kjump{position:fixed;left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;z-index:8;display:grid;place-items:center;color:var(--ink);
-  background:color-mix(in srgb,var(--solid) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 .5px var(--line),0 3px 10px rgba(40,32,24,.10);
+  background:color-mix(in srgb,var(--solid) 66%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 0 0 .5px var(--line),0 3px 10px rgba(40,32,24,.10); /* frosted exactly like the add bar */
   bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));opacity:0;pointer-events:none;transition:opacity .2s,transform .42s cubic-bezier(.38,.7,.125,1)}
 :root[data-kbar] .kjump{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)))}
 .kjump[data-mode="up"] svg{transform:rotate(180deg)}
@@ -534,44 +534,54 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .critter>div,.critter .squash{will-change:transform}
 .cele.show .critter{animation:fadeIn .3s ease .3s both}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-/* rabbit: three hops that slow at the top and speed up on the way down */
-.cele.show .hopper .hopy{animation:hopPath 2.6s .4s both}
+/* v1.50.6 smoother movement: the sideways travel runs at an even speed on its own layer (.hopx), and the
+   up-and-down sits on a separate layer with gravity-style easing, so the speed never jolts between keyframes */
+.critter .hopx{will-change:transform}
+/* rabbit: three hops, rising slower towards the top and falling faster, like a real hop */
+.cele.show .hopper .hopx{animation:hopX 2.6s linear .4s both}
+.cele.show .hopper .hopy{animation:hopY 2.6s .4s both}
 .cele.show .hopper .squash{transform-origin:50% 100%;animation:squash 2.6s .4s both}
-@keyframes hopPath{
-  0%{transform:translate(-150px,0);animation-timing-function:cubic-bezier(.2,.6,.35,1)}
-  15%{transform:translate(-125px,-68px);animation-timing-function:cubic-bezier(.65,0,.8,.4)}
-  30%{transform:translate(-100px,0);animation-timing-function:cubic-bezier(.2,.6,.35,1)}
-  45%{transform:translate(-75px,-60px);animation-timing-function:cubic-bezier(.65,0,.8,.4)}
-  60%{transform:translate(-50px,0);animation-timing-function:cubic-bezier(.2,.6,.35,1)}
-  75%{transform:translate(-25px,-84px);animation-timing-function:cubic-bezier(.65,0,.8,.4)}
-  90%,100%{transform:translate(0,0)}}
+@keyframes hopX{0%{transform:translateX(-150px)}90%,100%{transform:translateX(0)}}
+@keyframes hopY{
+  0%{transform:translateY(0);animation-timing-function:cubic-bezier(.33,.66,.66,1)}
+  15%{transform:translateY(-68px);animation-timing-function:cubic-bezier(.33,0,.66,.34)}
+  30%{transform:translateY(0);animation-timing-function:cubic-bezier(.33,.66,.66,1)}
+  45%{transform:translateY(-60px);animation-timing-function:cubic-bezier(.33,0,.66,.34)}
+  60%{transform:translateY(0);animation-timing-function:cubic-bezier(.33,.66,.66,1)}
+  75%{transform:translateY(-84px);animation-timing-function:cubic-bezier(.33,0,.66,.34)}
+  90%,100%{transform:translateY(0)}}
 @keyframes squash{
-  0%{transform:scale(1.05,.94)}5%{transform:scale(.96,1.05)}12%,28%{transform:none}
-  30%{transform:scale(1.07,.92)}35%{transform:scale(.97,1.04)}42%,58%{transform:none}
-  60%{transform:scale(1.07,.92)}65%{transform:scale(.97,1.04)}72%,88%{transform:none}
-  90%{transform:scale(1.08,.9)}95%{transform:scale(.98,1.03)}100%{transform:none}}
-.cele .shadow{position:absolute;left:50%;bottom:78px;width:90px;height:12px;margin-left:-45px;opacity:0}
+  0%{transform:scale(1.04,.95);animation-timing-function:ease-out}6%{transform:scale(.97,1.04);animation-timing-function:ease-in-out}13%,27%{transform:none;animation-timing-function:ease-in}
+  30%{transform:scale(1.06,.93);animation-timing-function:ease-out}36%{transform:scale(.97,1.04);animation-timing-function:ease-in-out}43%,57%{transform:none;animation-timing-function:ease-in}
+  60%{transform:scale(1.06,.93);animation-timing-function:ease-out}66%{transform:scale(.97,1.04);animation-timing-function:ease-in-out}73%,87%{transform:none;animation-timing-function:ease-in}
+  90%{transform:scale(1.07,.92);animation-timing-function:ease-out}95.5%{transform:scale(.985,1.02);animation-timing-function:ease-in-out}100%{transform:none}}
+.cele .shadow{position:absolute;left:50%;bottom:78px;width:90px;height:12px;margin-left:-45px;opacity:0;will-change:transform}
 .cele .shadow i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(closest-side,rgba(47,42,62,.22),rgba(47,42,62,0));will-change:transform}
-.cele.show .shadow{animation:fadeIn .3s ease .3s both}
-.cele.show .shadow i{animation:shadowPath 2.6s .4s both}
-@keyframes shadowPath{
-  0%{transform:translateX(-150px);animation-timing-function:cubic-bezier(.2,.6,.35,1)}
-  15%{transform:translateX(-125px) scale(.55);animation-timing-function:cubic-bezier(.65,0,.8,.4)}
-  30%{transform:translateX(-100px);animation-timing-function:cubic-bezier(.2,.6,.35,1)}
-  45%{transform:translateX(-75px) scale(.6);animation-timing-function:cubic-bezier(.65,0,.8,.4)}
-  60%{transform:translateX(-50px);animation-timing-function:cubic-bezier(.2,.6,.35,1)}
-  75%{transform:translateX(-25px) scale(.5);animation-timing-function:cubic-bezier(.65,0,.8,.4)}
+.cele.show .shadow{animation:fadeIn .3s ease .3s both,hopX 2.6s linear .4s both}
+.cele.show .shadow i{animation:shadowS 2.6s .4s both}
+@keyframes shadowS{
+  0%{transform:none;animation-timing-function:cubic-bezier(.33,.66,.66,1)}
+  15%{transform:scale(.55);animation-timing-function:cubic-bezier(.33,0,.66,.34)}
+  30%{transform:none;animation-timing-function:cubic-bezier(.33,.66,.66,1)}
+  45%{transform:scale(.6);animation-timing-function:cubic-bezier(.33,0,.66,.34)}
+  60%{transform:none;animation-timing-function:cubic-bezier(.33,.66,.66,1)}
+  75%{transform:scale(.5);animation-timing-function:cubic-bezier(.33,0,.66,.34)}
   90%,100%{transform:none}}
-/* bird: glides on a smooth curve; the wing is its own layer so the painted body never redraws */
-.cele.show .flyer .hopy{animation:fly 3.4s linear .2s both}
+/* bird: steady flight across, a gentle swoop up and down, and a soft tilt; the wing is its own layer so the painted body never redraws */
+.cele.show .flyer .hopx{animation:flyX 3.4s linear .2s both}
+.cele.show .flyer .hopy{animation:flyY 3.4s .2s both}
+.flyer .tilt{position:relative;will-change:transform}
+.cele.show .flyer .tilt{animation:flyTilt 3.4s ease-in-out .2s both}
 .flyer .wing{position:absolute;inset:0;transform-origin:62px 46px}
-.cele.show .flyer .wing{animation:flap .24s ease-in-out infinite alternate}
-@keyframes fly{
-  0%{transform:translate(-150px,40px) rotate(-6deg)}12.5%{transform:translate(-112px,47px) rotate(-2deg)}
-  25%{transform:translate(-75px,22px) rotate(-8deg)}37.5%{transform:translate(-37px,-27px) rotate(-10deg)}
-  50%{transform:translate(0,-63px) rotate(-4deg)}62.5%{transform:translate(37px,-64px) rotate(2deg)}
-  75%{transform:translate(75px,-53px) rotate(-3deg)}87.5%{transform:translate(112px,-65px) rotate(-8deg)}
-  100%{transform:translate(150px,-110px) rotate(-12deg)}}
+.cele.show .flyer .wing{animation:flap .26s ease-in-out infinite alternate}
+@keyframes flyX{from{transform:translateX(-150px)}to{transform:translateX(150px)}}
+@keyframes flyY{
+  0%{transform:translateY(40px);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  18%{transform:translateY(46px);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  52%{transform:translateY(-64px);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  74%{transform:translateY(-56px);animation-timing-function:cubic-bezier(.5,0,.75,.6)}
+  100%{transform:translateY(-112px)}}
+@keyframes flyTilt{0%{transform:rotate(-4deg)}35%{transform:rotate(-10deg)}62%{transform:rotate(0)}100%{transform:rotate(-12deg)}}
 @keyframes flap{from{transform:rotate(18deg)}to{transform:rotate(-30deg)}}
 .spark{position:absolute;left:50%;top:var(--sy,44%);width:18px;height:18px;margin:-9px;opacity:0;will-change:transform,opacity}
 .cele.show .spark{animation:burst 1.5s cubic-bezier(.15,.7,.3,1) both}
@@ -1682,7 +1692,7 @@ if(NATIVE){
   // v1.50.5: one small round button, centred above the bar: a down arrow while typing (closes the keyboard),
   // an up arrow once you've scrolled down a long list (back to the top in one tap)
   const J=document.getElementById('kjump');
-  const jsync=()=>{const typing=R.classList.contains('kbon')&&document.activeElement===k,far=(window.scrollY||0)>700&&!held&&!document.querySelector('.open .sheet,.sheet.open');
+  const jsync=()=>{const typing=R.classList.contains('kbon')&&document.activeElement===k,far=(window.scrollY||0)>Math.max(260,window.innerHeight*.45)&&!held&&!document.querySelector('.open .sheet,.sheet.open');
     J.dataset.mode=typing?'down':far?'up':'';J.setAttribute('aria-label',typing?'Close keyboard':'Back to top');};
   J.addEventListener('pointerdown',e=>e.preventDefault());
   J.addEventListener('click',()=>{if(J.dataset.mode==='down')k.blur();else window.scrollTo({top:0,behavior:'smooth'});setTimeout(jsync,50);});
@@ -2658,8 +2668,8 @@ function celebrate(why,name){
   // when the sparkles burst and the words appear, timed to each animal
   const T={rabbit:{sp:2.74,md:2.9,sy:'58%',end:5600},bird:{sp:1.5,md:1.9,sy:'44%',end:5000},stars:{sp:.2,md:.7,sy:'44%',end:4000}}[kind]||{sp:2.74,md:2.9,sy:'58%',end:5600};
   let h=`<div class="splash" style="--c:var(--w1);width:240px;height:200px;left:6%;top:4%"></div><div class="splash" style="--c:var(--w2);width:220px;height:190px;right:4%;top:14%;transition-delay:.15s"></div><div class="splash" style="--c:var(--w3);width:200px;height:170px;left:26%;top:34%;transition-delay:.3s"></div>`;
-  if(kind==='rabbit')h+=`<div class="shadow"><i></i></div><div class="critter hopper"><div class="hopy"><div class="squash">${RABBIT}</div></div></div>`;
-  else if(kind==='bird')h+=`<div class="critter flyer" style="bottom:120px"><div class="hopy"><div style="position:relative">${BIRD}<div class="wing">${WING}</div></div></div></div>`;
+  if(kind==='rabbit')h+=`<div class="shadow"><i></i></div><div class="critter hopper"><div class="hopx"><div class="hopy"><div class="squash">${RABBIT}</div></div></div></div>`;
+  else if(kind==='bird')h+=`<div class="critter flyer" style="bottom:120px"><div class="hopx"><div class="hopy"><div class="tilt">${BIRD}<div class="wing">${WING}</div></div></div></div></div>`;
   const nS=kind==='stars'?18:12;
   for(let i=0;i<nS;i++){const a=i*(Math.PI*2/nS)+Math.random()*.4,d=(kind==='stars'?90:70)+Math.random()*(kind==='stars'?110:80);
     const c=i%3===0?INKC:['var(--w1)','var(--w2)','var(--w3)','var(--accent)'][i%4];
@@ -3055,7 +3065,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.50.5';
+const APPV='1.50.6';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
