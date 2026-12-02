@@ -991,6 +991,16 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .sg-b>.field:first-child{margin-top:4px}
 .sg.solo .sg-b>.field>.lbl:first-child{display:none}
 .ab-b[hidden]{display:none}
+
+/* v1.52.3 About & support matches the Settings pages: plain heading, sections in one white card, no big Close button */
+#isheet .scrim{z-index:22}#isheet .sheet{z-index:23}
+#is-acts:empty{display:none}
+#isheet.about .sheet{background:var(--bg)}
+.ab-intro h3{font-family:var(--font-body)!important;font-size:calc(17px * var(--ts))!important;font-weight:600!important;letter-spacing:0!important}
+.ab-card{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);overflow:hidden;margin-top:16px}
+.ab-card .ab-sec .ab-h{padding:calc(6px * var(--sp)) 16px calc(6px * var(--sp)) 14px;min-height:calc(28px * var(--sp) + 26px * var(--ts))}
+.ab-card .ab-sec .ab-b{padding:0 16px 14px}
+.ab-card .ab-sec+.ab-sec::before{left:60px}
 #is-body .ab-refs{padding-left:18px;font-size:13.5px;line-height:1.45;color:var(--muted)}
 #is-body .ab-refs li{margin-bottom:7px}
 #is-body .pq{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3175,7 +3185,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.52.2';
+const APPV='1.52.3';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3561,7 +3571,7 @@ function openInfo(o){
   document.getElementById('is-body').innerHTML=o.body;
   document.getElementById('is-acts').innerHTML=o.acts.map(a=>`<button class="${a[2]}" data-iact="${a[1]}">${a[0]}</button>`).join('');
   is.querySelector('.x').textContent=o.x||'Close';
-  isClose=o.onClose||null;
+  isClose=o.onClose||null;is.classList.toggle('about',!!o.about);
   is.classList.add('open');is.setAttribute('aria-hidden','false');is.querySelector('.sheet').scrollTop=0;
 }
 {const sh=is.querySelector('.sheet');let y0=null,dy=0;
@@ -3580,9 +3590,9 @@ function openSupport(){openAbout(true);}
 // v1.42.0: About & support matches Settings: rows with soft round icons, lined up with the intro, an arrow instead of Show/Hide
 function openAbout(support){
   const A=BRAND.about;
-  openInfo({h:A.title,acts:[['Close','close','save']],
+  openInfo({h:A.title,x:'Done',acts:[],about:1,
     body:`<div class="ab-intro"><h3>${BRAND.slogan}</h3>${A.intro.map(x=>`<p>${x}</p>`).join('')}</div>`+
-      A.sections.map((x,i)=>`<section class="ab-sec"><button class="ab-h" data-iact="absec" aria-expanded="${support&&x.support?'true':'false'}" aria-controls="ab-b${i}"><span class="sic">${SI[AB_ICONS[i]||'heart']}</span><span class="ab-n">${x.h}${x.support?' <span class="ab-sos" role="img" aria-label="SOS">🆘</span>':''}</span><i class="ab-chev" aria-hidden="true"></i></button><div class="ab-b" id="ab-b${i}"${support&&x.support?'':' hidden'}>${x.support?BRAND.park.support:x.body}</div></section>`).join('')});
+      '<div class="ab-card">'+A.sections.map((x,i)=>`<section class="ab-sec"><button class="ab-h" data-iact="absec" aria-expanded="${support&&x.support?'true':'false'}" aria-controls="ab-b${i}"><span class="sic">${SI[AB_ICONS[i]||'heart']}</span><span class="ab-n">${x.h}${x.support?' <span class="ab-sos" role="img" aria-label="SOS">🆘</span>':''}</span><i class="ab-chev" aria-hidden="true"></i></button><div class="ab-b" id="ab-b${i}"${support&&x.support?'':' hidden'}>${x.support?BRAND.park.support:x.body}</div></section>`).join('')+'</div>'});
   // arriving from Park it: land on the support section, not the top of the page
   if(support){const sec=is.querySelector('.ab-h[aria-expanded="true"]');if(sec)is.querySelector('.sheet').scrollTop=sec.closest('.ab-sec').offsetTop-10;}
 }
@@ -5590,11 +5600,11 @@ wl.addEventListener('touchend',e=>{if(wx==null)return;const dx=e.changedTouches[
 document.addEventListener('keydown',e=>{if(wl.hidden)return;
   if(e.key==='Escape')closeWl();else if(e.key==='ArrowRight'&&wi<W.length-1){wi++;paintWl();}else if(e.key==='ArrowLeft'&&wi>0){wi--;paintWl();}});
 document.getElementById('ab-open-t').textContent=BRAND.about.btn;
-document.getElementById('ab-open').addEventListener('click',()=>{closeSettings();setTimeout(openAbout,300);});
-document.getElementById('ht-replay').addEventListener('click',()=>{closeSettings();setTimeout(()=>openWl('howto'),300);});
-document.getElementById('sh-replay').addEventListener('click',()=>{closeSettings();setTimeout(()=>openWl('share'),300);});
+document.getElementById('ab-open').addEventListener('click',()=>{openAbout();setTimeout(closeSettings,380);}); // v1.52.3: About slides up over Settings, then Settings closes underneath
+document.getElementById('ht-replay').addEventListener('click',()=>{openWl('howto');setTimeout(closeSettings,380);});
+document.getElementById('sh-replay').addEventListener('click',()=>{openWl('share');setTimeout(closeSettings,380);});
 document.getElementById('s-family').addEventListener('click',e=>{if(e.target.closest('[data-fam="how"]')){closeSettings();setTimeout(()=>openWl('share'),300);}});
-document.getElementById('wl-replay').addEventListener('click',()=>{closeSettings();setTimeout(()=>openWl('welcome'),300);});
+document.getElementById('wl-replay').addEventListener('click',()=>{openWl('welcome');setTimeout(closeSettings,380);});
 let seen=null;try{seen=localStorage.getItem(WK);}catch(e){}
 // people already using the app (they have jobs) don't need the welcome; brand-new lists get it once
 if(!seen){if(state.tasks.length){try{localStorage.setItem(WK,'1');}catch(e){}}else openWl('welcome',true);}
