@@ -1030,6 +1030,10 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 /* v1.48.6: the heading hands over in two calm steps (big heading fades as the bar frosts in, then the small title appears);
    a short ease smooths over the iPhone's gaps between scroll updates during a flick */
 #minibar::before,#minibar b,.head,.today-head,.mhead{transition:opacity .14s linear,transform .14s linear;will-change:opacity}
+
+/* v1.49.1: even spacing in the Today header: date, filters, 3-things bar, then the lists */
+.today-head+.fpicks{margin-bottom:16px}
+.fpicks+.nudge{margin-bottom:22px}
 </style>
 </head>
 <body>
@@ -2974,7 +2978,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.49.0';
+const APPV='1.49.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3588,8 +3592,10 @@ function renderToday(){
     <button class="navbtn" data-act="dprev" aria-label="Previous day">${I.left}</button>
     <button class="navbtn" data-act="dnext" aria-label="Next day">${I.right}</button></div>
 </header>`; // v1.38.4: progress bar removed; Lighter day moved to the bottom
+  // v1.49.1: filters straight under the date (like Brain dump), then the cards
+  h+=pickBar('both');
   if(isT)h+=nudgeCard()+fbCard();
-  h+=pickBar('both')+evSection(dayS);
+  h+=evSection(dayS);
   // more than 3 old jobs fold to one line, so today's jobs come first
   if(overdue.length>3&&!ui.showEarlier)h+=`<button class="earlier-line" data-act="togearlier" aria-expanded="false"><b>${overdue.length} still to do from earlier</b><span>Show</span></button>`;
   else h+=section('Still to do from earlier',overdue,{showDay:true,back:true},overdue.length>3?`<button class="earlier-btn" data-act="togearlier" aria-expanded="true">Hide</button>`:'');
