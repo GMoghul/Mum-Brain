@@ -889,6 +889,14 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .paging[data-part="bh"] #s-grpw,.paging[data-part="grp"] #s-bhw{display:none!important}
 .paging[data-part="grp"] #s-grpw>.lbl{display:none}
 .siri-card{border-radius:16px;padding:13px 15px;margin:0 0 10px;background:var(--accent-soft)} /* v1.46.2 Settings › Siri & Shortcuts */
+
+/* v1.52.1: pick-one choices in Settings are tappable pills (like the filter pills and tab bar), not a list with ticks */
+.paging .seg.vlist.pills{display:grid!important;grid-template-columns:repeat(var(--pc,2),minmax(0,1fr));gap:10px!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important;overflow:visible!important}
+.paging .seg.vlist.pills>button{white-space:nowrap;min-height:52px;padding:0 14px;border-radius:999px;justify-content:center;text-align:center;background:var(--solid);box-shadow:0 1px 2px rgba(40,32,24,.04),0 3px 10px rgba(40,32,24,.05);font-size:16px;font-weight:400;color:var(--ink);transition:background .15s,color .15s}
+.paging .seg.vlist.pills>button::before,.paging .seg.vlist.pills>button.on::after{display:none}
+.paging .seg.vlist.pills>button.on{background:var(--accent-soft);color:var(--accent);font-weight:600;box-shadow:none}
+.paging .seg.vlist.pills>button:active{transform:scale(.97)}
+.paging .seg.vlist.pills+.rep-hint{margin-top:10px}
 /* v1.52.0 Settings pages, same clean look as the main Settings list: iPhone-style section headings, white rounded
    cards of rows with switches, and small notes underneath each card */
 .paging #st-pages>.field.pg-on.pg-g{background:none;box-shadow:none;padding:0;border-radius:0;margin-top:0}
@@ -3133,7 +3141,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.52.0';
+const APPV='1.52.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -5317,7 +5325,10 @@ function stPage(k){
   document.getElementById('st-back').hidden=!r;h.textContent=r?r.l:'Settings';
   if(r){if(r.intro)r.el.insertAdjacentHTML('beforebegin',`<p class="pg-intro">${esc(r.intro)}</p>`);
     // a simple choice becomes an iPhone-style list with a tick
-    r.el.querySelectorAll(':scope>.seg,:scope>div>.seg').forEach(x=>{if(x.id!=='fb-rec')x.classList.add('vlist');});}
+    r.el.querySelectorAll(':scope>.seg,:scope>div>.seg').forEach(x=>{if(x.id==='fb-rec')return;x.classList.add('vlist');
+      // v1.52.1: pills for pick-one choices (not the Theme list, which holds the colour choices); two or three to a row, one if any name is long
+      if(x.id!=='s-style'&&!x.classList.contains('pg-src')){const B=[...x.querySelectorAll(':scope>button')],long=B.some(b=>b.textContent.trim().length>12);
+        x.classList.add('pills');x.style.gridTemplateColumns='repeat('+(long?1:(B.length===3&&B.every(b=>b.textContent.trim().length<=11))?3:2)+',minmax(0,1fr))';}});}
   sh.scrollTop=0;
 }
 // kept for the places that still ask for a group by name (e.g. after joining a family)
