@@ -1704,9 +1704,9 @@ const I={
 let state={tasks:[],updatedAt:0};
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.tasks))state=p;}}catch(e){}
 const PALETTES=[
-  // v1.49.0: the default paints all three of the logo's colours (lilac, blue, teal brushstrokes), with blue + buttons and soft teal for anything selected.
+  // v1.49.0: the default paints all three of the logo's colours (lilac, blue, teal brushstrokes), with blue + buttons and soft teal for anything selected (v1.49.1: the icon's own teal, #90D2CB, on trial for readability).
   // w = [top row, decorations, bottom row, middle row]
-  {id:'mumbrain',name:BRAND.themeName,accent:'#2E6E74',fab:'#447DD4',bg:'#FBFAF8',w:['#B8A3E8','#93B6EE','#9DD3CE','#93B6EE'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
+  {id:'mumbrain',name:BRAND.themeName,accent:'#90D2CB',fab:'#447DD4',bg:'#FBFAF8',w:['#B8A3E8','#93B6EE','#9DD3CE','#93B6EE'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
   // single-colour watercolours: all purple, all blue, all green (one colour in three strengths: main, deeper, palest)
   {id:'lilac',name:'Lilac',accent:'#6548A8',bg:'#FBFAF7',w:['#B8A3E8','#957CD8','#E3DAF7'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
   {id:'mist',name:'Mist',accent:'#3D6A92',bg:'#FAFBFC',w:['#93B6EE','#6E93D2','#DCE7FA'],wash:.75},
