@@ -301,6 +301,8 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 /* v1.50.9: sheets rise with the keyboard, on the keyboard's own timing, instead of the whole app being squashed in one jump */
 :root{--sbi:max(env(safe-area-inset-bottom,0px),var(--sab0,0px))}
 :root.skbon{--sbi:0px}
+/* v1.51.2: when the job sheet opens with the keyboard, it slides up on the keyboard's own timing so both move as one */
+#editor.kbrise .sheet{transition:transform .42s cubic-bezier(.38,.7,.125,1),bottom .42s cubic-bezier(.38,.7,.125,1),max-height .42s cubic-bezier(.38,.7,.125,1)}
 .open .scrim{opacity:1;pointer-events:auto}
 .open .sheet{transform:none;visibility:visible}
 .grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
@@ -1670,10 +1672,10 @@ if(NATIVE){
   let kbShown=false;
   const RR=document.documentElement;
   if(KB){try{KB.addListener('keyboardDidHide',()=>{kbShown=false;});
-    KB.addListener('keyboardWillShow',i=>{RR.style.setProperty('--skb',i.keyboardHeight+'px');RR.classList.add('skbon');});
+    KB.addListener('keyboardWillShow',i=>{window._kbUp=true;RR.style.setProperty('--skb',i.keyboardHeight+'px');RR.classList.add('skbon');try{if(i.keyboardHeight>100)localStorage.setItem(KEY+'-kbh',String(Math.round(i.keyboardHeight)));}catch(e){}});
     // once the sheet has risen, make sure the box being typed in is in view
     KB.addListener('keyboardDidShow',()=>{kbShown=true;const a=document.activeElement;if(a&&a.closest&&a.closest('.sheet'))setTimeout(()=>{try{a.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},460);});
-    KB.addListener('keyboardWillHide',()=>{RR.style.setProperty('--skb','0px');RR.classList.remove('skbon');});}catch(e){}}
+    KB.addListener('keyboardWillHide',()=>{window._kbUp=false;RR.style.setProperty('--skb','0px');RR.classList.remove('skbon');});}catch(e){}}
   // safety net: if the app ever comes back squashed (page shorter than the screen with no keyboard), stretch it back
   const heal=()=>{if(kbShown||locked||!KB)return;if(screen.height-window.innerHeight>140){try{KB.setResizeMode({mode:'native'}).then(()=>KB.setResizeMode({mode:'none'}));}catch(e){}}};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(heal,300);});
@@ -3097,7 +3099,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.51.1';
+const APPV='1.51.2';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3952,8 +3954,15 @@ function openEditor(id,defaults){
   const fw=document.getElementById('f-who'),wl=isNew?'':whoLines(t);fw.innerHTML=wl;fw.hidden=!wl;
   paint();
   ed.querySelector('.sheet').scrollTop=0; // always open at the top, not where the last job was left
-  ed.classList.add('open');ed.setAttribute('aria-hidden','false');
-  if(isNew)setTimeout(()=>fTitle.focus({preventScroll:true}),NATIVE?320:60); // in the iPhone app, wait until the sheet has slid fully up, or the phone shifts the whole screen to find the box
+  ed.classList.remove('kbrise');ed.classList.add('open');ed.setAttribute('aria-hidden','false');
+  /* v1.51.2: in the iPhone app the sheet and keyboard now rise together in one movement. The keyboard's height is
+     remembered from last time, so the sheet slides straight to its place above it, on the keyboard's own timing.
+     (The very first time, before the height is known, it waits for the sheet as before.) */
+  const kbh=NATIVE&&isNew?+(localStorage.getItem(KEY+'-kbh')||0):0;
+  if(kbh>0){const R=document.documentElement;R.style.setProperty('--skb',kbh+'px');R.classList.add('skbon');ed.classList.add('kbrise');
+    fTitle.focus({preventScroll:true});
+    setTimeout(()=>{if(!window._kbUp&&!document.querySelector('#editor.open .f-title:focus')){R.style.setProperty('--skb','0px');R.classList.remove('skbon');}},900);}
+  else if(isNew)setTimeout(()=>fTitle.focus({preventScroll:true}),NATIVE?320:60); // first time: wait until the sheet has slid fully up, or the phone shifts the whole screen to find the box
 }
 const fLists=document.getElementById('f-lists'),newlist=document.getElementById('newlist'),nlIn=document.getElementById('nl-in'),
   fCl=document.getElementById('f-cl'),clIn=document.getElementById('cl-in');
