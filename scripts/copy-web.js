@@ -13,4 +13,6 @@ fs.mkdirSync(out, { recursive: true });
 for (const f of files) {
   fs.copyFileSync(path.join(root, f), path.join(out, f));
 }
+// v1.53.0: the built-in fonts
+fs.cpSync(path.join(root, 'fonts'), path.join(out, 'fonts'), { recursive: true });
 console.log(`Copied ${files.length} files into www/`);
