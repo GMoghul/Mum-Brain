@@ -1000,7 +1000,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 #isheet .scrim{z-index:22}#isheet .sheet{z-index:23}
 #is-acts:empty{display:none}
 #isheet.about .sheet{background:var(--bg)}
-.ab-intro h3{font-family:var(--font-body)!important;font-size:calc(17px * var(--ts))!important;font-weight:600!important;letter-spacing:0!important}
+.ab-intro h3{font-family:var(--font-sub)!important;font-style:var(--sub-style);font-size:16.5px!important;font-weight:400!important;letter-spacing:0!important;color:var(--muted);margin:-2px 0 14px!important} /* v1.52.8: the slogan looks exactly like it does under Brain dump */
 .ab-card{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);overflow:hidden;margin-top:16px}
 .ab-card .ab-sec .ab-h{padding:calc(6px * var(--sp)) 16px calc(6px * var(--sp)) 14px;min-height:calc(28px * var(--sp) + 26px * var(--ts))}
 .ab-card .ab-sec .ab-b{padding:0 16px 14px}
@@ -3189,7 +3189,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.52.7';
+const APPV='1.52.8';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -5604,11 +5604,11 @@ wl.addEventListener('touchend',e=>{if(wx==null)return;const dx=e.changedTouches[
 document.addEventListener('keydown',e=>{if(wl.hidden)return;
   if(e.key==='Escape')closeWl();else if(e.key==='ArrowRight'&&wi<W.length-1){wi++;paintWl();}else if(e.key==='ArrowLeft'&&wi>0){wi--;paintWl();}});
 document.getElementById('ab-open-t').textContent=BRAND.about.btn;
-document.getElementById('ab-open').addEventListener('click',()=>{openAbout();setTimeout(closeSettings,380);}); // v1.52.3: About slides up over Settings, then Settings closes underneath
-document.getElementById('ht-replay').addEventListener('click',()=>{openWl('howto');setTimeout(closeSettings,380);});
-document.getElementById('sh-replay').addEventListener('click',()=>{openWl('share');setTimeout(closeSettings,380);});
+document.getElementById('ab-open').addEventListener('click',()=>openAbout()); // v1.52.8: Done brings you back to Settings // v1.52.3: About slides up over Settings, then Settings closes underneath
+document.getElementById('ht-replay').addEventListener('click',()=>openWl('howto'));
+document.getElementById('sh-replay').addEventListener('click',()=>openWl('share'));
 document.getElementById('s-family').addEventListener('click',e=>{if(e.target.closest('[data-fam="how"]')){closeSettings();setTimeout(()=>openWl('share'),300);}});
-document.getElementById('wl-replay').addEventListener('click',()=>{openWl('welcome');setTimeout(closeSettings,380);});
+document.getElementById('wl-replay').addEventListener('click',()=>openWl('welcome'));
 let seen=null;try{seen=localStorage.getItem(WK);}catch(e){}
 // people already using the app (they have jobs) don't need the welcome; brand-new lists get it once
 if(!seen){if(state.tasks.length){try{localStorage.setItem(WK,'1');}catch(e){}}else openWl('welcome',true);}
