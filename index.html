@@ -889,6 +889,40 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .paging[data-part="bh"] #s-grpw,.paging[data-part="grp"] #s-bhw{display:none!important}
 .paging[data-part="grp"] #s-grpw>.lbl{display:none}
 .siri-card{border-radius:16px;padding:13px 15px;margin:0 0 10px;background:var(--accent-soft)} /* v1.46.2 Settings › Siri & Shortcuts */
+/* v1.52.0 Settings pages, same clean look as the main Settings list: iPhone-style section headings, white rounded
+   cards of rows with switches, and small notes underneath each card */
+.paging #st-pages>.field.pg-on.pg-g{background:none;box-shadow:none;padding:0;border-radius:0;margin-top:0}
+.pg-g .pg-h,.pg-g .lbl-sub,.pg-g .bk-h,.pg-g .bk-sub,.pg-g #s-grpw>.lbl{display:block;margin:26px 4px 8px!important;padding:0 0 0 16px!important;border:0!important;font-size:15px;font-weight:600;color:var(--muted)}
+.pg-g .pg-first{margin-top:8px!important}
+.pg-g .pg-card,.paging .pg-g .seg.vlist{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);overflow:hidden;margin:0}
+.pg-g .pg-card[hidden]{display:none}
+.pg-g .rep-hint{margin:8px 16px 0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.pg-g .rep-hint:empty{display:none}
+.paging .pg-g .seg.vlist+.rep-hint,.paging .pg-g .seg.vlist+div{margin-top:8px}
+.pg-g .pg-card .setrow{min-height:52px;padding:9px 16px}
+.pg-g .pg-card .setrow+.setrow::before{left:16px}
+.pg-g .seg.pg-src,.pg-g .pg-hide{display:none!important}
+.pg-g .pg-time input{flex:none;width:auto;min-width:112px;height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;text-align:center}
+.pg-g .pg-act{display:flex;align-items:center;width:100%;min-height:52px;padding:0 16px;border-radius:0;background:none;box-shadow:none;color:var(--accent);font-size:16px;font-weight:400;position:relative;cursor:pointer;text-align:left}
+.pg-g .setrow+.pg-act::before,.pg-g .pg-act+.pg-act::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
+.pg-g .pg-act[hidden]{display:none}
+.pg-g .pg-style{align-items:flex-start;padding:12px 12px 12px 16px!important}
+.pg-g .pg-style .sl{font-weight:500}
+.pg-g .pg-eg{font-size:14px;color:var(--muted);line-height:1.4;margin-top:4px}
+.pg-g .pg-rf{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:var(--accent-soft);margin-top:2px}
+.pg-g .pg-rf svg{transition:transform .35s ease}
+.pg-g .pg-rf.spin svg{transform:rotate(-360deg)}
+.pg-g .pg-tick{flex:none;width:22px;height:34px;display:grid;place-items:center;margin-top:2px}
+.pg-g .pg-style.on .pg-tick::after{content:'';width:6px;height:11px;border-right:2.2px solid var(--accent);border-bottom:2.2px solid var(--accent);transform:rotate(45deg);margin-top:-3px}
+.pg-g #morn-more.off{display:none}
+.pg-g .siri-card{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);padding:14px 16px}
+.pg-g .siri-tip{margin:10px 16px 0}
+.pg-g #s-grps .none-note{background:none;padding:14px 16px}
+.pg-g #s-grps .lrow{padding-left:16px;padding-right:16px}
+.pg-g .newlist{margin:0;padding:10px 12px;border-top:.5px solid var(--line)}
+.pg-g #s-grps:empty+.newlist{border-top:0}
+.pg-g #cel-try{font-size:13.5px}
+
 .siri-card b{display:block;font-size:calc(16px * var(--ts));color:var(--ink);line-height:1.3}
 .siri-card b::before{content:'“'}.siri-card b::after{content:'”'}
 .siri-card small{display:block;margin-top:4px;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.4}
@@ -3099,7 +3133,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.51.2';
+const APPV='1.52.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -5211,6 +5245,69 @@ const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
   top.insertAdjacentHTML('afterend','<button class="st-back" id="st-back" hidden><i aria-hidden="true"></i>Settings</button>');
   sh.appendChild(main);sh.appendChild(pages);
 })();
+
+/* v1.52.0: give the Settings pages the same clean look as the main list. Simple On/Off choices become switches,
+   section names become proper headings, and each group sits in its own white card with its note underneath. */
+(function(){
+  const $=id=>document.getElementById(id),mk=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild;};
+  const card=(...kids)=>{const c=mk('<div class="pg-card"></div>');kids.forEach(k=>k&&c.appendChild(k));return c;};
+  // a switch row that drives an existing On/Off choice (first button = on)
+  const sw=(segId,label)=>{const seg=$(segId);if(!seg)return null;const [on,off]=seg.querySelectorAll('button');
+    const row=mk(`<div class="setrow pg-sw"><span class="stx"><span class="sl">${esc(label)}</span></span><button class="ssw" role="switch" aria-label="${esc(label)}"><i></i></button></div>`),b=row.querySelector('.ssw');
+    const sync=()=>{const v=on.classList.contains('on');b.classList.toggle('on',v);b.setAttribute('aria-checked',String(v));};
+    new MutationObserver(sync).observe(on,{attributes:true,attributeFilter:['class']});
+    row.addEventListener('click',()=>{(b.classList.contains('on')?off:on).click();setTimeout(sync,0);});
+    seg.classList.add('pg-src');sync();row._sync=sync;return row;};
+  const timeRow=(input,label)=>{const r=mk(`<div class="setrow pg-time"><span class="stx"><span class="sl">${esc(label)}</span></span></div>`);r.appendChild(input);return r;};
+  const grouped=k=>{const r=SROW[k];if(r&&r.el)r.el.classList.add('pg-g');return r&&r.el;};
+  ['start','wk','tidy','cel','mode','ts','sp','bh','morn','bdr','bk','siri'].forEach(grouped);
+
+  /* Morning summary */
+  const mf=$('morn-field');
+  if(mf){const top=$('s-morn').parentElement,at=$('morn-at');
+    const mSw=sw('s-morn','Morning summary'),tRow=timeRow(at,'Time');
+    const c1=card(mSw,tRow);top.before(c1);top.classList.add('pg-hide');
+    c1.after($('morn-hint'));
+    const tSync=()=>{tRow.hidden=!$('s-morn').querySelector('button').classList.contains('on');};
+    new MutationObserver(tSync).observe($('s-morn').querySelector('button'),{attributes:true,attributeFilter:['class']});tSync();
+    // Good morning style: each style with an example you can refresh
+    const more=$('morn-more'),subs=more.querySelectorAll('.lbl-sub');
+    const styles=[...$('s-mstyle').querySelectorAll('button')];$('s-mstyle').classList.add('pg-src');$('s-greets').classList.add('pg-hide');
+    const eg=k=>{const g=GREETS[k],n=2+Math.floor(Math.random()*6),f=g.pick[Math.floor(Math.random()*g.pick.length)];return f(n,'jobs',false);};
+    const RF='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>';
+    const c2=card(...styles.map(b=>{const k=b.dataset.mstyle,r=mk(`<div class="setrow pg-style" data-ms="${k}"><span class="stx"><span class="sl">${esc(GREETS[k].name)}</span><span class="pg-eg"></span></span><button class="pg-rf" aria-label="Show another ${esc(GREETS[k].name)} message">${RF}</button><i class="pg-tick" aria-hidden="true"></i></div>`);
+      const txt=r.querySelector('.pg-eg');txt.textContent=eg(k);
+      r.querySelector('.pg-rf').addEventListener('click',e=>{e.stopPropagation();const x=e.currentTarget;x.classList.remove('spin');void x.offsetWidth;x.classList.add('spin');txt.textContent=eg(k);});
+      r.addEventListener('click',()=>b.click());
+      new MutationObserver(()=>r.classList.toggle('on',b.classList.contains('on'))).observe(b,{attributes:true,attributeFilter:['class']});r.classList.toggle('on',b.classList.contains('on'));
+      return r;}));
+    $('s-mstyle').after(c2);
+    c2.after(mk('<div class="rep-hint">A different message each morning, picked at random from your style. Tap the arrow for another example.</div>'));
+    // Jobs as separate notifications: a switch
+    const jSw=sw('s-mjobs','Jobs as separate notifications');subs[1]&&subs[1].classList.add('pg-hide');
+    subs[1]&&subs[1].before(mk('<span class="pg-h">Notification layout</span>'));
+    $('s-mjobs').before(card(jSw));}
+
+  /* Brain dump reminder: the chosen time sits in its own row */
+  const bo=$('bdr-own');if(bo){const at=$('bdr-at');const c=card(timeRow(at,'Time'));bo.appendChild(c);bo.classList.remove('row');bo.style.marginTop='16px';}
+
+  /* Backup */
+  const icb=$('icb-box');
+  if(icb){const hs=document.querySelectorAll('#bk-confirm ~ *, .bk-h');
+    document.querySelectorAll('#icb-box .bk-h, .bk-h.bk-two').forEach(h=>{h.textContent=h.textContent.replace(/^\d+\.\s*/,'');});
+    document.querySelector('#icb-box .bk-h').classList.add('pg-first');
+    const r=$('s-icb').parentElement,rest=$('icb-restore');rest.classList.add('pg-act');rest.classList.remove('opt');
+    const c=card(sw('s-icb','Back up automatically'),rest);r.before(c);r.classList.add('pg-hide');
+    const save=$('bk-save'),load=$('bk-load').parentElement,br=save.parentElement;
+    [save,load].forEach(x=>{x.classList.remove('opt');x.classList.add('pg-act');x.removeAttribute('style');});
+    br.before(card(save,load));br.classList.add('pg-hide');
+    const pk=document.querySelector('.bk-sub');if(pk)pk.textContent='Park it worries';
+    $('s-bkpark').before(card(sw('s-bkpark','Include them in the backup file')));}
+
+  /* Bank holidays: the page title already says it; Event groups: the list and the add box share one card */
+  const bhl=document.querySelector('#s-bhw>.lbl');if(bhl)bhl.classList.add('pg-hide');
+  const gl=$('s-grps'),nl=$('sg-in')&&$('sg-in').parentElement;if(gl&&nl){const c=card();gl.before(c);c.appendChild(gl);c.appendChild(nl);}
+})();
 // the page for one row, or back to the main list with stPage(null)
 function stPage(k){
   const sh=st.querySelector('.sheet'),r=k&&SROW[k],h=document.getElementById('st-h');
@@ -5321,17 +5418,18 @@ function paintSettings(){
   document.querySelectorAll('[data-spc]').forEach(b=>b.classList.toggle('on',b.dataset.spc===(P.sp||'std')));
   document.querySelectorAll('[data-start]').forEach(b=>b.classList.toggle('on',b.dataset.start===startTab()));
   document.querySelectorAll('[data-wkv]').forEach(b=>b.classList.toggle('on',b.dataset.wkv===(P.wkv||'cal')));
-  document.getElementById('morn-field').hidden=!NATIVE;
-  document.getElementById('bdr-field').hidden=!NATIVE;
+  const NUI=NATIVE||location.hash==='#nativeui'; // #nativeui: show the app-only pages in a browser, for checking the design
+  document.getElementById('morn-field').hidden=!NUI;
+  document.getElementById('bdr-field').hidden=!NUI;
   /* v1.46.2: Settings › Siri & Shortcuts shows the two built-in Siri phrases (SiriIntents.swift); app only */
-  document.getElementById('siri-field').hidden=!NATIVE;
+  document.getElementById('siri-field').hidden=!NUI;
   document.getElementById('siri-box').innerHTML=`<div class="siri-card"><b>Hey Siri, add to ${esc(BRAND.short)}</b><small>Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
     <div class="siri-card"><b>Hey Siri, what’s on today in ${esc(BRAND.short)}?</b><small>Siri reads out today’s events and the jobs still to do.</small></div>
     <p class="siri-tip">Jobs you add with Siri appear when you next open the app.</p>
     <p class="siri-tip">Got an Action Button? Go to iPhone Settings › Action Button › Shortcut › ${esc(BRAND.short)} › Add a job, for one-press adding. Both are also in the Shortcuts app.</p>`;
-  if(NATIVE){const bm=bdrMode();document.querySelectorAll('[data-bdr]').forEach(b=>b.classList.toggle('on',b.dataset.bdr===bm));
+  if(NUI){const bm=bdrMode();document.querySelectorAll('[data-bdr]').forEach(b=>b.classList.toggle('on',b.dataset.bdr===bm));
     document.getElementById('bdr-own').hidden=bm!=='own';document.getElementById('bdr-at').value=bdrTime()||'21:00';}
-  if(NATIVE){document.querySelectorAll('[data-morn]').forEach(b=>b.classList.toggle('on',b.dataset.morn===(P.morn||'on')));const mt=document.getElementById('morn-at');mt.value=morningTime();mt.disabled=!morningOn();paintNotifHint();
+  if(NUI){document.querySelectorAll('[data-morn]').forEach(b=>b.classList.toggle('on',b.dataset.morn===(P.morn||'on')));const mt=document.getElementById('morn-at');mt.value=morningTime();mt.disabled=!morningOn();paintNotifHint();
     const ms=mornStyle();document.getElementById('morn-more').classList.toggle('off',!morningOn());
     document.querySelectorAll('[data-mstyle]').forEach(b=>b.classList.toggle('on',b.dataset.mstyle===ms));
     document.querySelectorAll('[data-mjobs]').forEach(b=>b.classList.toggle('on',b.dataset.mjobs===(mornJobsOn()?'on':'off')));
