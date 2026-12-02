@@ -3186,7 +3186,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.52.5';
+const APPV='1.52.6';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -5494,7 +5494,7 @@ function paintSettings(){
 }
 document.getElementById('bdr-at').addEventListener('change',e=>{if(!e.target.value)return;state.prefs.bdrAt=e.target.value;save();syncNotifs(true);paintSettings();});
 document.getElementById('morn-at').addEventListener('change',e=>{if(!e.target.value)return;state.prefs.mornAt=e.target.value;save();syncNotifs(true);});
-document.getElementById('cel-try').addEventListener('click',()=>{closeSettings();setTimeout(()=>celebrate('preview'),250);});
+document.getElementById('cel-try').addEventListener('click',()=>celebrate('preview')); // v1.52.6: plays over Settings, so you land back on the Celebration page to try the next one
 document.getElementById('gear').addEventListener('click',()=>{if(!fbRec&&!['fb-stuck','fb-change','fb-add'].some(id=>document.getElementById(id).value.trim()))fbOpen(false);paintSettings();sgOpen(null);st.querySelector('.sheet').scrollTop=0;st.classList.add('open');st.setAttribute('aria-hidden','false');});
 let fbRec='';
 function fbStatus(st,msg){const el=document.getElementById('fb-status');el.hidden=false;el.className='fam-status'+(st==='ok'?' ok':st==='err'?' err':'');el.innerHTML='<i></i>'+esc(msg);}
