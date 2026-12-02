@@ -41,7 +41,7 @@
   --font-body:Figtree,system-ui,sans-serif; --font-head:Prata,Georgia,serif; --font-sub:var(--font-body); --sub-style:normal; --hw:400; --hs:1; --hls:0;
   --accent-base:#3767AE; --bg-l:#F7F8FA; --w1:#A9C6F2; --w2:#C9B8EE; --w3:#BFE3E0; --w4:#A9C6F2; --wash-l:.6;
   --bg:var(--bg-l); --solid:#FFFFFF; --surface:rgba(255,255,255,.86); --ink:var(--ink-l,#1B1E23); --muted:var(--muted-l,#6E747D); --line:var(--line-l,#E4E7EB);
-  --accent:var(--accent-base); --primary:var(--primary-l,var(--accent)); --accent-soft:var(--soft-l,color-mix(in srgb,var(--accent) 13%,var(--solid)));
+  --accent:var(--accent-base); --primary:var(--primary-l,var(--accent)); --rule:var(--rule-l,var(--line)); --accent-soft:var(--soft-l,color-mix(in srgb,var(--accent) 13%,var(--solid)));
   --star:#E3A008; --warn:#C0392B; --wash-op:var(--wash-l);
   --shadow:0 0 0 1px rgba(40,32,24,.06);
   box-sizing:border-box;
@@ -54,13 +54,13 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#131519; --solid:#1D2025; --surface:rgba(29,32,37,.88); --ink:#ECEEF1; --muted:#8C929B; --line:#2B2F36;
-    --accent:color-mix(in srgb,var(--accent-base) 68%,#fff); --accent-soft:color-mix(in srgb,var(--accent) 13%,var(--solid)); --primary:var(--accent); --star:#F2C14E; --warn:#EF7A74; --wash-op:calc(var(--wash-l) * .3);
+    --accent:color-mix(in srgb,var(--accent-base) 68%,#fff); --rule:color-mix(in srgb,var(--rule-l,var(--line)) 45%,var(--bg)); --accent-soft:color-mix(in srgb,var(--accent) 13%,var(--solid)); --primary:var(--accent); --star:#F2C14E; --warn:#EF7A74; --wash-op:calc(var(--wash-l) * .3);
     --shadow:0 0 0 1px rgba(255,255,255,.05); color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#131519; --solid:#1D2025; --surface:rgba(29,32,37,.88); --ink:#ECEEF1; --muted:#8C929B; --line:#2B2F36;
-  --accent:color-mix(in srgb,var(--accent-base) 68%,#fff); --accent-soft:color-mix(in srgb,var(--accent) 13%,var(--solid)); --primary:var(--accent); --star:#F2C14E; --warn:#EF7A74; --wash-op:calc(var(--wash-l) * .3);
+  --accent:color-mix(in srgb,var(--accent-base) 68%,#fff); --rule:color-mix(in srgb,var(--rule-l,var(--line)) 45%,var(--bg)); --accent-soft:color-mix(in srgb,var(--accent) 13%,var(--solid)); --primary:var(--accent); --star:#F2C14E; --warn:#EF7A74; --wash-op:calc(var(--wash-l) * .3);
   --shadow:0 0 0 1px rgba(255,255,255,.05); color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -98,7 +98,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 /* v1.15.1: the wash is painted once into a picture (see paintWash) instead of being redrawn live by the phone on every scroll, which caused lag.
    The SVGs below are only the recipe; they're never shown directly. */
 .wash svg{display:none}
-.wash{inset:auto 0 calc(88px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px))) 0;height:44px;background-size:100% 100%;background-repeat:no-repeat}
+.wash{inset:auto 0 calc(91px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px))) 0;height:44px; /* v1.50.2: 3px higher so the brushstrokes sit centred on the bottom add bar */background-size:100% 100%;background-repeat:no-repeat}
 /* v1.14.0 corner wash: paint gathered in two corners (top left, bottom right), white paper in the middle, hard dried edges and paper grain */
 
 /* headers */
@@ -138,7 +138,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 .sec{margin-bottom:calc(24px * var(--sp))}
 .sec-h{display:flex;align-items:center;gap:8px;padding:0 4px 10px}
 .sec-h h2{margin:0;flex:none;font-size:calc(14px * var(--ts));font-weight:600;color:var(--muted)}
-.sec-h::after{content:"";flex:1;min-width:6px;height:1px;background:var(--line);order:1}
+.sec-h::after{content:"";flex:1;min-width:6px;height:1px;background:var(--rule,var(--line));order:1} /* v1.50.2: lilac in the default theme, to balance the blue + and teal highlights (like the widget's line) */
 .sec-h>:not(h2){order:2;flex:none}
 .sec-h.wopen{width:100%;text-align:left;font:inherit} /* v1.38.6: tap a Week day heading to open it */
 .wchev{display:flex;color:var(--muted);opacity:.7}
@@ -1706,7 +1706,7 @@ try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Ar
 const PALETTES=[
   // v1.49.0: the default paints all three of the logo's colours (lilac, blue, teal brushstrokes), with blue + buttons and soft teal for anything selected (v1.50.1: highlights in the icon's own teal #90D2CB, softened; words and icons on them in a deeper, fresher teal so they stay readable).
   // w = [top row, decorations, bottom row, middle row]
-  {id:'mumbrain',name:BRAND.themeName,accent:'#2B8178',soft:'#D3EDEA',fab:'#447DD4',bg:'#FBFAF8',w:['#B8A3E8','#93B6EE','#9DD3CE','#93B6EE'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
+  {id:'mumbrain',name:BRAND.themeName,accent:'#2B8178',soft:'#D3EDEA',rule:'#C3B0EC',fab:'#447DD4',bg:'#FBFAF8',w:['#B8A3E8','#93B6EE','#9DD3CE','#93B6EE'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
   // single-colour watercolours: all purple, all blue, all green (one colour in three strengths: main, deeper, palest)
   {id:'lilac',name:'Lilac',accent:'#6548A8',bg:'#FBFAF7',w:['#B8A3E8','#957CD8','#E3DAF7'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
   {id:'mist',name:'Mist',accent:'#3D6A92',bg:'#FAFBFC',w:['#93B6EE','#6E93D2','#DCE7FA'],wash:.75},
@@ -1780,7 +1780,7 @@ function applyPrefs(){
   const f=FONTS.find(x=>x.id===P.font)||FONTS[0];
   r.style.setProperty('--accent-base',pal.accent);r.style.setProperty('--bg-l',pal.bg);
   pal.w.forEach((c,i)=>r.style.setProperty('--w'+(i+1),c));r.style.setProperty('--w4',pal.w[3]||pal.w[0]); /* v1.49.0: --w4 is the middle brushstroke (same as --w1 except in the three-colour default) */
-  if(pal.fab)r.style.setProperty('--fab-base',pal.fab);else r.style.removeProperty('--fab-base');if(pal.soft)r.style.setProperty('--soft-l',pal.soft);else r.style.removeProperty('--soft-l');r.style.setProperty('--wash-l',pal.wash);
+  if(pal.fab)r.style.setProperty('--fab-base',pal.fab);else r.style.removeProperty('--fab-base');if(pal.soft)r.style.setProperty('--soft-l',pal.soft);else r.style.removeProperty('--soft-l');if(pal.rule)r.style.setProperty('--rule-l',pal.rule);else r.style.removeProperty('--rule-l');r.style.setProperty('--wash-l',pal.wash);
   [['--ink-l','ink'],['--muted-l','muted'],['--line-l','line'],['--primary-l','primary']].forEach(([v,k])=>{if(pal[k])r.style.setProperty(v,pal[k]);else r.style.removeProperty(v);});
   const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',pal.bg);
   r.style.setProperty('--font-body',f.body);r.style.setProperty('--font-head',f.head||f.body);
@@ -3024,7 +3024,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.50.1';
+const APPV='1.50.2';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
