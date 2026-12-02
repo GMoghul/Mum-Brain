@@ -39,7 +39,7 @@
 :root{
   --ts:1; --sp:1;
   --font-body:Figtree,system-ui,sans-serif; --font-head:Prata,Georgia,serif; --font-sub:var(--font-body); --sub-style:normal; --hw:400; --hs:1; --hls:0;
-  --accent-base:#3767AE; --bg-l:#F7F8FA; --w1:#A9C6F2; --w2:#C9B8EE; --w3:#BFE3E0; --wash-l:.6;
+  --accent-base:#3767AE; --bg-l:#F7F8FA; --w1:#A9C6F2; --w2:#C9B8EE; --w3:#BFE3E0; --w4:#A9C6F2; --wash-l:.6;
   --bg:var(--bg-l); --solid:#FFFFFF; --surface:rgba(255,255,255,.86); --ink:var(--ink-l,#1B1E23); --muted:var(--muted-l,#6E747D); --line:var(--line-l,#E4E7EB);
   --accent:var(--accent-base); --primary:var(--primary-l,var(--accent)); --accent-soft:color-mix(in srgb,var(--accent) 13%,var(--solid));
   --star:#E3A008; --warn:#C0392B; --wash-op:var(--wash-l);
@@ -243,9 +243,9 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 /* fab + tabs */
 .fab{position:fixed;right:max(12px,calc(50% - 268px));bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));width:58px;height:58px;border-radius:50%;background:var(--fab);color:#fff;display:grid;place-items:center;box-shadow:inset 0 0 0 .8px rgba(255,255,255,.3),0 5px 14px color-mix(in srgb,var(--fab) 30%,transparent);z-index:5}
 /* v1.41.4: round + in the theme's own colour (was a square black button); a touch lighter in dark mode so it still stands out */
-:root{--fab:var(--accent-base)}
-:root[data-theme="dark"]{--fab:color-mix(in srgb,var(--accent-base) 82%,#fff)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fab:color-mix(in srgb,var(--accent-base) 82%,#fff)}}
+:root{--fab:var(--fab-base,var(--accent-base))} /* v1.49.0: the default theme's + is the logo blue */
+:root[data-theme="dark"]{--fab:color-mix(in srgb,var(--fab-base,var(--accent-base)) 82%,#fff)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fab:color-mix(in srgb,var(--fab-base,var(--accent-base)) 82%,#fff)}}
 .tabs{position:fixed;left:max(12px,calc(50% - 268px));right:calc(max(12px,calc(50% - 268px)) + 70px);bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));height:66px;box-sizing:border-box;z-index:6;background:color-mix(in srgb,var(--solid) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;padding:6px;box-shadow:0 0 0 1px rgba(40,32,24,.06),0 8px 24px rgba(20,24,32,.07)}
 /* v1.29.0: the list stops at the row sitting on the wash; nothing shows beneath or beside the tab bar */
 body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));background:linear-gradient(to bottom,transparent,var(--bg) 6px);z-index:4}
@@ -324,7 +324,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 
 /* settings */
 .seg3{grid-template-columns:repeat(3,1fr)}
-.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.themes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px} /* v1.49.0: four watercolours, two by two */
 .theme{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 6px;border-radius:14px;background:var(--bg);font-size:14px;font-weight:500;border:2px solid transparent}
 .theme.on{border-color:var(--accent);font-weight:600}
 .theme .pv{width:100%;aspect-ratio:1.6;border-radius:10px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);background-size:100% 100%,100% 22%;background-position:0 0,left 0 bottom 3px;background-repeat:no-repeat}
@@ -1046,7 +1046,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
     </defs>
     <g filter="url(#srow)" opacity=".75">
       <path class="b" style="fill:var(--w1)" opacity="1" d="M-8.0 4.6 L9.3 5.1 L26.7 4.4 L44.0 4.9 L61.3 3.7 L78.7 2.7 L96.0 3.6 L113.3 3.3 L130.7 4.1 L148.0 5.4 L165.3 4.5 L182.7 4.5 L200.0 4.1 L217.3 2.6 L234.7 3.4 L252.0 3.7 L269.3 3.7 L286.7 5.3 L304.0 4.8 L321.3 4.1 L338.7 4.3 L356.0 2.9 L373.3 2.9 L390.7 4.0 L408.0 3.7 L408.0 16.1 L390.7 16.0 L373.3 15.7 L356.0 14.5 L338.7 15.7 L321.3 16.2 L304.0 16.2 L286.7 17.5 L269.3 16.5 L252.0 15.6 L234.7 15.9 L217.3 14.7 L200.0 15.2 L182.7 16.5 L165.3 16.2 L148.0 17.1 L130.7 17.0 L113.3 15.4 L96.0 15.7 L78.7 15.1 L61.3 14.8 L44.0 16.5 L26.7 16.5 L9.3 16.7 L-8.0 17.3 Z"/>
-      <path class="b" style="fill:var(--w1)" opacity="0.72" d="M-8.0 16.2 L9.3 16.3 L26.7 15.7 L44.0 14.5 L61.3 15.7 L78.7 15.9 L96.0 16.1 L113.3 17.5 L130.7 16.5 L148.0 15.9 L165.3 16.0 L182.7 14.6 L200.0 15.2 L217.3 16.2 L234.7 16.0 L252.0 17.2 L269.3 17.0 L286.7 15.7 L304.0 16.0 L321.3 15.0 L338.7 14.8 L356.0 16.3 L373.3 16.2 L390.7 16.8 L408.0 17.3 L408.0 27.0 L390.7 27.8 L373.3 29.2 L356.0 28.5 L338.7 28.8 L321.3 28.4 L304.0 26.8 L286.7 27.3 L269.3 27.5 L252.0 27.4 L234.7 29.1 L217.3 28.9 L200.0 28.4 L182.7 28.6 L165.3 27.0 L148.0 26.9 L130.7 27.8 L113.3 27.4 L96.0 28.7 L78.7 29.3 L61.3 28.2 L44.0 28.5 L26.7 27.5 L9.3 26.6 L-8.0 27.8 Z"/>
+      <path class="b" style="fill:var(--w4)" opacity="0.72" d="M-8.0 16.2 L9.3 16.3 L26.7 15.7 L44.0 14.5 L61.3 15.7 L78.7 15.9 L96.0 16.1 L113.3 17.5 L130.7 16.5 L148.0 15.9 L165.3 16.0 L182.7 14.6 L200.0 15.2 L217.3 16.2 L234.7 16.0 L252.0 17.2 L269.3 17.0 L286.7 15.7 L304.0 16.0 L321.3 15.0 L338.7 14.8 L356.0 16.3 L373.3 16.2 L390.7 16.8 L408.0 17.3 L408.0 27.0 L390.7 27.8 L373.3 29.2 L356.0 28.5 L338.7 28.8 L321.3 28.4 L304.0 26.8 L286.7 27.3 L269.3 27.5 L252.0 27.4 L234.7 29.1 L217.3 28.9 L200.0 28.4 L182.7 28.6 L165.3 27.0 L148.0 26.9 L130.7 27.8 L113.3 27.4 L96.0 28.7 L78.7 29.3 L61.3 28.2 L44.0 28.5 L26.7 27.5 L9.3 26.6 L-8.0 27.8 Z"/>
       <path class="b" style="fill:var(--w3)" opacity="1" d="M-8.0 27.7 L9.3 26.5 L26.7 27.7 L44.0 28.5 L61.3 28.2 L78.7 29.4 L96.0 28.6 L113.3 27.4 L130.7 27.8 L148.0 26.8 L165.3 27.2 L182.7 28.7 L200.0 28.3 L217.3 29.0 L234.7 29.0 L252.0 27.3 L269.3 27.5 L286.7 27.3 L304.0 26.9 L321.3 28.6 L338.7 28.7 L356.0 28.5 L373.3 29.2 L390.7 27.6 L408.0 27.1 L408.0 40.7 L390.7 39.7 L373.3 39.9 L356.0 38.8 L338.7 39.0 L321.3 40.4 L304.0 40.1 L286.7 41.0 L269.3 41.2 L252.0 39.6 L234.7 39.7 L217.3 39.2 L200.0 38.7 L182.7 40.3 L165.3 40.5 L148.0 40.6 L130.7 41.3 L113.3 39.9 L96.0 39.3 L78.7 39.6 L61.3 38.7 L44.0 39.9 L26.7 40.9 L9.3 40.4 L-8.0 41.2 Z"/>
     </g>
   </svg>
@@ -1486,7 +1486,8 @@ const BRAND={
   shop:{eg:'milk, 2 bread',     // Shopping list add box example
         hint:'A list for the shops. Tick items into the basket as you go. Private until you choose to share it with your family.'}, // Settings › Lists
   webUrl:'https://gmoghul.github.io/Mum-Brain/', // online version (no longer in the iPhone app's "Send code" message; kept in case it's needed again)
-  palette:'lilac',                     // default theme for new users
+  palette:'mumbrain',                  // default theme for new users (v1.49.0: the logo's three colours)
+  themeName:'Mum Brain',               // v1.49.0 name of the default three-colour watercolour theme
   welcome:[                            // first-open welcome screens: Dump it, Sort it, Do it
     {h:'Dump it.',p:'Get every job out of your head, big or small. No dates, no sorting, just type it in.',eg:'e.g. “Nursery form”, “Book dentist Fri 3pm”',
      art:{type:'Book dentist Fri 3pm',jobs:['Nursery form','Birthday present','Socks that fit']}},
@@ -1653,23 +1654,21 @@ const I={
 let state={tasks:[],updatedAt:0};
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.tasks))state=p;}}catch(e){}
 const PALETTES=[
-  // v1.16.0: six single-colour watercolours; Lilac, Mist and Tide use the app icon's three row colours exactly (v1.16.1) (one colour in three strengths: main, deeper, palest), after premium stationery
+  // v1.49.0: the default paints all three of the logo's colours (lilac, blue, teal brushstrokes), with blue + buttons and soft teal for anything selected.
+  // w = [top row, decorations, bottom row, middle row]
+  {id:'mumbrain',name:BRAND.themeName,accent:'#2E6E74',fab:'#447DD4',bg:'#FBFAF8',w:['#B8A3E8','#93B6EE','#9DD3CE','#93B6EE'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
+  // single-colour watercolours: all purple, all blue, all green (one colour in three strengths: main, deeper, palest)
   {id:'lilac',name:'Lilac',accent:'#6548A8',bg:'#FBFAF7',w:['#B8A3E8','#957CD8','#E3DAF7'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
-  {id:'tide',name:'Tide',accent:'#2E6E74',bg:'#FAFBFA',w:['#9DD3CE','#62AAA5','#D9EFEC'],wash:.75},
   {id:'mist',name:'Mist',accent:'#3D6A92',bg:'#FAFBFC',w:['#93B6EE','#6E93D2','#DCE7FA'],wash:.75},
-  {id:'sage',name:'Sage',accent:'#4A7258',bg:'#FAFAF7',w:['#BFD5C2','#88AC92','#E1ECE2'],wash:.75},
-  {id:'clay',name:'Clay',accent:'#A3593A',bg:'#FCFAF7',w:['#F0C9B1','#D9987A','#F8E5D9'],wash:.75},
-  {id:'stone',name:'Stone',accent:'#5E5A47',bg:'#FAF9F6',w:['#D8D0C3','#B3A893','#ECE7DE'],wash:.8,ink:'#25231F',muted:'#69655B',line:'#E8E4DB',primary:'#25231F'}
+  {id:'tide',name:'Tide',accent:'#2E6E74',bg:'#FAFBFA',w:['#9DD3CE','#62AAA5','#D9EFEC'],wash:.75}
 ];
-// older themes move to the nearest of the six
-const OLD_PAL={linen:'lilac',sky:'mist',blush:'clay',sunrise:'clay',apricot:'clay',lavender:'lilac',black:'stone',navy:'mist',rosestone:'stone'};
+// older themes move to the nearest one (v1.49.0: Sage goes to Tide; Clay and Stone go to the default)
+const OLD_PAL={linen:'lilac',sky:'mist',blush:'mumbrain',sunrise:'mumbrain',apricot:'mumbrain',lavender:'lilac',black:'mumbrain',navy:'mist',rosestone:'mumbrain',sage:'tide',clay:'mumbrain',stone:'mumbrain'};
 // Classic theme colours (replaced Sharp's bright colours in v1.11.0): muted, classic shades, plus a custom colour from the phone's colour wheel
-const SHARP=[
-  {id:'slate',name:'Slate',c:'#46607F'},{id:'navy',name:'Navy',c:'#233A5E'},{id:'sage',name:'Sage',c:'#4F735C'},
-  {id:'teal',name:'Teal',c:'#2C6B68'},{id:'plum',name:'Plum',c:'#6F4766'},{id:'rose',name:'Rose',c:'#9A4D63'},
-  {id:'clay',name:'Terracotta',c:'#9C5235'},{id:'ochre',name:'Ochre',c:'#7D6420'},{id:'graphite',name:'Graphite',c:'#3B3F45'}
+const SHARP=[ // v1.49.0: four classic colours, then the colour wheel
+  {id:'rose',name:'Rose',c:'#9A4D63'},{id:'slate',name:'Slate',c:'#46607F'},{id:'sage',name:'Sage',c:'#4F735C'},{id:'graphite',name:'Graphite',c:'#3B3F45'}
 ];
-const OLD_SHARP={blue:'slate',red:'rose',green:'sage',orange:'clay',purple:'plum',pink:'rose',black:'graphite'};
+const OLD_SHARP={blue:'slate',red:'rose',green:'sage',orange:'rose',purple:'rose',pink:'rose',black:'graphite',navy:'slate',teal:'sage',plum:'rose',clay:'rose',ochre:'graphite'};
 // deepen a too-light custom colour until text and buttons in it stay readable on white (WCAG 4.5:1)
 function readable(hx){
   let c=(String(hx||'').match(/^#?([0-9a-f]{6})$/i)||[,'46607F'])[1],r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
@@ -1693,11 +1692,12 @@ const FONTS=[
   {id:'hand',name:'Handwritten',desc:'Script headings',body:'Nunito,system-ui,sans-serif',head:'Caveat,"Segoe Print",cursive',hs:1.3,hls:'0'}
 ];
 if(!state.prefs)state.prefs={palette:BRAND.palette,font:'prata',mode:'light'};
-function fixPrefs(P){if(!P.style)P.style=P.palette==='plain'?'none':'wash';if(!P.palette||P.palette==='plain')P.palette='mist';if(OLD_PAL[P.palette])P.palette=OLD_PAL[P.palette];P.washv='corners';if(!P.sharp)P.sharp='slate';if(OLD_SHARP[P.sharp])P.sharp=OLD_SHARP[P.sharp];return P;}
+function fixPrefs(P){if(!P.style)P.style=P.palette==='plain'?'none':'wash';if(!P.palette||P.palette==='plain')P.palette=BRAND.palette;if(!PALETTES.some(x=>x.id===P.palette)&&!OLD_PAL[P.palette])P.palette=BRAND.palette;if(OLD_PAL[P.palette])P.palette=OLD_PAL[P.palette];P.washv='corners';if(!P.sharp)P.sharp='slate';if(OLD_SHARP[P.sharp])P.sharp=OLD_SHARP[P.sharp];return P;}
 fixPrefs(state.prefs);
 if(!state.prefs.look2){state.prefs.look2=1;if(state.prefs.font==='clean')state.prefs.font='native';} // v1.10.0 new look: move Soft serif users onto the phone's own font once (Soft is still in Settings)
 if(!state.prefs.look3){state.prefs.look3=1;if(state.prefs.font==='native')state.prefs.font='sfround';} // v1.11.0: Calm (SF Rounded) is the new default
 if(!state.prefs.look4){state.prefs.look4=1;if(state.prefs.font==='sfround'||state.prefs.font==='elegant')state.prefs.font='prata';} // v1.22.0: Boutique is the new default (Calm and Elegant removed)
+if(!state.prefs.look5){state.prefs.look5=1;if(state.prefs.palette==='lilac')state.prefs.palette=BRAND.palette;} // v1.49.0: Lilac was the default, so move it once to the new three-colour default (Lilac can be picked again)
 if(!FONTS.some(f=>f.id===state.prefs.font))state.prefs.font='prata'; // a font that's been taken out of Settings falls back to Boutique
 if(!state.prefs.ts)state.prefs.ts='m';if(!state.prefs.tidy)state.prefs.tidy='off';if(!state.prefs.cel)state.prefs.cel='rabbit';if(!state.prefs.sp)state.prefs.sp='std';
 if(!Array.isArray(state.lists))state.lists=[{id:'home',name:'Home'},{id:'work',name:'Work'},{id:'family',name:'Family'}];
@@ -1729,7 +1729,8 @@ function applyPrefs(){
   r.setAttribute('data-style',P.style);r.setAttribute('data-wash',P.washv||'corners');
   const f=FONTS.find(x=>x.id===P.font)||FONTS[0];
   r.style.setProperty('--accent-base',pal.accent);r.style.setProperty('--bg-l',pal.bg);
-  pal.w.forEach((c,i)=>r.style.setProperty('--w'+(i+1),c));r.style.setProperty('--wash-l',pal.wash);
+  pal.w.forEach((c,i)=>r.style.setProperty('--w'+(i+1),c));r.style.setProperty('--w4',pal.w[3]||pal.w[0]); /* v1.49.0: --w4 is the middle brushstroke (same as --w1 except in the three-colour default) */
+  if(pal.fab)r.style.setProperty('--fab-base',pal.fab);else r.style.removeProperty('--fab-base');r.style.setProperty('--wash-l',pal.wash);
   [['--ink-l','ink'],['--muted-l','muted'],['--line-l','line'],['--primary-l','primary']].forEach(([v,k])=>{if(pal[k])r.style.setProperty(v,pal[k]);else r.style.removeProperty(v);});
   const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',pal.bg);
   r.style.setProperty('--font-body',f.body);r.style.setProperty('--font-head',f.head||f.body);
@@ -1750,12 +1751,12 @@ const _washImg={};
 function washURL(c){
   const k=c.join();if(_washImg[k])return _washImg[k];
   const svg=document.querySelector('.wash svg.w-corner');if(!svg)return '';
-  const src=svg.outerHTML.replace(/var\(--w([123])\)/g,(m,i)=>c[i-1]).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="88" ').replace('class="w-corner"','');
+  const src=svg.outerHTML.replace(/var\(--w([1234])\)/g,(m,i)=>c[i-1]||c[0]).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="88" ').replace('class="w-corner"','');
   return _washImg[k]='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)+'")';
 }
 function paintWash(){
   const r=document.documentElement,el=document.querySelector('.wash');if(!el)return;
-  const cs=getComputedStyle(r),c=[1,2,3].map(i=>cs.getPropertyValue('--w'+i).trim());
+  const cs=getComputedStyle(r),c=[1,2,3,4].map(i=>cs.getPropertyValue('--w'+i).trim());
   const u=washURL(c);if(el.style.backgroundImage!==u)el.style.backgroundImage=u;
 }
 
@@ -2973,7 +2974,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.48.7';
+const APPV='1.49.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -5116,7 +5117,7 @@ st.addEventListener('click',e=>{
 st.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.setrow[role="button"]')){e.preventDefault();e.target.click();}});
 function renderOpts(){
   const P=state.prefs,el=document.getElementById('s-opts');
-  if(P.style==='wash')el.innerHTML='<div class="themes">'+PALETTES.map(p=>`<button class="theme" data-pal="${p.id}"><span class="pv" style="background-color:${p.bg};background-image:linear-gradient(${p.bg}4D,${p.bg}4D),${washURL(p.w).replace(/"/g,'&quot;')}"><i style="background:${p.accent}"></i></span>${p.name}</button>`).join('')+'</div>';
+  if(P.style==='wash')el.innerHTML='<div class="themes">'+PALETTES.map(p=>`<button class="theme" data-pal="${p.id}"><span class="pv" style="background-color:${p.bg};background-image:linear-gradient(${p.bg}4D,${p.bg}4D),${washURL(p.w.length>3?p.w:p.w.concat(p.w[0])).replace(/"/g,'&quot;')}"><i style="background:${p.fab||p.accent}"></i></span>${p.name}</button>`).join('')+'</div>';
   else if(P.style==='sharp'){const cu=P.sharp==='custom';
     el.innerHTML='<div class="cswatches">'+SHARP.map(p=>`<button class="cs" data-sharp="${p.id}" style="--c:${p.c}"><i></i>${p.name}</button>`).join('')
       +`<label class="cs custom" data-csw="custom" style="--c:${cu?readable(P.custom):'#888'}"><i></i>Custom<input type="color" id="s-custom" value="${readable(P.custom||'#46607F')}" aria-label="Pick your own colour"></label></div>`;
