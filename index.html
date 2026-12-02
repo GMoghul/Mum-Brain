@@ -696,14 +696,14 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .fpill .fl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9.5em}
 .fpill .chev{opacity:.6;margin-left:-2px}
 .fpill[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.fmenu{position:absolute;top:calc(100% + 6px);left:0;min-width:200px;max-width:min(280px,calc(100vw - 36px));max-height:60vh;overflow-y:auto;background:var(--solid,var(--surface));border-radius:18px;box-shadow:var(--shadow),0 10px 28px rgba(40,32,24,.14);padding:6px;z-index:30}
+.fmenu{position:absolute;top:calc(100% + 6px);left:0;min-width:180px;max-width:min(260px,calc(100vw - 36px));max-height:60vh;overflow-y:auto;background:var(--solid,var(--surface));border-radius:18px;box-shadow:var(--shadow),0 10px 28px rgba(40,32,24,.14);padding:5px;z-index:30}
 .fpk.r .fmenu{left:auto;right:0}
-.fmi{display:flex;width:100%;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;font-size:calc(15px * var(--ts));text-align:left;color:inherit}
+.fmi{display:flex;width:100%;align-items:center;gap:10px;padding:7px 12px;min-height:calc(36px * var(--ts));border-radius:999px;font-size:calc(14.5px * var(--ts));text-align:left;color:inherit}
 .fmi .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fmi.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .fmi .ck{display:flex;margin-left:auto;opacity:.75}
 .fmi svg{flex:none}
-.fmi>svg,.fmi>span[aria-hidden]{width:17px;height:17px;flex:none;display:inline-grid;place-items:center} /* v1.48.2: icons line up in one column */
+.fmi>svg,.fmi>span[aria-hidden]{width:16px;height:16px;flex:none;display:inline-grid;place-items:center} /* v1.48.2: icons line up in one column */
 /* who's doing it (Shared list) */
 .whobar{display:flex;gap:6px;overflow-x:auto;margin:-8px -18px 16px;padding:2px 18px 2px;scrollbar-width:none}
 .whobar::-webkit-scrollbar{display:none}
@@ -2968,7 +2968,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.48.3';
+const APPV='1.48.4';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
