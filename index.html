@@ -271,6 +271,14 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 :root.kbon .kbar,:root.kbon .kfrost{transform:translateY(calc(80px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)) - var(--kb,0px)))}
 :root.kbon .kfrost{opacity:1}
 :root.kbon .kbar{background:var(--solid)}
+/* v1.50.5: small round button centred above the add bar (down arrow while typing, up arrow on a long list) */
+.kjump{position:fixed;left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;z-index:8;display:grid;place-items:center;color:var(--ink);
+  background:color-mix(in srgb,var(--solid) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 .5px var(--line),0 3px 10px rgba(40,32,24,.10);
+  bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));opacity:0;pointer-events:none;transition:opacity .2s,transform .42s cubic-bezier(.38,.7,.125,1)}
+:root[data-kbar] .kjump{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)))}
+.kjump[data-mode="up"] svg{transform:rotate(180deg)}
+.kjump[data-mode="up"],.kjump[data-mode="down"]{opacity:1;pointer-events:auto}
+:root.kbon .kjump{transform:translateY(calc(80px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)) - var(--kb,0px)))}
 .tabs,.wash{transition:opacity .25s,transform .42s cubic-bezier(.38,.7,.125,1)}
 :root.kbon .tabs,:root.kbon .wash{opacity:0;transform:translateY(24px);pointer-events:none}
 .tabs nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
@@ -1108,6 +1116,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
     Month</button>
 </nav></div>
 <div class="kfrost" aria-hidden="true"></div>
+<button class="kjump" id="kjump" data-mode="" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
 <div class="kbar" id="kbar"><input id="kin" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add a job"><button id="kadd" aria-label="Add">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 
@@ -1637,7 +1646,16 @@ if(NATIVE){
       try{KB&&KB.setResizeMode({mode:'native'});}catch(e){}} // v1.50.0: sheets still fit themselves above the keyboard
     else if(!open&&locked){locked=false;
       Object.assign(B.style,{position:'',top:'',left:'',right:'',width:'',overflow:''});window.scrollTo(0,lockY);
-      try{KB&&KB.setResizeMode({mode:'none'});}catch(e){}}};
+      // v1.50.5: switching back to 'none' while the keyboard was still up left the app squashed with a black band
+      // underneath until it was closed. Now the switch waits until the keyboard has fully gone.
+      if(kbShown){pendNone=true;try{document.activeElement&&document.activeElement.blur();}catch(e){}}else toNone();}};
+  let kbShown=false,pendNone=false;
+  const toNone=()=>{pendNone=false;try{KB&&KB.setResizeMode({mode:'none'});}catch(e){}};
+  if(KB){try{KB.addListener('keyboardDidShow',()=>{kbShown=true;});
+    KB.addListener('keyboardDidHide',()=>{kbShown=false;if(pendNone&&!locked)toNone();});}catch(e){}}
+  // safety net: if the app ever comes back squashed (page shorter than the screen with no keyboard), stretch it back
+  const heal=()=>{if(kbShown||locked||!KB)return;if(screen.height-window.innerHeight>140){try{KB.setResizeMode({mode:'native'}).then(()=>KB.setResizeMode({mode:'none'}));}catch(e){}}};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(heal,300);});
   const watch=()=>{document.querySelectorAll('.sheet').forEach(sh=>{[sh,sh.parentElement].forEach(el=>el&&new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['class']}));});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
   const back=()=>{if(locked&&window.scrollY)window.scrollTo(0,0);};
@@ -1655,8 +1673,21 @@ if(NATIVE){
   const up=h=>{if(document.activeElement!==k)return;R.style.setProperty('--kb',h+'px');R.classList.add('kbon');};
   const down=()=>{R.classList.remove('kbon');};
   k.addEventListener('focus',()=>{if(!document.querySelector('.open .sheet,.sheet.open'))hold(true);});
-  k.addEventListener('blur',()=>{down();hold(false);});
+  k.addEventListener('blur',()=>{down();hold(false);setTimeout(()=>typeof jsync==='function'&&jsync(),0);});
   k.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();quickAdd();}});
+  // v1.50.5: while typing in the bar, a tap on the page only closes the keyboard (it used to open the job you tapped)
+  let swallow=false;
+  document.addEventListener('pointerdown',e=>{if(document.activeElement!==k||e.target.closest('#kbar,#kjump'))return;swallow=true;e.preventDefault();k.blur();setTimeout(()=>{swallow=false;},450);},true);
+  document.addEventListener('click',e=>{if(swallow){swallow=false;e.preventDefault();e.stopPropagation();}},true);
+  // v1.50.5: one small round button, centred above the bar: a down arrow while typing (closes the keyboard),
+  // an up arrow once you've scrolled down a long list (back to the top in one tap)
+  const J=document.getElementById('kjump');
+  const jsync=()=>{const typing=R.classList.contains('kbon')&&document.activeElement===k,far=(window.scrollY||0)>700&&!held&&!document.querySelector('.open .sheet,.sheet.open');
+    J.dataset.mode=typing?'down':far?'up':'';J.setAttribute('aria-label',typing?'Close keyboard':'Back to top');};
+  J.addEventListener('pointerdown',e=>e.preventDefault());
+  J.addEventListener('click',()=>{if(J.dataset.mode==='down')k.blur();else window.scrollTo({top:0,behavior:'smooth'});setTimeout(jsync,50);});
+  window.addEventListener('scroll',jsync,{passive:true});new MutationObserver(jsync).observe(R,{attributes:true,attributeFilter:['class','data-kbar']});
+  k.addEventListener('focus',()=>setTimeout(jsync,0));
   document.getElementById('kadd').addEventListener('pointerdown',e=>{if(document.activeElement===k)e.preventDefault();}); // keep the keyboard up
   document.getElementById('kadd').addEventListener('click',()=>quickAdd());
   window.addEventListener('scroll',()=>{if(held&&document.activeElement===k&&window.scrollY)window.scrollTo(0,0);},{passive:true});
@@ -3024,7 +3055,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.50.4';
+const APPV='1.50.5';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
