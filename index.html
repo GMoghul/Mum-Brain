@@ -817,7 +817,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .pfoot button,.pfoot a{color:var(--accent);font-weight:600;font-size:14px;text-decoration:none}
 #w-text{margin-top:0;min-height:132px}
 /* v1.31.0 Shopping list */
-.shop-sug{display:flex;gap:6px;overflow-x:auto;margin:-16px -18px 18px;padding:2px 18px;scrollbar-width:none}
+.shop-sug{display:flex;gap:6px;overflow-x:auto;margin:-8px -18px 18px;padding:2px 18px;scrollbar-width:none}
 .shop-sug::-webkit-scrollbar{display:none}
 .shop-sug[hidden]{display:none}
 .schip{flex:none;height:30px;padding:0 11px 0 9px;border-radius:15px;border:1px solid var(--line);background:var(--solid);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
@@ -1634,7 +1634,7 @@ const BRAND={
   recommendQ:'Would you recommend Mum Brain to another mum?', // feedback question
   backupPrefix:'Mum-Brain-backup-',    // start of backup file names
   egJob:'Book dentist',                // New job box example
-  egQuick:'Dentist Fri 3pm',           // Quick-add box example
+  egQuick:'Book the dentist',          // Brain dump add box example (v1.54.0: undated, as Brain dump is for jobs with no day yet)
   egSiri:'Dentist Friday 3pm',         // v1.46.2 spoken example in Settings › Siri & Shortcuts
   egEvent:'Swimming lesson',           // New event box example (v1.34.0 events)
   egGroup:'Kids',                      // New event group example (v1.37.0 Events calendar)
@@ -1654,7 +1654,7 @@ const BRAND={
      art:{done:'Nursery form',jobs:['Book dentist','Birthday present']}}
   ],
   howto:[                              // "Show me how" tour: 4 practical screens, after the welcome and from Settings › Help
-    {h:'Add a job',p:'Type in the box at the top of Brain dump and tap +. That’s it, it’s saved.',eg:'Add a day or time if you like, e.g. “Dentist Fri 3pm”',
+    {h:'Add a job',p:'Type in the box at the bottom of Brain dump and tap +. That’s it, it’s saved.',eg:'Add a day or time if you like, e.g. “Dentist Fri 3pm”',
      art:{kind:'add',type:'Dentist Fri 3pm',jobs:[['Nursery form',''],['Dentist','Fri 3pm']]}},
     {h:'Give it a day',p:'Tap a job to open it, then choose Today, Tomorrow or Pick a date and tap Save job. No rush, it can stay in Brain dump as long as you like.',
      art:{kind:'day',job:'Birthday present'}},
@@ -1674,6 +1674,7 @@ const BRAND={
   // Park it: a private place to park worries (wording agreed 11 Nov 2026). The support text is section 5 of About & support.
   park:{
     introH:'A place to park your worries',
+    sub:'Private to you. Never shared with your family.', // v1.54.0 under the Park it heading
     intro:['Some thoughts aren’t jobs. They’re worries, and they don’t need sorting right now. Write one down, set it aside, and come back to it when you’re ready.',
            'Park it is private. It isn’t shared with your family, and nobody at Mum Brain can read it. That also means nobody is checking on what you write.',
            'If a worry feels too big to park, please don’t carry it alone. Talk to someone you trust, or to your GP, midwife or health visitor.'],
@@ -1715,10 +1716,10 @@ const BRAND={
       {h:'The invisible mental load',body:`<p>Behind every job is the thinking nobody sees: noticing it needs doing, working out how, deciding when to do it, then checking it actually got done. That’s the mental load, and research shows it mostly falls on mums, often around 7 in every 10 of these tasks.</p>
 <p>Carrying more of it is linked to more stress, low mood and burnout. When mums were asked what makes managing this load so overwhelming, the top answers were constantly thinking about everyday jobs, and jobs that never felt finished. Sound familiar?</p>`},
       {h:'How Mum Brain helps',body:`<p>Mum Brain is built on this research. The Brain Dump is the main feature of this app, because getting it out of your head helps ease the mental load.</p>
-<p><b>Dump it.</b> Get it out of your head the moment you think of it. Making breakfast? Sat in the car? At soft play? No problem. Dump it and leave it. Your head will feel clearer.</p>
+<p><b>Dump it.</b> Get it out of your head the moment you think of it. Making breakfast? Sat in the car? At soft play? No problem. Dump it and leave it. That’s one less thing to hold in your head.</p>
 <p><b>Sort it.</b> Pick a day when you’re ready, or leave it in the Brain Dump for sorting later.</p>
 <p><b>Do it.</b> See just what’s on Today, and tick it off.</p>
-<p><b>Hand it over.</b> Writing things down eases the load, but sharing it lightens it. Pass a shared job to your partner so the thinking goes with it, not just the doing. (They’ll get notified immediately.)</p>
+<p><b>Hand it over.</b> Writing things down eases the load, but sharing it lightens it. Pass a shared job to your partner so the thinking goes with it, not just the doing. They’ll get a notification on their phone, so you don’t have to remind them.</p>
 <p><b>Park it.</b> Based on the NHS Every Mind Matters advice on tackling worries. Write a worry down and set it aside, without turning it into a job straight away. Come back to it when you’re ready, or let it go. Some worries may feel a little smaller by the time you look at them again.</p>
 <p>Park it is private. It isn’t shared with your family, and nobody at Mum Brain can read it. That also means nobody is checking on what you write. If a worry feels too big to park, please don’t carry it alone. Talk to someone you trust, or to your GP, midwife or health visitor.</p>
 <p>💡 <b>Mum Brain tip:</b> Try a five-minute dump before bed. You can set a Brain Dump reminder in Settings to nudge you. It might help you sleep better and wake up knowing you’ve not forgotten something important.</p>`},
@@ -1793,7 +1794,9 @@ if(NATIVE){
     else if(!on&&held){held=false;Object.assign(B.style,{position:'',top:'',left:'',right:'',width:'',overflow:''});window.scrollTo(0,hy);}};
   const up=h=>{if(document.activeElement!==k)return;R.style.setProperty('--kb',h+'px');R.classList.add('kbon');};
   const down=()=>{R.classList.remove('kbon');};
-  k.addEventListener('focus',()=>{if(!document.querySelector('.open .sheet,.sheet.open'))hold(true);});
+  k.addEventListener('focus',()=>{if(ui.tab==='dump'&&ui.filter===SHOP&&!held)window.scrollTo(0,0); // v1.54.0: so the 'bought before' chips at the top stay in view while typing
+    if(!document.querySelector('.open .sheet,.sheet.open'))hold(true);});
+  k.addEventListener('input',()=>{if(ui.tab==='dump'&&ui.filter===SHOP)paintShopSug();});
   k.addEventListener('blur',()=>{down();hold(false);setTimeout(()=>typeof jsync==='function'&&jsync(),0);});
   k.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();quickAdd();}});
   // v1.50.5: while typing in the bar, a tap on the page only closes the keyboard (it used to open the job you tapped)
@@ -3178,7 +3181,7 @@ function row(t,o){
     if(t.due&&!done){const late=t.due<today();chips+=`<span class="chip c-due${late?' late':''}">${I.flag}<span class="ct">${late?'Overdue, ':'By '}${esc(dayLabel(t.due))}</span></span>`;}
     if(t.own)chips+=`<span class="chip c-own">${I.person}<span class="ct">${esc(ownerName(t))}</span></span>`;
   }
-  if((!ui.filter||ui.filter===STAR)&&t.list&&listName(t.list))chips+=`<span class="chip c-list">${t.list===SHARED?I.people:I.list}<span class="ct">${esc(listName(t.list))}</span></span>`;
+  if((!ui.filter||ui.filter===STAR)&&t.list&&listName(t.list)&&!(t.list===SHARED&&t.own))chips+=`<span class="chip c-list">${t.list===SHARED?I.people:I.list}<span class="ct">${esc(listName(t.list))}</span></span>`;
   const tail=`<button class="star${t.starred?' on':''}" data-act="star" data-id="${t.id}" aria-label="${t.starred?'Unmark as important':'Mark as important'}">${I.star}</button>`;
   return `<li class="task${done?' done':''}" data-open="${t.id}"${o.ctx&&isRep(t)?` data-occ="${o.ctx}"`:''}${o.wdrag?` data-wdrag="${t.id}"`:''}${o.drag?` data-drag="${t.id}" data-g="${o.dg?o.dg(t):(t.starred?1:0)}"`:''}>
     ${check}
@@ -3197,7 +3200,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.53.0';
+const APPV='1.54.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3374,15 +3377,15 @@ function shopSuggest(q){
   return K.slice(0,q?6:8).map(k=>M[k].t);
 }
 function paintShopSug(){
-  const el=document.getElementById('shop-sug'),q=document.getElementById('quick');if(!el||!q)return;
+  const el=document.getElementById('shop-sug'),q=document.getElementById('kin');if(!el||!q)return;
   const S=shopSuggest(q.value);
   el.innerHTML=S.map(t=>`<button class="schip" data-act="ssug" data-t="${esc(t)}"><b>+</b>${esc(t)}</button>`).join('');
   el.hidden=!S.length;
 }
 function shopQuick(){
-  const q=document.getElementById('quick'),v=(q.value||'').trim();
+  const q=document.getElementById('kin'),v=(q.value||'').trim();
   if(!v){q.focus();return;}
-  if(shopAdd(v)){ui.refocus=true;render();}
+  if(shopAdd(v)){q.value='';render();}
 }
 function shopTick(id){
   const t=find(id);if(!t||!t.shop)return;
@@ -3415,13 +3418,12 @@ function shopShareOff(){
 function renderShop(){
   const L=shopList(),buy=L.filter(t=>!t.done),got=L.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const famHas=SHARING&&state.prefs.shopShare==null&&state.tasks.some(t=>t.shop&&t.list===SHARED);
-  let h=`<header class="head"><h1>Brain dump</h1><p class="sub">${BRAND.slogan}</p></header>${filterBar()}
-  <div class="quick"><input id="quick" placeholder="Add items… e.g. ${BRAND.shop.eg}" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add to your shopping list"><button data-act="squick" aria-label="Add">${I.plus}</button></div>
+  let h=`<header class="head"><h1>Shopping list</h1><p class="sub">${shopShared()?'Shared with your family':'Only you can see this list'}</p></header>${filterBar()}
   <div class="shop-sug" id="shop-sug" aria-label="Items you've bought before" hidden></div>`;
   if(famHas)h+=`<section class="nudge sfam" aria-label="Family shopping list"><div class="nudge-h"><b>Your family is sharing a shopping list</b></div>
     <p>Join it to see, add and tick the same items.${buy.length?' The items on your own list will be added to it.':''}</p>
     <div class="row"><button class="go" data-act="sjoin">Join the shared list</button><button class="go" data-act="skeep">Keep mine private</button></div></section>`;
-  if(!buy.length)h+=`<div class="empty" style="margin-bottom:26px"><strong>${got.length?'All in the basket':'Nothing to buy yet'}</strong>${got.length?'Everything on your list has been ticked off.':'Type an item above. Add a few at once with commas, and a number for how many.'}</div>`;
+  if(!buy.length)h+=`<div class="empty" style="margin-bottom:26px"><strong>${got.length?'All in the basket':'Nothing to buy yet'}</strong>${got.length?'Everything on your list has been ticked off.':'Type an item below. Add a few at once with commas, and a number for how many.'}</div>`;
   else{
     let rows='';
     for(const [a,name] of AISLES){const R=buy.filter(t=>(AISLES.some(x=>x[0]===t.aisle)?t.aisle:'other')===a).sort((x,y)=>ko(x)-ko(y));
@@ -3437,11 +3439,7 @@ function renderShop(){
     ?`<div class="srow"><span>${I.people}Share with family<small>${on?'Everyone in your family can see, add and tick these items.':'Only you can see this list.'}</small></span><button class="pswitch${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Share the shopping list with family" data-act="sshare"><i></i></button></div>`
     :`<p>Only you can see this list. To share it, set up Family sharing in Settings.</p>`}</div>`;
   view.innerHTML=h;
-  const q=document.getElementById('quick');
-  q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();shopQuick();}});
-  q.addEventListener('input',paintShopSug);
   paintShopSug();
-  if(ui.refocus){q.focus();ui.refocus=false;}
 }
 /* the item's own sheet: name, how many, aisle, delete */
 const ss=document.getElementById('ssheet'),ssName=document.getElementById('ss-name');
@@ -3496,25 +3494,22 @@ function worryRow(w){
 function renderPark(){
   const P=parkedNow(),G=park.items.filter(w=>w.gone).sort((a,b)=>b.goneAt-a.goneAt),B=BRAND.park;
   if(ui.parkNew&&!worry(ui.parkNew))ui.parkNew=null;
-  let h=`<header class="head"><h1>Brain dump</h1><p class="sub">${BRAND.slogan}</p></header>${filterBar()}
-  <div class="quick"><input id="quick" placeholder="Park a worry…" autocomplete="off" enterkeyhint="done" aria-label="Park a worry"><button data-act="parkadd" aria-label="Park it">${I.plus}</button></div>${askCard()}${lookCard()}`;
+  let h=`<header class="head"><h1>Park it</h1><p class="sub">${B.sub}</p></header>${filterBar()}${askCard()}${lookCard()}`;
   if(P.length)h+=`<section class="sec"><div class="sec-h"><h2>Parked</h2></div><ul class="list">${P.map(worryRow).join('')}</ul></section>`;
-  else h+=`<div class="empty" style="margin-bottom:26px"><strong>Nothing parked</strong>Some thoughts aren't jobs. Type a worry above, however it comes out, and set it aside until you're ready.</div>`;
+  else h+=`<div class="empty" style="margin-bottom:26px"><strong>Nothing parked</strong>Some thoughts aren't jobs. Type a worry below, however it comes out, and set it aside until you're ready.</div>`;
   if(G.length){
     h+=`<section class="sec"><div class="sec-h"><h2>Let go (${G.length})</h2><button data-act="pgone" aria-expanded="${!!ui.showGone}">${ui.showGone?'Hide':'Show'}</button></div>${ui.showGone?`<ul class="list">${G.map(w=>`<li class="worry gone"><div class="title">${esc(wFirst(w))}</div><div class="row wacts"><button class="opt" data-act="wback" data-id="${w.id}">Park again</button><button class="opt warnopt" data-act="wdel" data-id="${w.id}">Delete</button></div></li>`).join('')}</ul>`:''}</section>`;
   }
   h+=`<div class="pfoot"><p class="priv">${B.intro[1]}</p><p class="q">${B.tooBig}</p><p><button data-act="psupport">${B.supportBtn}</button></p><p><a href="${NHS_WORRY}" target="_blank" rel="noopener">NHS: Tackling your worries</a></p></div>`;
   view.innerHTML=h;
-  const q=document.getElementById('quick');
-  q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();parkAdd();}});
-  if(ui.refocus){q.focus();ui.refocus=false;}
 }
 function goPark(){ui.filter=PARK;ui.proj=null;ui.who=null;window.scrollTo(0,0);render();if(!park.seen)openIntro();}
 const newWorry=text=>({id:'w'+newId(),text,ts:Date.now(),nudge:null,nDone:Date.now(),kept:0,asked:false,gone:false,goneAt:0});
 function parkAdd(){
-  const q=document.getElementById('quick'),v=(q.value||'').trim();
-  if(!v){q.focus();return;}
-  const w=newWorry(v);park.items.push(w);ui.parkNew=w.id;savePark();ui.refocus=true;render();
+  const q=document.getElementById('kin'),v=(q.value||'').trim();
+  if(!v){q.blur();openWorry(null);return;}
+  // v1.54.0: the keyboard closes so the 'nudge you about it?' card underneath can be seen
+  const w=newWorry(v);park.items.push(w);ui.parkNew=w.id;savePark();q.value='';q.blur();render();
 }
 const whenText=ms=>{const d=new Date(ms);return absDay(ymd(d))+', '+fmtTime(pad(d.getHours())+':'+pad(d.getMinutes()));};
 // Make it a job / Keep parked / Let it go, each with Undo
@@ -3784,7 +3779,10 @@ function nlParse(text){
 }
 const whenLabel=(d,t)=>dayLabel(d)+(t?', '+fmtTime(t):'');
 function quickAdd(){
-  const bar=document.documentElement.hasAttribute('data-kbar'),q=document.getElementById(bar?'kin':'quick');const v=(q.value||'').trim();
+  const bar=document.documentElement.hasAttribute('data-kbar');
+  if(bar&&ui.tab==='dump'&&ui.filter===PARK)return parkAdd();
+  if(bar&&ui.tab==='dump'&&ui.filter===SHOP)return shopQuick();
+  const q=document.getElementById(bar?'kin':'quick');const v=(q.value||'').trim();
   if(!v){if(bar){q.blur();document.getElementById('fab').click();}else q.focus();return;} // v1.50.0: empty bottom bar opens the full job card
   const p=nlParse(v),day=bar&&ui.tab==='today'?ui.day:null; // on Today the job goes on the day you're looking at
   const t=blank(Object.assign({title:v},newDefaults(),day?{date:day}:{},p?{title:p.title,date:p.date||day,time:p.time}:{}));
@@ -3870,11 +3868,11 @@ const weekHome=()=>weekRoll()?today():mondayOf(today());
 function renderWeek(){
   if(!ui.week)ui.week=weekHome();
   const t0=today(),home=weekHome(),w0=ui.week,w6=addDays(w0,6),a=parse(w0),b=parse(w6),thisW=w0===home;
-  const rel=thisW?'This week':w0===addDays(home,7)?'Next week':w0===addDays(home,-7)?'Last week':'Week of '+a.getDate()+' '+MONTHS[a.getMonth()].slice(0,3);
+  const rel=thisW?(weekRoll()?'Next 7 days':'This week'):w0===addDays(home,7)?'Next week':w0===addDays(home,-7)?'Last week':'Week of '+a.getDate()+' '+MONTHS[a.getMonth()].slice(0,3);
   const range=`${a.getDate()} ${MONTHS[a.getMonth()].slice(0,3)} – ${b.getDate()} ${MONTHS[b.getMonth()].slice(0,3)}${b.getFullYear()!==new Date().getFullYear()?' '+b.getFullYear():''}`;
   let h=`<header class="head whd"><h1>${rel}</h1>
     <div class="date-row"><div class="date whead-sub">${range}</div>
-    ${thisW?'':`<button class="pill sm" data-act="wtoday">This week</button>`}
+    ${thisW?'':`<button class="pill sm" data-act="wtoday">${weekRoll()?'Today':'This week'}</button>`}
     <button class="navbtn" data-act="wprev" aria-label="Previous week">${I.left}</button>
     <button class="navbtn" data-act="wnext" aria-label="Next week">${I.right}</button></div></header>${pickBar('both')}`;
   if(hintsOn()&&state.tasks.some(t=>vis(t)&&!isEv(t)&&!isRep(t)&&t.date&&t.date>=w0&&t.date<=w6))h+=`<p class="whint">Hold a job and swipe to move to another day or week</p>`;
@@ -3923,9 +3921,11 @@ function render(){
   document.getElementById('calbtn').hidden=ui.tab==='month';
   {const mv=document.getElementById('mvbtn'),c=calMode();mv.hidden=true;mv.classList.toggle('on',c);mv.setAttribute('aria-pressed',String(c));mv.setAttribute('aria-label',c?'Back to the planner':'Events calendar');}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===ui.tab));
-  {const on=ui.tab==='today'||(ui.tab==='dump'&&ui.filter!==PROJ&&ui.filter!==PARK&&ui.filter!==SHOP),k=document.getElementById('kin');
+  {const on=ui.tab==='today'||(ui.tab==='dump'&&ui.filter!==PROJ),k=document.getElementById('kin'); // v1.54.0: Shopping and Park it use the bottom bar too
    document.documentElement.toggleAttribute('data-kbar',on);
-   if(on)k.placeholder=ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+BRAND.egQuick;
+   const pk=ui.tab==='dump'&&ui.filter===PARK,sh=ui.tab==='dump'&&ui.filter===SHOP;
+   if(on){k.placeholder=pk?'Park a worry…':sh?'Add items… e.g. '+BRAND.shop.eg:ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+BRAND.egQuick;
+     k.setAttribute('aria-label',pk?'Park a worry':sh?'Add to your shopping list':'Add a job');}
    else if(document.activeElement===k)k.blur();}
   document.documentElement.dataset.view=ui.searching?'search':ui.tab; // v1.43.4: empty stars only where you sort (Brain dump, search)
   // v1.43.6: no dot on the Brain dump tab: it felt like an 'unread' badge
@@ -4169,6 +4169,12 @@ function commit(){
   }
   if(!(evOn()&&draft.ev))delete draft.grp;else if(grpIn.value.trim()&&!document.getElementById('grp-add').hidden){const g=addGroup(grpIn.value);if(g)draft.grp=g;}
   if(nl){const id=draft.id;setTimeout(()=>snack('Added for '+whenLabel(nl.date,nl.time),()=>{const x=find(id);if(!x)return;x.title=typed;x.date=isRep(x)?today():null;x.time=null;x.alarm='none';save();render();}),50);}
+  // v1.54.0: changing the day of a job in its sheet says where it went, with Undo
+  {const cur=isNew?null:find(draft.id);
+   if(cur&&!isRep(cur)&&!isRep(draft)&&(cur.date||null)!==(draft.date||null)){
+     const id=draft.id,was={date:cur.date||null,time:cur.time||null,alarm:cur.alarm,end:cur.end||null};
+     const to=draft.date||null,lab=to?'Moved to '+dayLabel(to):draft.proj?'Moved back to the project':'Moved back to your brain dump';
+     setTimeout(()=>snack(lab,()=>{const x=find(id);if(!x)return;Object.assign(x,was);save();render();}),50);}}
   if(isNew)state.tasks.push(draft);else{const i=state.tasks.findIndex(t=>t.id===draft.id);if(i>=0)state.tasks[i]=draft;}
   save();closeEditor();render();
 }
@@ -4505,7 +4511,7 @@ document.getElementById('fab').addEventListener('click',()=>{
   else if(ui.tab==='week'){const t0=today();openEditor(null,Object.assign(L,{date:(t0>=ui.week&&t0<=addDays(ui.week,6))?t0:ui.week}));}
   else if(ui.filter===PROJ&&!ui.proj)openPSheet('new');
   else if(ui.filter===PARK)openWorry(null);
-  else if(ui.filter===SHOP){const q=document.getElementById('quick');window.scrollTo(0,0);if(q)q.focus();}
+  else if(ui.filter===SHOP){window.scrollTo(0,0);document.getElementById('kin').focus();}
   else openEditor(null,L);
 });
 document.addEventListener('click',e=>{
@@ -4559,8 +4565,8 @@ view.addEventListener('click',e=>{
     if(act==='icno'){try{localStorage.setItem(KEY+'-icask','1');}catch(err){}render();return;}
     if(act==='squick'){shopQuick();return;}
     if(act==='stick'){shopTick(a.dataset.id);return;}
-    if(act==='ssug'){const q=document.getElementById('quick'),rest=q?q.value.split(/[,;\n]/).slice(0,-1).join(', ').trim():'';
-      if(shopAdd(a.dataset.t)){render();const q2=document.getElementById('quick');if(q2){q2.value=rest?rest+', ':'';paintShopSug();q2.focus();}}return;}
+    if(act==='ssug'){const q=document.getElementById('kin'),typing=document.activeElement===q,rest=q.value.split(/[,;\n]/).slice(0,-1).join(', ').trim();
+      if(shopAdd(a.dataset.t)){q.value=rest?rest+', ':'';render();if(typing)q.focus();}return;}
     if(act==='sbshow'){ui.showBasket=!ui.showBasket;render();return;}
     if(act==='sbclear'){undoable(n=>`Cleared ${n} item${n>1?'s':''} from the basket`,()=>{const ids=new Set(shopList().filter(t=>t.done).map(t=>t.id)),n0=state.tasks.length;state.tasks=state.tasks.filter(t=>!ids.has(t.id));return n0-state.tasks.length;});return;}
     if(act==='sshare'||act==='sjoin'){if(act==='sshare'&&shopShared())shopShareOff();else shopShareOn();return;}
