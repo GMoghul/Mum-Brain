@@ -41,7 +41,7 @@
   --font-body:Figtree,system-ui,sans-serif; --font-head:Prata,Georgia,serif; --font-sub:var(--font-body); --sub-style:normal; --hw:400; --hs:1; --hls:0;
   --accent-base:#3767AE; --bg-l:#F7F8FA; --w1:#A9C6F2; --w2:#C9B8EE; --w3:#BFE3E0; --w4:#A9C6F2; --wash-l:.6;
   --bg:var(--bg-l); --solid:#FFFFFF; --surface:rgba(255,255,255,.86); --ink:var(--ink-l,#1B1E23); --muted:var(--muted-l,#6E747D); --line:var(--line-l,#E4E7EB);
-  --accent:var(--accent-base); --primary:var(--primary-l,var(--accent)); --accent-soft:color-mix(in srgb,var(--accent) 13%,var(--solid));
+  --accent:var(--accent-base); --primary:var(--primary-l,var(--accent)); --accent-soft:var(--soft-l,color-mix(in srgb,var(--accent) 13%,var(--solid)));
   --star:#E3A008; --warn:#C0392B; --wash-op:var(--wash-l);
   --shadow:0 0 0 1px rgba(40,32,24,.06);
   box-sizing:border-box;
@@ -54,13 +54,13 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#131519; --solid:#1D2025; --surface:rgba(29,32,37,.88); --ink:#ECEEF1; --muted:#8C929B; --line:#2B2F36;
-    --accent:color-mix(in srgb,var(--accent-base) 68%,#fff); --primary:var(--accent); --star:#F2C14E; --warn:#EF7A74; --wash-op:calc(var(--wash-l) * .3);
+    --accent:color-mix(in srgb,var(--accent-base) 68%,#fff); --accent-soft:color-mix(in srgb,var(--accent) 13%,var(--solid)); --primary:var(--accent); --star:#F2C14E; --warn:#EF7A74; --wash-op:calc(var(--wash-l) * .3);
     --shadow:0 0 0 1px rgba(255,255,255,.05); color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#131519; --solid:#1D2025; --surface:rgba(29,32,37,.88); --ink:#ECEEF1; --muted:#8C929B; --line:#2B2F36;
-  --accent:color-mix(in srgb,var(--accent-base) 68%,#fff); --primary:var(--accent); --star:#F2C14E; --warn:#EF7A74; --wash-op:calc(var(--wash-l) * .3);
+  --accent:color-mix(in srgb,var(--accent-base) 68%,#fff); --accent-soft:color-mix(in srgb,var(--accent) 13%,var(--solid)); --primary:var(--accent); --star:#F2C14E; --warn:#EF7A74; --wash-op:calc(var(--wash-l) * .3);
   --shadow:0 0 0 1px rgba(255,255,255,.05); color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -1704,9 +1704,9 @@ const I={
 let state={tasks:[],updatedAt:0};
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.tasks))state=p;}}catch(e){}
 const PALETTES=[
-  // v1.49.0: the default paints all three of the logo's colours (lilac, blue, teal brushstrokes), with blue + buttons and soft teal for anything selected (v1.49.1: the icon's own teal, #90D2CB, on trial for readability).
+  // v1.49.0: the default paints all three of the logo's colours (lilac, blue, teal brushstrokes), with blue + buttons and soft teal for anything selected (v1.50.1: highlights in the icon's own teal #90D2CB, softened; words and icons on them in a deeper, fresher teal so they stay readable).
   // w = [top row, decorations, bottom row, middle row]
-  {id:'mumbrain',name:BRAND.themeName,accent:'#90D2CB',fab:'#447DD4',bg:'#FBFAF8',w:['#B8A3E8','#93B6EE','#9DD3CE','#93B6EE'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
+  {id:'mumbrain',name:BRAND.themeName,accent:'#2B8178',soft:'#D3EDEA',fab:'#447DD4',bg:'#FBFAF8',w:['#B8A3E8','#93B6EE','#9DD3CE','#93B6EE'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
   // single-colour watercolours: all purple, all blue, all green (one colour in three strengths: main, deeper, palest)
   {id:'lilac',name:'Lilac',accent:'#6548A8',bg:'#FBFAF7',w:['#B8A3E8','#957CD8','#E3DAF7'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
   {id:'mist',name:'Mist',accent:'#3D6A92',bg:'#FAFBFC',w:['#93B6EE','#6E93D2','#DCE7FA'],wash:.75},
@@ -1780,7 +1780,7 @@ function applyPrefs(){
   const f=FONTS.find(x=>x.id===P.font)||FONTS[0];
   r.style.setProperty('--accent-base',pal.accent);r.style.setProperty('--bg-l',pal.bg);
   pal.w.forEach((c,i)=>r.style.setProperty('--w'+(i+1),c));r.style.setProperty('--w4',pal.w[3]||pal.w[0]); /* v1.49.0: --w4 is the middle brushstroke (same as --w1 except in the three-colour default) */
-  if(pal.fab)r.style.setProperty('--fab-base',pal.fab);else r.style.removeProperty('--fab-base');r.style.setProperty('--wash-l',pal.wash);
+  if(pal.fab)r.style.setProperty('--fab-base',pal.fab);else r.style.removeProperty('--fab-base');if(pal.soft)r.style.setProperty('--soft-l',pal.soft);else r.style.removeProperty('--soft-l');r.style.setProperty('--wash-l',pal.wash);
   [['--ink-l','ink'],['--muted-l','muted'],['--line-l','line'],['--primary-l','primary']].forEach(([v,k])=>{if(pal[k])r.style.setProperty(v,pal[k]);else r.style.removeProperty(v);});
   const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',pal.bg);
   r.style.setProperty('--font-body',f.body);r.style.setProperty('--font-head',f.head||f.body);
@@ -3024,7 +3024,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.50.0';
+const APPV='1.50.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
