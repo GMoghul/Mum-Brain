@@ -282,7 +282,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
   background:color-mix(in srgb,var(--solid) 66%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 0 0 .5px var(--line),0 3px 10px rgba(40,32,24,.10); /* frosted exactly like the add bar */
   bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));opacity:0;pointer-events:none;transition:opacity .2s,transform .42s cubic-bezier(.38,.7,.125,1)}
 :root[data-kbar] .kjump{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)))}
-.kjump[data-mode="up"] svg{transform:rotate(180deg)}
+.kjump[data-dir="up"] svg{transform:rotate(180deg)}
 .kjump[data-mode="up"],.kjump[data-mode="down"]{opacity:1;pointer-events:auto}
 :root.kbon .kjump{transform:translateY(calc(80px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)) - var(--kb,0px)))}
 .tabs,.wash{transition:opacity .25s,transform .42s cubic-bezier(.38,.7,.125,1)}
@@ -1698,8 +1698,8 @@ if(NATIVE){
   // v1.50.5: one small round button, centred above the bar: a down arrow while typing (closes the keyboard),
   // an up arrow once you've scrolled down a long list (back to the top in one tap)
   const J=document.getElementById('kjump');
-  const jsync=()=>{const typing=R.classList.contains('kbon')&&document.activeElement===k,far=(window.scrollY||0)>Math.max(260,window.innerHeight*.45)&&!held&&!document.querySelector('.open .sheet,.sheet.open');
-    J.dataset.mode=typing?'down':far?'up':'';J.setAttribute('aria-label',typing?'Close keyboard':'Back to top');};
+  const jsync=()=>{const typing=R.classList.contains('kbon')&&document.activeElement===k,far=(window.scrollY||0)>220&&!held&&!document.querySelector('.open .sheet,.sheet.open');
+    const m=typing?'down':far?'up':'';if(m)J.dataset.dir=m;J.dataset.mode=m; /* v1.50.8: the arrow keeps its direction while fading out (it used to flip to a down arrow as the up arrow faded) */J.setAttribute('aria-label',typing?'Close keyboard':'Back to top');};
   J.addEventListener('pointerdown',e=>e.preventDefault());
   J.addEventListener('click',()=>{if(J.dataset.mode==='down')k.blur();else window.scrollTo({top:0,behavior:'smooth'});setTimeout(jsync,50);});
   window.addEventListener('scroll',jsync,{passive:true});new MutationObserver(jsync).observe(R,{attributes:true,attributeFilter:['class','data-kbar']});
@@ -3071,7 +3071,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.50.7';
+const APPV='1.50.8';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
