@@ -910,7 +910,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .pg-g .pg-style.on{background:var(--accent-soft)}
 .pg-g .pg-style.on .sl{color:var(--accent);font-weight:600}
 .pg-g .pg-eg{font-size:calc(14px * var(--ts));margin-top:2px}
-.pg-g .pg-rf{background:none;width:40px;height:40px;margin:0}
+.pg-g .pg-rf{width:38px;height:38px;margin:0}
+.pg-g .pg-style.on .pg-rf{background:var(--solid);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent)} /* white circle with a rim on the selected style */
 .pg-g .siri-card b{font-weight:500;font-size:var(--rfs)}
 .pg-g .siri-card{padding:calc(12px * var(--sp) + 2px) 16px}
 /* Theme: three style pills, then the colours in one compact card */
@@ -948,7 +949,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .pg-g .pg-card .setrow{min-height:52px;padding:9px 16px}
 .pg-g .pg-card .setrow+.setrow::before{left:16px}
 .pg-g .seg.pg-src,.pg-g .pg-hide{display:none!important}
-.pg-g .pg-time input{flex:none;width:auto;min-width:112px;height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;text-align:center}
+.pg-g .pg-time input{flex:none;width:auto;min-width:0;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;font:inherit;font-size:16px;text-align:center}
 .pg-g .pg-act{display:flex;align-items:center;width:100%;min-height:52px;padding:0 16px;border-radius:0;background:none;box-shadow:none;color:var(--accent);font-size:16px;font-weight:400;position:relative;cursor:pointer;text-align:left}
 .pg-g .setrow+.pg-act::before,.pg-g .pg-act+.pg-act::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
 .pg-g .pg-act[hidden]{display:none}
@@ -956,8 +957,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .pg-g .pg-style .sl{font-weight:500}
 .pg-g .pg-eg{font-size:14px;color:var(--muted);line-height:1.4;margin-top:4px}
 .pg-g .pg-rf{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:var(--accent-soft);margin-top:2px}
-.pg-g .pg-rf svg{transition:transform .35s ease}
-.pg-g .pg-rf.spin svg{transform:rotate(-360deg)}
+.pg-g .pg-rf.spin svg{animation:rfspin .45s ease} /* v1.52.9: an animation restarts on every tap (the old transition sometimes didn't) */
+@keyframes rfspin{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
 .pg-g .pg-tick{flex:none;width:22px;height:34px;display:grid;place-items:center;margin-top:2px}
 .pg-g .pg-style.on .pg-tick::after{content:'';width:6px;height:11px;border-right:2.2px solid var(--accent);border-bottom:2.2px solid var(--accent);transform:rotate(45deg);margin-top:-3px}
 .pg-g #morn-more.off{display:none}
@@ -3189,7 +3190,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.52.8';
+const APPV='1.52.9';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
