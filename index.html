@@ -1704,9 +1704,9 @@ const I={
 let state={tasks:[],updatedAt:0};
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.tasks))state=p;}}catch(e){}
 const PALETTES=[
-  // v1.49.0: the default paints all three of the logo's colours (lilac, blue, teal brushstrokes), with blue + buttons and soft teal for anything selected (v1.50.3: colours swapped so lilac leads - selected highlights in the icon's lilac, softened, with deeper lilac words; heading lines in the icon's teal).
+  // v1.49.0: the default paints all three of the logo's colours (lilac, blue, teal brushstrokes), with blue + buttons and soft teal for anything selected (v1.50.4: blue shows what's selected, lilac adds the warmth - soft purple + buttons and lilac heading lines; teal stays in the paint and logo only. Widgets keep their blue + and line).
   // w = [top row, decorations, bottom row, middle row]
-  {id:'mumbrain',name:BRAND.themeName,accent:'#6F52B5',soft:'#E8E0F8',rule:'#90D2CB',fab:'#447DD4',bg:'#FBFAF8',w:['#B8A3E8','#93B6EE','#9DD3CE','#93B6EE'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
+  {id:'mumbrain',name:BRAND.themeName,accent:'#3F6FB8',soft:'#DCE7FA',rule:'#C3B0EC',fab:'#8F74D8',bg:'#FBFAF8',w:['#B8A3E8','#93B6EE','#9DD3CE','#93B6EE'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
   // single-colour watercolours: all purple, all blue, all green (one colour in three strengths: main, deeper, palest)
   {id:'lilac',name:'Lilac',accent:'#6548A8',bg:'#FBFAF7',w:['#B8A3E8','#957CD8','#E3DAF7'],wash:.75,ink:'#23201C',muted:'#6B645B',line:'#ECE7DF',primary:'#23201C'},
   {id:'mist',name:'Mist',accent:'#3D6A92',bg:'#FAFBFC',w:['#93B6EE','#6E93D2','#DCE7FA'],wash:.75},
@@ -3024,7 +3024,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.50.3';
+const APPV='1.50.4';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
