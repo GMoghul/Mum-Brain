@@ -3097,7 +3097,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.51.0';
+const APPV='1.51.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4774,33 +4774,34 @@ var MJOB_ID=800000,MJOB_DAYS=2,MJOB_SHOW=5; // jobs as their own notifications: 
 // Good morning messages: 3 styles, 7 greetings in each (a different one each morning), plus a line for days with no jobs.
 // (n,j,one): the number of jobs, "job"/"jobs", and whether it's just the one.
 const GREETS={
+  // v1.51.1: rewritten in a gently witty, very British voice (understatement, tea, cracking on), each style kept to its own tone
   gentle:{name:'Gentle',
-    pick:[(n,j)=>`Good morning! You've got ${n} ${j} today. There's no rush though, have a look when you're ready 😊`,
-          (n,j)=>`Morning! A new day and a fresh start. ${n} ${j} on the list, but take it at your own pace 🙂`,
-          (n,j)=>`Good morning! ${n} ${j} today. One at a time is plenty 🤗`,
-          (n,j,one)=>`Morning! ${n} ${j} ${one?'is':'are'} waiting, but first, have your tea (or coffee!) ☕`,
-          (n,j)=>`Good morning! ${n} ${j} on the list. Start wherever feels easiest 🙂`,
-          (n,j)=>`Morning! ${n} ${j} today. Whatever you manage is enough 💛`,
-          (n,j)=>`Good morning! ${n} ${j} for today. Take a breath first, then have a look 😊`],
-    none:'Good morning! Nothing on the list today, enjoy it ☺️'},
+    pick:[(n,j)=>`Good morning. ${n} ${j} today, but no rush. The kettle comes first, as is tradition ☕`,
+          (n,j)=>`Morning! ${n} ${j} on the list. Have a look when you're ready, no pressure whatsoever 😊`,
+          (n,j)=>`Good morning. ${n} ${j} today. One at a time is perfectly respectable 🙂`,
+          (n,j,one)=>`Morning! ${n} ${j} ${one?'is':'are'} waiting very patiently. ${one?"It'll":"They'll"} keep until you've had your tea 🫖`,
+          (n,j)=>`Good morning. ${n} ${j} today. Start with whichever looks least bothersome 🙂`,
+          (n,j)=>`Morning! ${n} ${j} today. Whatever you get through is more than enough 💛`,
+          (n,j)=>`Good morning. ${n} ${j} on the list. Deep breath first, then we'll see how we go 😊`],
+    none:'Good morning. Nothing on the list today. Quite right too ☺️'},
   cheerful:{name:'Cheerful',
-    pick:[(n,j)=>`Morning! ${n} ${j} today. Tick off one and you're already winning 💪🏻`,
-          (n,j)=>`Rise and shine (ish)! ${n} ${j} lined up for today. Let's get started! 🤗`,
-          (n,j)=>`Morning! ${n} ${j} today. You've got this 💪🏻`,
-          (n,j,one)=>`Good morning! ${n} ${j} lined up. ${one?'Ready to tick it off?':"Which one's getting ticked first?"} ✅`,
-          (n,j)=>`Hello, new day! ${n} ${j} on the list. Let's make a dent 🤗`,
-          (n,j)=>`Morning! ${n} ${j} today. Cuppa first, then off we go ☕`,
-          (n,j)=>`Good morning! ${n} ${j} waiting. Future you will be so pleased 🥳`],
-    none:'Morning! A clear list today. Treat yourself 🎉'},
+    pick:[(n,j)=>`Morning! ${n} ${j} today. Tick off one and we'll call it a cracking start 💪🏻`,
+          (n,j)=>`Rise and shine (or at least rise)! ${n} ${j} lined up. Let's crack on 🤗`,
+          (n,j)=>`Morning! ${n} ${j} today. Mustn't grumble, you've absolutely got this 💪🏻`,
+          (n,j,one)=>`Good morning! ${n} ${j} lined up. ${one?'Shall we tick it off before the tea goes cold?':"Which one's getting ticked before the tea goes cold?"} ✅`,
+          (n,j)=>`Hello, new day! ${n} ${j} on the list. Let's make a thoroughly respectable dent 🤗`,
+          (n,j)=>`Morning! ${n} ${j} today. Cuppa first, obviously. Then off we go ☕`,
+          (n,j)=>`Good morning! ${n} ${j} waiting. Future you will be terribly pleased 🥳`],
+    none:'Morning! A clear list today. Absolutely smashing 🎉'},
   straight:{name:'Straight to it',
-    pick:[(n,j)=>`Morning! ${n} ${j} today. Let's go! 👍`,
+    pick:[(n,j)=>`Morning. ${n} ${j} today. Right then 👍`,
           (n,j)=>`Good morning. ${n} ${j}. You know the drill 😎`,
-          (n,j)=>`Morning. ${n} ${j}. Off we go 👍`,
-          (n,j,one)=>`Good morning. ${n} ${j} today. ${one?'Get it done':'Start with one'} 👊`,
-          (n,j,one)=>`Morning! ${n} ${j} on the list. Let's get ${one?'it':'them'} done ✅`,
-          (n,j)=>`${n} ${j} today. You've done harder 😎`,
-          (n,j)=>`Morning. ${n} ${j}. Sooner started, sooner done 👍`],
-    none:'Morning. No jobs today 👍'}
+          (n,j)=>`Morning. ${n} ${j}. Best get on 👍`,
+          (n,j,one)=>`Good morning. ${n} ${j} today. ${one?'Just the one. Lovely':'Start with one'} 👊`,
+          (n,j,one)=>`Morning. ${n} ${j} on the list. Won't do ${one?'itself':'themselves'}, sadly ✅`,
+          (n,j)=>`${n} ${j} today. You've handled worse, and in the rain 😎`,
+          (n,j)=>`Morning. ${n} ${j}. Sooner started, sooner the kettle 👍`],
+    none:'Morning. No jobs today. Carry on 👍'}
 };
 // Which greeting for which day: each run of 7 days is its own shuffle of the 7 greetings, so every one
 // comes round once a week in a mixed-up order and no two mornings in a row match. It's worked out from
