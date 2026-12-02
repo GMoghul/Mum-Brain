@@ -896,6 +896,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 :root[data-sp="compact"] #settings{--rowh:calc(28px * var(--sp) + 23px * var(--ts))}
 #settings .setrow{min-height:var(--rowh);padding-top:calc(6px * var(--sp));padding-bottom:calc(6px * var(--sp))}
 #settings .sl{font-size:var(--rfs)}
+#settings .sv{font-size:calc(var(--rfs) - 1px)}#settings .ssub{font-size:calc(12.5px * var(--ts))} /* v1.52.4: values on the right follow the text size too, so both sides match */
 :root[data-sp="compact"] #settings .sic{width:28px;height:28px}
 :root[data-sp="compact"] #settings .ssw{transform:scale(.88);transform-origin:right center}
 .paging .seg.vlist.pills>button{min-height:var(--rowh)!important;font-size:var(--rfs)!important}
@@ -3185,7 +3186,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.52.3';
+const APPV='1.52.4';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
