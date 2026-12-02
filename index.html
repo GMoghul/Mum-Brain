@@ -890,6 +890,40 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .paging[data-part="grp"] #s-grpw>.lbl{display:none}
 .siri-card{border-radius:16px;padding:13px 15px;margin:0 0 10px;background:var(--accent-soft)} /* v1.46.2 Settings › Siri & Shortcuts */
 
+
+/* v1.52.2: every Settings row and pill is the height of a job row at the chosen spacing (Compact, Standard, Roomy) */
+#settings{--rowh:calc(28px * var(--sp) + 26px * var(--ts));--rfs:calc(16px * var(--ts))}
+:root[data-sp="compact"] #settings{--rowh:calc(28px * var(--sp) + 23px * var(--ts))}
+#settings .setrow{min-height:var(--rowh);padding-top:calc(6px * var(--sp));padding-bottom:calc(6px * var(--sp))}
+#settings .sl{font-size:var(--rfs)}
+:root[data-sp="compact"] #settings .sic{width:28px;height:28px}
+:root[data-sp="compact"] #settings .ssw{transform:scale(.88);transform-origin:right center}
+.paging .seg.vlist.pills>button{min-height:var(--rowh)!important;font-size:var(--rfs)!important}
+#settings .pg-act{min-height:var(--rowh);font-size:var(--rfs)}
+#settings .pg-g .pg-card .setrow{min-height:var(--rowh)}
+.pg-g .pg-h,.pg-g .lbl-sub,.pg-g .bk-h,.pg-g .bk-sub,.pg-g #s-grpw>.lbl{font-size:calc(17px * var(--ts))!important;font-weight:600!important;color:var(--ink)!important;margin:calc(22px * var(--sp) + 6px) 4px 8px!important}
+.pg-g .pg-style{padding:calc(9px * var(--sp)) 6px calc(9px * var(--sp)) 16px!important;align-items:center}
+.pg-g .pg-style.on{background:var(--accent-soft)}
+.pg-g .pg-style.on .sl{color:var(--accent);font-weight:600}
+.pg-g .pg-eg{font-size:calc(14px * var(--ts));margin-top:2px}
+.pg-g .pg-rf{background:none;width:40px;height:40px;margin:0}
+.pg-g .siri-card b{font-weight:500;font-size:var(--rfs)}
+.pg-g .siri-card{padding:calc(12px * var(--sp) + 2px) 16px}
+/* Theme: three style pills, then the colours in one compact card */
+#settings #s-style.pills{margin-bottom:12px!important}
+#settings .pg-g .bk-h.pg-first{margin-top:12px!important}
+#settings .lrow{min-height:var(--rowh);padding-top:calc(4px * var(--sp));padding-bottom:calc(4px * var(--sp))} /* v1.52.2: list rows follow the spacing too */
+#fam-in::placeholder{text-transform:none;letter-spacing:normal;font-family:var(--font-body)} /* v1.52.2: calm placeholder, the code itself still types in capitals */
+
+#settings #s-opts{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);padding:12px}
+#settings #s-opts:empty{display:none}
+#settings #s-opts .themes{grid-template-columns:repeat(4,1fr);gap:8px}
+#settings #s-opts .theme{padding:6px 4px;gap:5px;font-size:calc(13px * var(--ts));border-radius:12px;background:var(--bg)}
+#settings #s-opts .theme .pv{aspect-ratio:1.05;border-radius:8px}
+#settings #s-opts .theme .pv i{width:10px;height:10px;right:6px;top:6px}
+#settings #s-opts .cswatches{gap:8px 4px}
+#settings #s-opts .cs i{width:calc(34px * var(--ts));height:calc(34px * var(--ts))}
+#settings #s-opts .none-note{background:none;padding:2px 4px}
 /* v1.52.1: pick-one choices in Settings are tappable pills (like the filter pills and tab bar), not a list with ticks */
 .paging .seg.vlist.pills{display:grid!important;grid-template-columns:repeat(var(--pc,2),minmax(0,1fr));gap:10px!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important;overflow:visible!important}
 .paging .seg.vlist.pills>button{white-space:nowrap;min-height:52px;padding:0 14px;border-radius:999px;justify-content:center;text-align:center;background:var(--solid);box-shadow:0 1px 2px rgba(40,32,24,.04),0 3px 10px rgba(40,32,24,.05);font-size:16px;font-weight:400;color:var(--ink);transition:background .15s,color .15s}
@@ -944,11 +978,11 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .paging .seg.vlist+.rep-hint,.paging .seg.vlist+div{margin-top:16px}
 .paging .seg.vlist>button+#s-opts{margin:0!important;padding:4px 16px 16px}
 /* inside the Theme list, the colour choices keep their own look (not the list's small grey buttons) */
-#s-style #s-opts button{height:auto;box-shadow:none;color:var(--ink)}
-#s-style #s-opts .theme{border-radius:14px;padding:10px 6px;background:var(--bg);font-size:14px;font-weight:500}
-#s-style #s-opts .theme.on{background:var(--bg);font-weight:600}
-#s-style #s-opts .cs{border-radius:0;padding:0;background:none;font-size:12.5px;font-weight:500;color:var(--muted)}
-#s-style #s-opts .cs.on{color:var(--ink);font-weight:600;background:none}
+#settings #s-opts button{height:auto;box-shadow:none;color:var(--ink)}
+#settings #s-opts .theme{font-weight:500}
+#settings #s-opts .theme.on{background:var(--bg);font-weight:600}
+#settings #s-opts .cs{border-radius:0;padding:0;background:none;font-size:12.5px;font-weight:500;color:var(--muted)}
+#settings #s-opts .cs.on{color:var(--ink);font-weight:600;background:none}
 .paging .seg.vlist>#s-opts+button::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
 .sg{margin-top:10px}
 #fb-field+.sg{margin-top:22px}
@@ -1453,13 +1487,13 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
       <div id="s-bhw" hidden>
         <span class="lbl">Bank holidays</span>
         <div class="seg" id="s-bh" style="grid-template-columns:repeat(2,1fr)"><button data-bh="ew">England &amp; Wales</button><button data-bh="sc">Scotland</button><button data-bh="ni">Northern Ireland</button><button data-bh="off">Off</button></div>
-        <div class="rep-hint">Shows UK bank holidays on your calendar, from GOV.UK. They're just for you and aren't shared.</div>
+        <div class="rep-hint">Shows UK bank holidays on your calendar, from GOV.UK.</div>
       </div>
       <div id="s-grpw" hidden>
         <span class="lbl" style="margin-top:16px">Event groups</span>
         <div id="s-grps"></div>
         <div class="newlist"><input class="f-date" id="sg-in" maxlength="20" placeholder="New group name" autocomplete="off" enterkeyhint="done" aria-label="New group name"><button class="opt on" id="sg-add">Add group</button></div>
-        <div class="rep-hint">Groups are optional and just a name, with no colour needed. They show as tags on the Events calendar (Month tab, Events). Groups on shared events show for your family too. Deleting a group keeps its events.</div>
+        <div class="rep-hint">Show as tags on the Events calendar. Groups on shared events show for your family too. Deleting a group keeps its events.</div>
       </div>
     </div>
     <div class="field"><span class="lbl">Lists</span>
@@ -1488,7 +1522,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
       </div>
     </div>
     <div class="field" id="bdr-field" hidden><span class="lbl">Brain dump reminder</span>
-      <div class="seg" id="s-bdr" style="grid-template-columns:repeat(4,1fr)"><button data-bdr="off">Off</button><button data-bdr="am">Morning</button><button data-bdr="pm">Night</button><button data-bdr="own">Pick a time</button></div>
+      <div class="seg" id="s-bdr" style="grid-template-columns:repeat(4,1fr)"><button data-bdr="off">Off</button><button data-bdr="am">Morning · 9:30 am</button><button data-bdr="pm">Night · 9 pm</button><button data-bdr="own">Pick a time</button></div>
       <div class="row" id="bdr-own" hidden style="margin-top:8px"><input type="time" class="f-date" id="bdr-at" aria-label="Brain dump reminder time" style="width:124px"></div>
       <div class="rep-hint" id="bdr-hint"></div>
     </div>
@@ -1511,7 +1545,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
       </div>
       <div class="row"><button class="opt" id="bk-save">Save a backup</button><label class="opt" style="display:inline-flex;align-items:center;cursor:pointer">Restore a backup<input type="file" id="bk-load" accept=".json,application/json" hidden></label></div>
       <div class="rep-hint bk-last" id="bk-last"></div>
-      <div class="rep-hint" id="bk-hint">Your jobs are saved on this device. A backup file keeps them safe. On iPhone, choose Save to Files when the share sheet opens.</div>
+      <div class="rep-hint" id="bk-hint">Saves a copy of your jobs to Files, so you can restore them on any phone.</div>
       <span class="bk-sub">Park it worries in the backup file</span>
       <div class="seg" id="s-bkpark" style="grid-template-columns:repeat(2,1fr)"><button data-bkpark="on">Include</button><button data-bkpark="off">Leave out</button></div>
       <div class="rep-hint" id="bk-park-hint"></div>
@@ -1585,7 +1619,7 @@ const BRAND={
   egProject:'Camping trip',            // New project name example
   egProjects:'a camping trip, moving house or baby prep', // empty Projects screen
   shop:{eg:'milk, 2 bread',     // Shopping list add box example
-        hint:'A list for the shops. Tick items into the basket as you go. Private until you choose to share it with your family.'}, // Settings › Lists
+        hint:'Private until you choose to share it with your family.'}, // Settings › Lists
   webUrl:'https://gmoghul.github.io/Mum-Brain/', // online version (no longer in the iPhone app's "Send code" message; kept in case it's needed again)
   palette:'mumbrain',                  // default theme for new users (v1.49.0: the logo's three colours)
   themeName:'Mum Brain',               // v1.49.0 name of the default three-colour watercolour theme
@@ -3141,7 +3175,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.52.1';
+const APPV='1.52.2';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -5019,7 +5053,7 @@ function paintNotifHint(){
   const el=document.getElementById('morn-hint');if(!el)return;
   el.textContent=notifPerm==='denied'
     ?'Notifications are turned off for '+BRAND.short+'. To get alarms and your morning summary, go to iPhone Settings › Notifications › '+BRAND.short+' and turn on Allow Notifications.'
-    :'A notification each morning with the jobs planned for that day, even when '+BRAND.short+' is closed.';
+    :''; // v1.52.2: no note needed unless notifications are blocked
 }
 if(LN){
   try{LN.registerActionTypes({types:[{id:'job',actions:[{id:'done',title:'Done'}]}]});}catch(e){}
@@ -5209,29 +5243,29 @@ const segV=id=>{const b=document.querySelector('#'+id+' button.on');return b?b.t
 const SROWS=[
   ['Feedback',[{k:'fb',l:'Tell us what you think',f:'Feedback',ic:'chat'}]],
   ['General',[
-    {k:'start',l:'Open app on',f:'Open app on',ic:'home',v:()=>segV('s-start'),intro:'Where '+BRAND.short+' opens, and where it goes back to after 10 minutes away.'},
-    {k:'wk',l:'Week view',f:'Week view',ic:'week',v:()=>segV('s-wk'),intro:'Mon – Sun shows the whole week, including days already gone. Next 7 days always starts from today, with earlier days folded at the top.'},
+    {k:'start',l:'Open app on',f:'Open app on',ic:'home',v:()=>segV('s-start'),quiet:1},
+    {k:'wk',l:'Week view',f:'Week view',ic:'week',v:()=>segV('s-wk'),quiet:1},
     {k:'nudge',l:'Morning sort',sw:'nudge',ic:'sun',sub:'3 jobs from your brain dump to sort each morning'},
     {k:'lite',l:'Lighter day',sw:'lite',ic:'feather',sub:'Starred jobs stay, the rest move to tomorrow'},
-    {k:'tidy',l:'Tidy away finished jobs',f:'Tidy away finished jobs',ic:'tidy',v:()=>segV('s-tidy'),intro:'Ticked-off jobs stay on your list for a while so you can see what you’ve done. Choose when they’re cleared away for good.'},
+    {k:'tidy',l:'Tidy away finished jobs',f:'Tidy away finished jobs',ic:'tidy',v:()=>segV('s-tidy'),intro:'Ticked-off jobs can be cleared away after 3 days, 1 week or 1 month. Once cleared, they can’t be brought back.'},
     {k:'cel',l:'Celebration',f:'Celebration',ic:'party',v:()=>segV('s-cele')},
     {k:'bh',l:'Bank holidays',f:'Bank holidays',part:'bh',ic:'flag',v:()=>segV('s-bh'),show:()=>!document.getElementById('s-bhw').hidden},
-    {k:'grp',l:'Event groups',f:'Bank holidays',part:'grp',ic:'tag',v:()=>{const n=evGroups().length;return n?String(n):'None';},show:()=>!document.getElementById('s-grpw').hidden}]],
+    {k:'grp',l:'Event groups',f:'Bank holidays',part:'grp',ic:'tag',v:()=>{const n=evGroups().length;return n?String(n):'None';},show:()=>!document.getElementById('s-grpw').hidden},
+    {k:'siri',l:'Siri & Shortcuts',f:'Siri & Shortcuts',ic:'mic',intro:'Nothing to switch on. Siri already knows these, so just say:'},
+    {k:'bk',l:'Backup',f:'Backup',ic:'cloud',v:()=>document.getElementById('icb-box').hidden?'':'iCloud '+(segV('s-icb')==='On'?'on':'off')}]],
   ['Appearance',[
     {k:'theme',l:'Theme',f:'Theme',ic:'palette',v:()=>{const P=state.prefs;if(P.style==='wash'){const x=PALETTES.find(p=>p.id===P.palette);return 'Watercolour'+(x?' · '+x.name:'');}
       if(P.style==='sharp'){const x=SHARP.find(p=>p.id===P.sharp);return 'Classic · '+(P.sharp==='custom'?'Custom':x?x.name:'');}return 'No theme';}},
     {k:'mode',l:'Light or dark',f:'Appearance',ic:'moon',v:()=>segV('s-mode')},
-    {k:'font',l:'Font',f:'Font',ic:'font',v:()=>{const x=FONTS.find(f=>f.id===state.prefs.font);return x?x.name:'';},intro:'Changes the headings. Your jobs stay easy to read in every font.'},
+    {k:'font',l:'Font',f:'Font',ic:'font',v:()=>{const x=FONTS.find(f=>f.id===state.prefs.font);return x?x.name:'';},quiet:1},
     {k:'ts',l:'Text size',f:'Text size',ic:'size',v:()=>segV('s-ts')},
-    {k:'sp',l:'Spacing',f:'Spacing',ic:'space',v:()=>segV('s-sp'),intro:'Compact fits the most jobs on screen and hides note previews.'}]],
+    {k:'sp',l:'Spacing',f:'Spacing',ic:'space',v:()=>segV('s-sp'),quiet:1}]],
   ['Lists & sharing',[
     {k:'lists',l:'Lists',f:'Lists',ic:'list'},
     {k:'fam',l:'Family sharing',f:'Family sharing',ic:'people',v:()=>SHARING?'On':'Not set up'}]],
   ['Notifications',[
     {k:'morn',l:'Morning summary',f:'Morning summary',ic:'bell',v:()=>morningOn()?fmtTime(morningTime()):'Off'},
-    {k:'bdr',l:'Brain dump reminder',f:'Brain dump reminder',ic:'brain',v:()=>{const m=segV('s-bdr');return m==='Pick a time'?fmtTime(bdrTime()||'21:00'):m;}}]],
-  ['Siri & Shortcuts',[{k:'siri',l:'Siri & Shortcuts',f:'Siri & Shortcuts',ic:'mic',intro:'Nothing to switch on. Siri already knows these, so just say:'}]],
-  ['Backup',[{k:'bk',l:'Backup',f:'Backup',ic:'cloud',v:()=>document.getElementById('icb-box').hidden?'':'iCloud '+(segV('s-icb')==='On'?'on':'off')}]],
+    {k:'bdr',l:'Brain dump reminder',f:'Brain dump reminder',ic:'brain',v:()=>bdrMode()==='off'?'Off':fmtTime(bdrTime()||'21:00')}]],
   ['Help & about',[
     {k:'about',l:'About '+BRAND.short+' & support',ic:'heart',click:'ab-open'},
     {k:'how',l:'Show me how it works',ic:'play',click:'ht-replay'},
@@ -5244,7 +5278,8 @@ const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
   const pages=document.createElement('div');pages.id='st-pages';F.forEach(f=>pages.appendChild(f));
   // each row remembers its field (found by its label, as before)
   SROWS.forEach(([,R])=>R.forEach(r=>{if(r.f)r.el=F.find(x=>lblOf(x)===r.f);
-    if(r.intro&&r.el){const h=[...r.el.children].find(c=>c.classList.contains('rep-hint')&&!c.id);if(h)h.classList.add('pg-dup');}}));
+    if(r.intro&&r.el){const h=[...r.el.children].find(c=>c.classList.contains('rep-hint')&&!c.id);if(h)h.classList.add('pg-dup');}
+    if(r.quiet&&r.el)r.el.querySelectorAll(':scope>.rep-hint').forEach(h=>h.classList.add('pg-dup'));}));
   const main=document.createElement('div');main.id='st-main';
   main.innerHTML=`<p class="st-lead">Make ${esc(BRAND.short)} work for you.</p>`+SROWS.map(([g,R])=>`<section class="sgp" data-sg="${esc(g)}"><h3>${esc(g)}</h3><div class="scard">`+R.map(r=>
     `<div class="setrow${r.click?' link':''}" data-srow="${r.k}"${r.sw?'':' role="button" tabindex="0"'}><span class="sic">${SI[r.ic]}</span><span class="stx"><span class="sl">${esc(r.l)}</span>${r.sub?`<span class="ssub">${esc(r.sub)}</span>`:''}</span>`
@@ -5268,7 +5303,7 @@ const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
     seg.classList.add('pg-src');sync();row._sync=sync;return row;};
   const timeRow=(input,label)=>{const r=mk(`<div class="setrow pg-time"><span class="stx"><span class="sl">${esc(label)}</span></span></div>`);r.appendChild(input);return r;};
   const grouped=k=>{const r=SROW[k];if(r&&r.el)r.el.classList.add('pg-g');return r&&r.el;};
-  ['start','wk','tidy','cel','mode','ts','sp','bh','morn','bdr','bk','siri'].forEach(grouped);
+  ['start','wk','tidy','cel','mode','ts','sp','bh','morn','bdr','bk','siri','theme'].forEach(grouped);
 
   /* Morning summary */
   const mf=$('morn-field');
@@ -5283,18 +5318,18 @@ const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
     const styles=[...$('s-mstyle').querySelectorAll('button')];$('s-mstyle').classList.add('pg-src');$('s-greets').classList.add('pg-hide');
     const eg=k=>{const g=GREETS[k],n=2+Math.floor(Math.random()*6),f=g.pick[Math.floor(Math.random()*g.pick.length)];return f(n,'jobs',false);};
     const RF='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>';
-    const c2=card(...styles.map(b=>{const k=b.dataset.mstyle,r=mk(`<div class="setrow pg-style" data-ms="${k}"><span class="stx"><span class="sl">${esc(GREETS[k].name)}</span><span class="pg-eg"></span></span><button class="pg-rf" aria-label="Show another ${esc(GREETS[k].name)} message">${RF}</button><i class="pg-tick" aria-hidden="true"></i></div>`);
-      const txt=r.querySelector('.pg-eg');txt.textContent=eg(k);
-      r.querySelector('.pg-rf').addEventListener('click',e=>{e.stopPropagation();const x=e.currentTarget;x.classList.remove('spin');void x.offsetWidth;x.classList.add('spin');txt.textContent=eg(k);});
+    const c2=card(...styles.map(b=>{const k=b.dataset.mstyle,r=mk(`<div class="setrow pg-style" data-ms="${k}"><span class="stx"><span class="sl">${esc(GREETS[k].name)}</span><span class="pg-eg"></span></span><button class="pg-rf" aria-label="Show another ${esc(GREETS[k].name)} message">${RF}</button></div>`);
+      const txt=r.querySelector('.pg-eg'),put=()=>{txt.textContent='e.g. '+eg(k);};put();
+      r.querySelector('.pg-rf').addEventListener('click',e=>{e.stopPropagation();const x=e.currentTarget;x.classList.remove('spin');void x.offsetWidth;x.classList.add('spin');put();});
       r.addEventListener('click',()=>b.click());
       new MutationObserver(()=>r.classList.toggle('on',b.classList.contains('on'))).observe(b,{attributes:true,attributeFilter:['class']});r.classList.toggle('on',b.classList.contains('on'));
       return r;}));
     $('s-mstyle').after(c2);
-    c2.after(mk('<div class="rep-hint">A different message each morning, picked at random from your style. Tap the arrow for another example.</div>'));
+    c2.after(mk('<div class="rep-hint">A different message each morning, picked at random from your style.</div>'));
     // Jobs as separate notifications: a switch
     const jSw=sw('s-mjobs','Jobs as separate notifications');subs[1]&&subs[1].classList.add('pg-hide');
     subs[1]&&subs[1].before(mk('<span class="pg-h">Notification layout</span>'));
-    $('s-mjobs').before(card(jSw));}
+    $('s-mjobs').before(card(jSw));const jh=$('s-mjobs').nextElementSibling;if(jh&&jh.classList.contains('rep-hint'))jh.classList.add('pg-hide');}
 
   /* Brain dump reminder: the chosen time sits in its own row */
   const bo=$('bdr-own');if(bo){const at=$('bdr-at');const c=card(timeRow(at,'Time'));bo.appendChild(c);bo.classList.remove('row');bo.style.marginTop='16px';}
@@ -5327,7 +5362,7 @@ function stPage(k){
     // a simple choice becomes an iPhone-style list with a tick
     r.el.querySelectorAll(':scope>.seg,:scope>div>.seg').forEach(x=>{if(x.id==='fb-rec')return;x.classList.add('vlist');
       // v1.52.1: pills for pick-one choices (not the Theme list, which holds the colour choices); two or three to a row, one if any name is long
-      if(x.id!=='s-style'&&!x.classList.contains('pg-src')){const B=[...x.querySelectorAll(':scope>button')],long=B.some(b=>b.textContent.trim().length>12);
+      if(!x.classList.contains('pg-src')){const B=[...x.querySelectorAll(':scope>button')],long=B.some(b=>b.textContent.trim().length>12);
         x.classList.add('pills');x.style.gridTemplateColumns='repeat('+(long?1:(B.length===3&&B.every(b=>b.textContent.trim().length<=11))?3:2)+',minmax(0,1fr))';}});}
   sh.scrollTop=0;
 }
@@ -5338,8 +5373,8 @@ function sgOpen(name,scroll){
   if(name&&scroll){const g=st.querySelector(`.sgp[data-sg="${name}"]`);if(g)requestAnimationFrame(()=>g.scrollIntoView({block:'start'}));}
 }
 // keep each row's current choice, switch and visibility up to date
-function placeOpts(){const sg=document.getElementById('s-style'),o=document.getElementById('s-opts'),on=sg&&sg.querySelector(':scope>button.on');
-  if(on&&o&&on.nextElementSibling!==o)on.after(o);}
+function placeOpts(){const sg=document.getElementById('s-style'),o=document.getElementById('s-opts');
+  if(sg&&o&&sg.nextElementSibling!==o)sg.after(o);} // v1.52.2: the colours sit under the three style pills
 function sgSync(){placeOpts();
   SROWS.forEach(([,R])=>R.forEach(r=>{const row=st.querySelector(`[data-srow="${r.k}"]`);if(!row)return;
     row.hidden=r.show?!r.show():!!(r.el&&r.el.hidden);
@@ -5602,8 +5637,8 @@ function paintBk(){
   document.querySelectorAll('[data-bkpark]').forEach(b=>b.classList.toggle('on',b.dataset.bkpark===(inc?'on':'off')));
   const ph=document.getElementById('bk-park-hint');
   if(ph)ph.textContent=inc
-    ?'Your backup file keeps your Park it worries too, so save it somewhere private. Your family\'s shared list stays with your family and isn\'t changed by a restore.'
-    :'Your Park it worries stay on this phone only, so they\'d be lost with the phone. Restoring a backup file leaves the worries already on this phone as they are.';
+    ?'Your worries are in the file too, so keep it somewhere private.'
+    :'Your worries stay on this phone only, and aren\'t in the file.';
 }
 const n1=n=>n+' job'+(n===1?'':'s');
 let pendingBk=null,pendingPark=null;
@@ -5725,14 +5760,14 @@ function paintIcb(){
   last.hidden=true; // v1.36.5: "Last saved" sits on its own line, like "Last backup file"
   document.querySelectorAll('[data-icb]').forEach(b=>b.classList.toggle('on',b.dataset.icb===(on?'on':'off')));
   document.getElementById('icb-restore').hidden=!icb.all.length;
-  const leftOut=' Your family\'s shared list and Park it worries aren\'t included.';
+  const leftOut=' Shared lists and worries aren\'t included.';
   hint.classList.remove('due');
-  if(!on)hint.textContent='Off. Your jobs are only on this phone, so save a backup file now and then.';
+  if(!on)hint.textContent='Off. Save a backup file now and then to keep your jobs safe.';
   else if(icb.avail===false||(info&&info.err==='noaccount')){hint.classList.add('due');hint.textContent='iCloud isn\'t switched on for this phone. Sign in to iCloud in your phone\'s Settings and the backup will start automatically.';}
   else if(info&&info.err==='toobig'){hint.classList.add('due');hint.textContent='Your list is too big for iCloud backup. Save a backup file instead.';}
   else if(info&&info.ok){last.hidden=false;last.innerHTML='<b>Last saved to your iCloud:</b> '+esc(fmtStamp(info.at))+' · '+info.n+' job'+(info.n===1?'':'s');
-    hint.textContent='It updates automatically, and only you can see it.'+leftOut;}
-  else hint.textContent='Your jobs are saved to your own iCloud automatically, a few seconds after anything changes. Only you can see it.'+leftOut;
+    hint.textContent='Only you can see it.'+leftOut;}
+  else hint.textContent='Saved to your own iCloud automatically. Only you can see it.'+leftOut;
 }
 if(ICB){
   try{ICB.addListener('changed',()=>icbLook());}catch(e){}
