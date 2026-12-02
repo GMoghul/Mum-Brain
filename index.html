@@ -280,10 +280,11 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 /* v1.50.5: small round button centred above the add bar (down arrow while typing, up arrow on a long list) */
 .kjump{position:fixed;left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;z-index:8;display:grid;place-items:center;color:var(--ink);
   background:color-mix(in srgb,var(--solid) 66%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 0 0 .5px var(--line),0 3px 10px rgba(40,32,24,.10); /* frosted exactly like the add bar */
-  bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));opacity:0;pointer-events:none;transition:opacity .2s,transform .42s cubic-bezier(.38,.7,.125,1)}
+  bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));opacity:0;pointer-events:none;transition:opacity .16s,transform .42s cubic-bezier(.38,.7,.125,1)}
 :root[data-kbar] .kjump{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)))}
+.kjump svg{transition:transform .22s ease}
 .kjump[data-dir="up"] svg{transform:rotate(180deg)}
-.kjump[data-mode="up"],.kjump[data-mode="down"]{opacity:1;pointer-events:auto}
+.kjump[data-mode="kb"],.kjump[data-mode="top"],.kjump[data-mode="end"]{opacity:1;pointer-events:auto}
 :root.kbon .kjump{transform:translateY(calc(80px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)) - var(--kb,0px)))}
 .tabs,.wash{transition:opacity .25s,transform .42s cubic-bezier(.38,.7,.125,1)}
 :root.kbon .tabs,:root.kbon .wash{opacity:0;transform:translateY(24px);pointer-events:none}
@@ -1702,11 +1703,32 @@ if(NATIVE){
   // v1.50.5: one small round button, centred above the bar: a down arrow while typing (closes the keyboard),
   // an up arrow once you've scrolled down a long list (back to the top in one tap)
   const J=document.getElementById('kjump');
-  const jsync=()=>{const typing=R.classList.contains('kbon')&&document.activeElement===k,far=(window.scrollY||0)>220&&!held&&!document.querySelector('.open .sheet,.sheet.open');
-    const m=typing?'down':far?'up':'';if(m)J.dataset.dir=m;J.dataset.mode=m; /* v1.50.8: the arrow keeps its direction while fading out (it used to flip to a down arrow as the up arrow faded) */J.setAttribute('aria-label',typing?'Close keyboard':'Back to top');};
+  /* v1.51.0: the arrow follows your scrolling, for easy one-handed use. Scroll down a little and a down arrow
+     appears (tap: jump to the end of the page); scroll up and it turns into an up arrow (tap: back to the top).
+     It fades away a couple of seconds after you stop. While typing in the add bar it's the close-keyboard arrow. */
+  let lastY=window.scrollY||0,acc=0,sdir='',idle=null,jumping=false;
+  const room=()=>Math.max(0,(document.scrollingElement||document.documentElement).scrollHeight-window.innerHeight);
+  const jsync=()=>{
+    const typing=R.classList.contains('kbon')&&document.activeElement===k,sheet=!!document.querySelector('.open .sheet,.sheet.open');
+    const y=window.scrollY||0,max=room();
+    let m='';
+    if(typing)m='kb';
+    else if(!held&&!sheet&&max>80&&sdir){
+      if(sdir==='up'&&y>30)m='top';
+      else if(sdir==='down'&&max-y>30)m='end';}
+    const d=m==='top'?'up':m?'down':'';if(d)J.dataset.dir=d;J.dataset.mode=m;
+    J.setAttribute('aria-label',m==='kb'?'Close keyboard':m==='end'?'Go to the end':'Back to top');};
+  const onScroll=()=>{const y=window.scrollY||0,dy=y-lastY;lastY=y;if(held||jumping)return;
+    if(dy&&Math.sign(dy)!==Math.sign(acc))acc=0;acc+=dy;
+    if(Math.abs(acc)>8){sdir=acc>0?'down':'up';}
+    jsync();clearTimeout(idle);idle=setTimeout(()=>{sdir='';jsync();},2200);};
   J.addEventListener('pointerdown',e=>e.preventDefault());
-  J.addEventListener('click',()=>{if(J.dataset.mode==='down')k.blur();else window.scrollTo({top:0,behavior:'smooth'});setTimeout(jsync,50);});
-  window.addEventListener('scroll',jsync,{passive:true});new MutationObserver(jsync).observe(R,{attributes:true,attributeFilter:['class','data-kbar']});
+  J.addEventListener('click',()=>{const m=J.dataset.mode;
+    if(m==='kb'){k.blur();setTimeout(jsync,50);return;}
+    jumping=true;clearTimeout(idle);
+    window.scrollTo({top:m==='end'?room():0,behavior:'smooth'});
+    sdir='';jsync();setTimeout(()=>{jumping=false;lastY=window.scrollY||0;acc=0;},700);});
+  window.addEventListener('scroll',onScroll,{passive:true});new MutationObserver(jsync).observe(R,{attributes:true,attributeFilter:['class','data-kbar']});
   k.addEventListener('focus',()=>setTimeout(jsync,0));
   document.getElementById('kadd').addEventListener('pointerdown',e=>{if(document.activeElement===k)e.preventDefault();}); // keep the keyboard up
   document.getElementById('kadd').addEventListener('click',()=>quickAdd());
@@ -3075,7 +3097,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.50.9';
+const APPV='1.51.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
