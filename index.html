@@ -807,6 +807,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .worry{display:block;padding:calc(13px * var(--sp)) 16px;cursor:pointer;position:relative}
 .worry+.worry::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
 .worry .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(16px * var(--ts))}
+.worry:not(.gone) .title{white-space:pre-line;overflow:visible;overflow-wrap:anywhere;line-height:1.4} /* v1.61.0: parked worries wrap so they can be read without opening them */
 .worry.gone{cursor:default}
 .worry.gone .title{color:var(--muted)}
 .worry .wacts{margin-top:8px}
@@ -3233,7 +3234,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.60.0';
+const APPV='1.61.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3522,7 +3523,7 @@ function worryRow(w){
   const extra=ui.parkNew===w.id
     ?`<div class="wask"><span>Nudge me about this one?</span><button data-act="wnudge" data-id="${w.id}">Set a nudge</button><button data-act="wleave" data-id="${w.id}">Just leave it</button></div>`
     :w.nudge?`<div class="chips"><span class="chip">${I.bell}<span class="ct">${esc(nudgeText(w.nudge))}</span></span></div>`:'';
-  return `<li class="worry" data-wopen="${w.id}"><div class="title">${esc(wFirst(w))}</div>${extra}</li>`;
+  return `<li class="worry" data-wopen="${w.id}"><div class="title">${esc(w.text.trim())}</div>${extra}</li>`; // v1.61.0: the whole worry shows, wrapped
 }
 function renderPark(){
   const P=parkedNow(),G=park.items.filter(w=>w.gone).sort((a,b)=>b.goneAt-a.goneAt),B=BRAND.park;
