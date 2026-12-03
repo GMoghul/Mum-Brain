@@ -826,7 +826,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .pfoot button,.pfoot a{color:var(--accent);font-weight:600;font-size:14px;text-decoration:none}
 #w-text{margin-top:0;min-height:132px}
 /* v1.31.0 Shopping list */
-.shop-sug{display:flex;gap:6px;overflow-x:auto;margin:-8px -18px 18px;padding:2px 18px;scrollbar-width:none}
+.shop-sug{display:flex;gap:6px;overflow-x:auto;margin:0 -18px 18px;padding:2px 18px;scrollbar-width:none}
 .shop-sug::-webkit-scrollbar{display:none}
 .shop-sug[hidden]{display:none}
 .schip{flex:none;height:30px;padding:0 11px 0 9px;border-radius:15px;border:1px solid var(--line);background:var(--solid);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
@@ -3225,7 +3225,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.55.0';
+const APPV='1.56.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3443,7 +3443,7 @@ function shopShareOff(){
 function renderShop(){
   const L=shopList(),buy=L.filter(t=>!t.done),got=L.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const famHas=SHARING&&state.prefs.shopShare==null&&state.tasks.some(t=>t.shop&&t.list===SHARED);
-  let h=`<header class="head"><h1>Shopping list</h1>${subLine(shopShared()?'Shared with your family':'Only you can see this list')}</header>${filterBar()}
+  let h=`<header class="head"><h1>Shopping list</h1>${subLine(shopShared()?'Shared with your family':'Only you can see this list')}</header>
   <div class="shop-sug" id="shop-sug" aria-label="Items you've bought before" hidden></div>`;
   if(famHas)h+=`<section class="nudge sfam" aria-label="Family shopping list"><div class="nudge-h"><b>Your family is sharing a shopping list</b></div>
     <p>Join it to see, add and tick the same items.${buy.length?' The items on your own list will be added to it.':''}</p>
@@ -3519,7 +3519,7 @@ function worryRow(w){
 function renderPark(){
   const P=parkedNow(),G=park.items.filter(w=>w.gone).sort((a,b)=>b.goneAt-a.goneAt),B=BRAND.park;
   if(ui.parkNew&&!worry(ui.parkNew))ui.parkNew=null;
-  let h=`<header class="head"><h1>Park it</h1>${subLine(B.sub)}</header>${filterBar()}${askCard()}${lookCard()}`;
+  let h=`<header class="head"><h1>Park it</h1>${subLine(B.sub)}</header>${askCard()}${lookCard()}`;
   if(P.length)h+=`<section class="sec"><div class="sec-h"><h2>Parked</h2></div><ul class="list">${P.map(worryRow).join('')}</ul></section>`;
   else h+=`<div class="empty" style="margin-bottom:26px"><strong>Nothing parked</strong>Some thoughts aren't jobs. Type a worry below, however it comes out, and set it aside until you're ready.</div>`;
   if(G.length){
@@ -3692,9 +3692,9 @@ function projCard(p){
 }
 function renderProjects(){
   const L=liveProjs(),A=(state.projects||[]).filter(p=>p.archived).sort((a,b)=>(b.archivedAt||0)-(a.archivedAt||0));
-  let h=`<header class="head"><h1>Brain dump</h1><p class="sub">${BRAND.slogan}</p></header>${filterBar()}`;
-  if(L.length)h+=`<section class="sec"><div class="sec-h"><h2>Projects</h2></div><ul class="pcards">${L.map(projCard).join('')}<li><button class="pnew" data-act="pnew">${I.plus}New project</button></li></ul></section>`;
-  else h+=`<div class="empty"><strong>${A.length?'No projects on the go':'No projects yet'}</strong>Group the jobs for something bigger, like ${BRAND.egProjects}. Give each job a day when you're ready.<div style="margin-top:16px"><button class="pill" data-act="pnew">New project</button></div></div>`;
+  let h=`<header class="head"><h1>Brain dump</h1>${subLine(BRAND.slogan)}</header>${filterBar()}`;
+  if(L.length)h+=`<section class="sec"><div class="sec-h"><h2>Projects</h2></div><ul class="pcards">${L.map(projCard).join('')}</ul></section>`; // v1.56.0: new projects start from the bottom bar
+  else h+=`<div class="empty"><strong>${A.length?'No projects on the go':'No projects yet'}</strong>Group the jobs for something bigger, like ${BRAND.egProjects}. Type a name in the box below to start one.</div>`;
   if(A.length){
     h+=`<button class="parch-btn" data-act="parch" aria-expanded="${!!ui.showArch}">${ui.showArch?'Hide':'Show'} archived (${A.length})</button>`;
     if(ui.showArch)h+=`<ul class="pcards parch">${A.map(p=>`<li class="pcard" style="--pc:${hex(p.color)}"><div class="pc-top"><i class="pc-dot"></i><span class="pc-name">${esc(p.name)}</span><span class="pc-n">${nJobs(projJobs(p.id).length)}</span></div><div class="row"><button class="opt" data-act="pagain" data-id="${p.id}">Use again</button><button class="opt" data-act="prestore" data-id="${p.id}">Restore</button><button class="opt warnopt" data-act="pdel" data-id="${p.id}">Delete</button></div></li>`).join('')}</ul>`;
@@ -3712,15 +3712,11 @@ function renderProject(p){
   <header class="phead" style="--pc:${c}"><h1><i></i><span>${esc(p.name)}</span><button class="pedit" data-act="pedit" aria-label="Edit project: name, colour, finish date or archive">${DOTS}</button></h1></header>
   <div class="pprog" style="--pc:${c}"><div class="pprog-t"><span>${st.total?`${st.done} of ${st.total} done`:'No jobs yet'}</span>${p.due?`<span class="pdue${late?' late':''}">By ${esc(dayLabel(p.due))}</span>`:''}</div>${st.total?`<div class="pbar"><i style="width:${st.pct}%"></i></div>`:''}</div>`;
   if(st.total&&st.done===st.total)h+=`<div class="pfin"><span><b>All done!</b>Archive it now – you can use it again any time.</span><button data-act="parchive" data-id="${p.id}">Archive</button></div>`;
-  h+=`<div class="quick"><input id="quick" placeholder="Add a job to ${esc(p.name)}…" autocomplete="off" enterkeyhint="done" aria-label="Add a job to ${esc(p.name)}"><button data-act="quick" aria-label="Add">${I.plus}</button></div>`;
-  if(!J.length)h+=`<div class="empty"><strong>Nothing in here yet</strong>Add every job this needs above. Give each one a day when you're ready and it'll show on Today and Week with this project's tag.</div>`;
+  if(!J.length)h+=`<div class="empty"><strong>Nothing in here yet</strong>Add every job this needs below. Give each one a day when you're ready and it'll show on Today and Week with this project's tag.</div>`;
   h+=section('No day yet',undated,{showDay:false,inProj:true,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1&&hintsOn()?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
   if(sched.length||reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${ui.showSched}">${ui.showSched?'Hide':'Show'}</button></div>${ui.showSched?`<ul class="list">${schedRows(sched,reps,t0,{inProj:true})}</ul>`:''}</section>`;
   if(done.length)h+=`<section class="sec"><div class="sec-h"><h2>Done (${done.length})</h2><button data-act="showdone">${ui.showDone?'Hide':'Show'}</button></div>${ui.showDone?`<ul class="list">${done.map(t=>row(t,{showDay:true,inProj:true})).join('')}</ul>`:''}</section>`;
   view.innerHTML=h;
-  const q=document.getElementById('quick');
-  q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();quickAdd();}});
-  if(ui.refocus){q.focus();ui.refocus=false;}
 }
 /* project-wide changes undo as one step */
 function undoAll(label,fn){
@@ -3807,6 +3803,8 @@ function quickAdd(){
   const bar=document.documentElement.hasAttribute('data-kbar');
   if(bar&&ui.tab==='dump'&&ui.filter===PARK)return parkAdd();
   if(bar&&ui.tab==='dump'&&ui.filter===SHOP)return shopQuick();
+  if(bar&&ui.tab==='dump'&&ui.filter===PROJ&&!(ui.proj&&projOf(ui.proj))){ // v1.56.0: on the projects list the bar starts a new project with that name
+    const k=document.getElementById('kin'),n=(k.value||'').trim();k.value='';k.blur();openPSheet('new',null,n);return;}
   const q=document.getElementById(bar?'kin':'quick');const v=(q.value||'').trim();
   if(!v){if(bar){q.blur();document.getElementById('fab').click();}else q.focus();return;} // v1.50.0: empty bottom bar opens the full job card
   const p=nlParse(v),day=bar&&ui.tab==='today'?ui.day:null; // on Today the job goes on the day you're looking at
@@ -3946,11 +3944,11 @@ function render(){
   document.getElementById('calbtn').hidden=ui.tab==='month';
   {const mv=document.getElementById('mvbtn'),c=calMode();mv.hidden=true;mv.classList.toggle('on',c);mv.setAttribute('aria-pressed',String(c));mv.setAttribute('aria-label',c?'Back to the planner':'Events calendar');}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===ui.tab));
-  {const on=ui.tab==='today'||(ui.tab==='dump'&&ui.filter!==PROJ),k=document.getElementById('kin'); // v1.54.0: Shopping and Park it use the bottom bar too
+  {const on=ui.tab==='today'||ui.tab==='dump',k=document.getElementById('kin'); // v1.54.0: Shopping and Park it use the bottom bar too; v1.56.0: Projects too
    document.documentElement.toggleAttribute('data-kbar',on);
-   const pk=ui.tab==='dump'&&ui.filter===PARK,sh=ui.tab==='dump'&&ui.filter===SHOP;
-   if(on){k.placeholder=pk?'Park a worry…':sh?'Add items… e.g. '+BRAND.shop.eg:ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+BRAND.egQuick;
-     k.setAttribute('aria-label',pk?'Park a worry':sh?'Add to your shopping list':'Add a job');}
+   const pk=ui.tab==='dump'&&ui.filter===PARK,sh=ui.tab==='dump'&&ui.filter===SHOP,pj=ui.tab==='dump'&&ui.filter===PROJ,po=pj&&ui.proj&&projOf(ui.proj);
+   if(on){k.placeholder=po?'Add a job to '+po.name+'…':pj?'New project… e.g. '+BRAND.egProject:pk?'Park a worry…':sh?'Add items… e.g. '+BRAND.shop.eg:ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+BRAND.egQuick;
+     k.setAttribute('aria-label',po?'Add a job to '+po.name:pj?'New project':pk?'Park a worry':sh?'Add to your shopping list':'Add a job');}
    else if(document.activeElement===k)k.blur();}
   document.documentElement.dataset.view=ui.searching?'search':ui.tab; // v1.43.4: empty stars only where you sort (Brain dump, search)
   // v1.43.6: no dot on the Brain dump tab: it felt like an 'unread' badge
@@ -4479,9 +4477,9 @@ const PCOLS=COLORS.filter(c=>c[0]!=='grey');
 document.getElementById('p-colors').innerHTML=PCOLS.map(c=>`<button class="sw" style="--c:${c[1]}" data-pcolor="${c[0]}" aria-label="${c[0]}">${I.tick}</button>`).join('');
 let pdraft=null,pmode='new',psrc=null;
 function freeColour(){const used=liveProjs().map(p=>p.color);return (PCOLS.find(c=>!used.includes(c[0]))||PCOLS[0])[0];}
-function openPSheet(mode,p){
+function openPSheet(mode,p,nm){
   pmode=mode;psrc=p||null;
-  pdraft=mode==='new'?{id:'p'+newId(),name:'',color:freeColour(),due:null,archived:false,ts:Date.now()}:Object.assign({},p);
+  pdraft=mode==='new'?{id:'p'+newId(),name:nm||'',color:freeColour(),due:null,archived:false,ts:Date.now()}:Object.assign({},p);
   if(mode==='copy')pdraft.due=null;
   pName.value=pdraft.name;pName.classList.remove('bad');
   document.getElementById('ps-h').textContent=mode==='new'?'New project':mode==='copy'?'Use again':'Edit project';
