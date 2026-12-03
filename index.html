@@ -1120,6 +1120,17 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 
 /* v1.43.0: job sheet in the Settings style: cards of rows, pop-up menus, the phone's own date and time wheels */
 #editor .sheet{background:var(--bg)}
+/* v1.62.0: the worry card matches the job card */
+#wsheet .sheet{background:var(--bg)}
+#wsheet .f-note{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);min-height:110px}
+#wsheet .ecard .etop{width:100%;text-align:left;background:none;color:var(--ink);font:inherit;border:0}
+#wsheet .ecard .sep::before{content:'';position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--line);z-index:1}
+#wsheet .etop .sv.on{color:var(--accent);font-weight:500}
+#wsheet .wn-nopress{cursor:default}#wsheet .wn-nopress:active{background:none}
+#wsheet #w-nrep{margin:0 16px 12px 60px;gap:8px}
+#wsheet #w-nrep .opt{height:36px;padding:0 13px;border-radius:12px;font-size:14.5px}
+#wsheet #w-nhint{margin:0 16px 14px 60px}
+#wsheet #w-nhint.bad{color:var(--warn)}
 #editor .f-title,#editor .f-note{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04)}
 #editor .f-title:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent),0 4px 14px rgba(40,32,24,.04)}
 #editor .f-title.bad{box-shadow:inset 0 0 0 1.5px var(--warn)}
@@ -1432,10 +1443,21 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
     <div class="grab"></div>
     <div class="sheet-top"><h2 id="ws-h">Park a worry</h2><button class="x" data-wact="close">Cancel</button></div>
     <textarea class="f-note" id="w-text" placeholder="Type it however it comes out. It doesn't need to be tidy." aria-label="Your worry"></textarea>
-    <div class="field" id="w-nf"><span class="lbl">Nudge</span>
-      <div class="wnrow"><span id="w-nudge"></span><button data-wact="nudge" id="w-nbtn"></button></div>
+    <!-- v1.62.0: laid out like the job card: icon rows in white cards, a switch for the nudge -->
+    <div class="ecard" id="w-nf">
+      <button class="etop" data-wact="ntog" role="switch" aria-checked="false" id="w-ntog"><span class="sic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span class="stx"><span class="sl">Nudge me</span><span class="ssub" id="w-nsub" hidden></span></span><span class="ssw" id="w-nsw"><i></i></span></button>
+      <div id="w-nset" hidden>
+        <div class="etop sep"><span class="sic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="stx"><span class="sl">Day</span></span><span class="sv" id="w-ndv">Pick a date</span><i class="schev"></i><input type="date" class="f-date eov" id="w-ndate" aria-label="Nudge day"></div>
+        <div class="etop sep"><span class="sic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="stx"><span class="sl">Time</span></span><span class="sv" id="w-ntv">Pick a time</span><i class="schev"></i><input type="time" class="f-date eov" id="w-ntime" aria-label="Nudge time"></div>
+        <div class="etop sep wn-nopress"><span class="sic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></span><span class="stx"><span class="sl">Repeat</span></span></div>
+        <div class="row" id="w-nrep"></div>
+        <div class="rep-hint" id="w-nhint"></div>
+      </div>
     </div>
-    <div class="row" id="w-more" style="margin-top:20px"><button class="opt" data-wact="job">Make it a job</button><button class="opt" data-wact="go">Let it go</button></div>
+    <div class="ecard" id="w-more">
+      <button class="etop" data-wact="job"><span class="sic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span class="stx"><span class="sl">Make it a job</span></span><i class="schev"></i></button>
+      <button class="etop sep" data-wact="go"><span class="sic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h6"/></svg></span><span class="stx"><span class="sl">Let it go</span></span><i class="schev"></i></button>
+    </div>
     <div class="actions"><button class="save" id="w-save" data-wact="save">Park it</button></div>
   </div>
 </div>
@@ -3234,7 +3256,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.61.0';
+const APPV='1.62.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3580,10 +3602,26 @@ function openWorry(id){
   document.getElementById('w-save').textContent=w?'Save':'Park it';
   document.getElementById('w-more').hidden=!w||w.gone;
   document.getElementById('w-nf').hidden=!w||w.gone;
-  if(w){document.getElementById('w-nudge').textContent=w.nudge?nudgeText(w.nudge):'No nudge';document.getElementById('w-nbtn').textContent=w.nudge?'Change':'Set a nudge';}
+  if(w){const n=w.nudge;wdraft.n=n?{on:true,date:n.date,time:n.time,rep:n.rep}:{on:false,date:'',time:'',rep:'once'};paintWN();}
   ws.classList.add('open');ws.setAttribute('aria-hidden','false');
   if(!w)setTimeout(()=>wText.focus(),300);
 }
+/* v1.62.0: the nudge switch and its day, time and repeat, inside the worry card */
+function paintWN(bad){
+  const n=wdraft&&wdraft.n;if(!n)return;
+  const sw=document.getElementById('w-nsw'),tog=document.getElementById('w-ntog'),sub=document.getElementById('w-nsub');
+  sw.classList.toggle('on',n.on);tog.setAttribute('aria-checked',n.on);
+  document.getElementById('w-nset').hidden=!n.on;
+  const ok=nudgeClean(n);sub.hidden=!(n.on&&ok);sub.textContent=n.on&&ok?nudgeText(ok):'';
+  const dv=document.getElementById('w-ndv'),tv=document.getElementById('w-ntv');
+  dv.textContent=n.date?dayLabel(n.date):'Pick a date';dv.classList.toggle('on',!!n.date);
+  tv.textContent=n.time?fmtTime(n.time):'Pick a time';tv.classList.toggle('on',!!n.time);
+  document.getElementById('w-ndate').value=n.date||'';document.getElementById('w-ntime').value=n.time||'';
+  document.getElementById('w-nrep').innerHTML=NREPS.map(r=>`<button class="opt${n.rep===r[0]?' on':''}" data-wact="nrep" data-r="${r[0]}">${r[1]}</button>`).join('');
+  const h=document.getElementById('w-nhint');h.textContent=bad||NREP_HINT[n.rep];h.classList.toggle('bad',!!bad);
+}
+{const up=e=>{if(!wdraft||!wdraft.n)return;if(e.target.id==='w-ndate')wdraft.n.date=e.target.value;else if(e.target.id==='w-ntime')wdraft.n.time=(e.target.value||'').slice(0,5);else return;paintWN();};
+  ws.addEventListener('input',up);ws.addEventListener('change',up);}
 function closeWorry(){ws.classList.remove('open');ws.setAttribute('aria-hidden','true');wdraft=null;}
 // returns the worry's id, or null if there was nothing to save
 function saveWorry(){
@@ -3591,7 +3629,14 @@ function saveWorry(){
   if(!v){wText.classList.add('shake');setTimeout(()=>wText.classList.remove('shake'),520);wText.focus();return null;}
   let id=wdraft.id;
   if(wdraft.isNew){const w=newWorry(v);park.items.push(w);id=w.id;ui.parkNew=id;} // the list then asks about a nudge, the same as the quick box
-  else{const w=worry(id);if(w)w.text=v;}
+  else{const w=worry(id);if(w){w.text=v;
+    const n=wdraft.n;
+    if(n&&n.on){const c=nudgeClean(n);
+      const bad=!n.date?'Pick a date first.':!n.time?'Pick a time first.':!c?'Check the date and time.':c.rep==='once'&&nStep(c,0)<=Date.now()?'Choose a time that\'s still to come.':'';
+      if(bad){paintWN(bad);return null;}
+      const was=JSON.stringify(w.nudge||null);w.nudge=c;if(was!==JSON.stringify(c))w.nDone=Date.now();}
+    else if(n&&w.nudge)w.nudge=null;
+    if(LN)syncNotifs(true);}}
   closeWorry();savePark();render();
   return id;
 }
@@ -3600,6 +3645,10 @@ ws.addEventListener('click',e=>{
   if(a==='close')closeWorry();
   else if(a==='save')saveWorry();
   else if(a==='nudge'){const id=saveWorry();if(id)openNudge(id);}
+  else if(a==='ntog'&&wdraft&&wdraft.n){const n=wdraft.n;n.on=!n.on;
+    if(n.on&&!n.date){n.date=addDays(today(),1);n.time=n.time||'09:00';} // a gentle default: tomorrow at 9am, easy to change
+    paintWN();}
+  else if(a==='nrep'&&wdraft&&wdraft.n){wdraft.n.rep=b.dataset.r;paintWN();}
   else if(a==='job'||a==='go'){const id=wdraft&&wdraft.id;closeWorry();if(id)parkAct(id,a);}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wdraft)closeWorry();});
