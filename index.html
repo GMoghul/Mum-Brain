@@ -1126,7 +1126,6 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 #wsheet .ecard .etop{width:100%;text-align:left;background:none;color:var(--ink);font:inherit;border:0}
 #wsheet .ecard .sep::before{content:'';position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--line);z-index:1}
 #wsheet .etop .sv.on{color:var(--accent);font-weight:500}
-#wsheet .wgo .sl{color:var(--muted)} /* v1.64.0: a gentle action, no arrow */
 #wsheet .wn-nopress{cursor:default}#wsheet .wn-nopress:active{background:none}
 #wsheet #w-nrep{margin:0 16px 12px 60px;gap:8px}
 #wsheet #w-nrep .opt{height:36px;padding:0 13px;border-radius:12px;font-size:14.5px}
@@ -3257,7 +3256,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.64.0';
+const APPV='1.65.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3652,7 +3651,10 @@ ws.addEventListener('click',e=>{
     paintWN();}
   else if(a==='nrep'&&wdraft&&wdraft.n){wdraft.n.rep=b.dataset.r;paintWN();}
   else if(a==='job'){const id=wdraft&&wdraft.id,w=id&&worry(id);closeWorry();if(!w)return; // v1.64.0: opens the full job card; the worry leaves Park it only once the job is saved
-    const L=w.text.trim().split('\n');wJob=id;openEditor(null,{title:L[0].trim(),note:L.slice(1).join('\n').trim()});document.getElementById('ed-h').textContent='Make it a job';}
+    // v1.65.0: the whole worry goes in the details box to read; the job name starts empty for a short, doable job
+    wJob=id;openEditor(null,{title:'',note:w.text.trim()});document.getElementById('ed-h').textContent='Make it a job';
+    fTitle.placeholder='What’s one thing you could do?';
+    fNote.style.height='auto';fNote.style.height=Math.min(fNote.scrollHeight+4,260)+'px';}
   else if(a==='go'){const id=wdraft&&wdraft.id;closeWorry();if(id)parkAct(id,a);}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wdraft)closeWorry();});
@@ -4233,7 +4235,7 @@ function ownAdd(){
 }
 document.getElementById('own-ok').addEventListener('click',ownAdd);
 document.getElementById('own-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ownAdd();}});
-function closeEditor(){wJob=null;ed.classList.remove('open');ed.setAttribute('aria-hidden','true');draft=null;render();} // catches up with any family changes that arrived while the sheet was open
+function closeEditor(){wJob=null;fNote.style.height='';ed.classList.remove('open');ed.setAttribute('aria-hidden','true');draft=null;render();} // catches up with any family changes that arrived while the sheet was open
 function commit(){
   draft.title=fTitle.value.trim();draft.note=fNote.value.trim();if(clIn.value.trim())addCl();draft.checklist=(draft.checklist||[]).filter(x=>x.text.trim());
   // ticks that arrived from the family while the sheet was open aren't undone by saving it
