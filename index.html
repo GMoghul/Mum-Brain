@@ -180,6 +180,8 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 .check.rep svg{opacity:1;color:var(--c)}
 .body{flex:1;min-width:0}
 .title{font-size:calc(16px * var(--ts));line-height:1.35;font-weight:500;word-wrap:break-word}
+.task .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* v1.67.0: one line per job, so more fit on screen; the full text is in the job card */
+.task .body{min-width:0}
 .task.done .title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--muted)}
 .note{font-size:calc(14px * var(--ts));color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:calc(6px * var(--sp))}
@@ -276,6 +278,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 :root[data-kbar] .kbar{display:flex}
 .kbar textarea{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink);font:inherit;font-size:max(16px,calc(16px * var(--ts)));line-height:1.35;padding:13px 0;margin:0;resize:none;display:block;overflow-y:auto;max-height:calc(5 * 1.35em + 26px);-webkit-appearance:none}
 .kbar textarea::placeholder{color:var(--muted)}
+.kbar textarea[wrap="off"]{white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.kbar textarea[wrap="off"]::-webkit-scrollbar{display:none}
 /* v1.66.0: the add bar grows as you type (up to five lines), so a longer worry or job can be read back before adding.
    It grows upwards from the bottom; the + stays at the bottom right. */
 .kbar.tall{height:auto;min-height:50px;align-items:flex-end;padding-bottom:6px;border-radius:25px}
@@ -329,7 +332,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .sheet-top h2{margin:0;font-size:calc(21px * var(--hs));font-weight:600}
 .sheet-top .x{font-size:15px;color:var(--muted);font-weight:500;padding:6px 2px}
-.f-title{width:100%;border:0;background:var(--bg);border-radius:12px;outline:none;font-size:20px;font-weight:600;padding:12px 14px;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s}
+.f-title{width:100%;border:0;background:var(--bg);border-radius:12px;outline:none;font-size:18px;font-weight:500;padding:12px 14px;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s}
 .f-title:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent)}
 .f-title::placeholder{color:var(--muted);font-weight:500;font-size:17px}
 .f-title.bad{box-shadow:inset 0 0 0 1.5px var(--warn)}
@@ -1837,7 +1840,8 @@ if(NATIVE){
   // v1.66.0: fit the bar to what's typed (one line unless it wraps)
   const kb=document.getElementById('kbar');
   window.kfit=()=>{kb.classList.remove('tall');k.style.height='';
-    if(k.scrollHeight>k.clientHeight+2){kb.classList.add('tall');k.style.height='auto';k.style.height=k.scrollHeight+'px';}
+    const pk=ui.tab==='dump'&&ui.filter===PARK;k.setAttribute('wrap',pk?'soft':'off'); // v1.67.0: only Park it grows; jobs stay on one line
+    if(pk&&k.scrollHeight>k.clientHeight+2){kb.classList.add('tall');k.style.height='auto';k.style.height=k.scrollHeight+'px';}
     R.style.setProperty('--kgrow',Math.max(0,kb.offsetHeight-50)+'px');};
   const hold=on=>{if(on&&!held){held=true;hy=window.scrollY||0;Object.assign(B.style,{position:'fixed',top:'calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) - '+hy+'px)',left:'0',right:'0',width:'100%',overflow:'hidden'});}
     else if(!on&&held){held=false;Object.assign(B.style,{position:'',top:'',left:'',right:'',width:'',overflow:''});window.scrollTo(0,hy);}};
@@ -1882,8 +1886,13 @@ if(NATIVE){
     sdir='';jsync();setTimeout(()=>{jumping=false;lastY=window.scrollY||0;acc=0;},700);});
   window.addEventListener('scroll',onScroll,{passive:true});new MutationObserver(jsync).observe(R,{attributes:true,attributeFilter:['class','data-kbar']});
   k.addEventListener('focus',()=>setTimeout(jsync,0));
-  document.getElementById('kadd').addEventListener('pointerdown',e=>{if(document.activeElement===k)e.preventDefault();}); // keep the keyboard up
-  document.getElementById('kadd').addEventListener('click',()=>quickAdd());
+  // v1.67.0: on iPhone the + acts on touch (holding the keyboard up), so the bar can't slide away under your finger first
+  {const ka=document.getElementById('kadd');let tch=false;
+   ka.addEventListener('touchstart',e=>{tch=true;if(document.activeElement===k)e.preventDefault();},{passive:false});
+   ka.addEventListener('touchend',e=>{if(!tch)return;tch=false;e.preventDefault();quickAdd();},{passive:false});
+   ka.addEventListener('touchcancel',()=>{tch=false;});
+   ka.addEventListener('pointerdown',e=>{if(document.activeElement===k)e.preventDefault();}); // keep the keyboard up
+   ka.addEventListener('click',()=>{if(!tch)quickAdd();});}
   window.addEventListener('scroll',()=>{if(held&&document.activeElement===k&&window.scrollY)window.scrollTo(0,0);},{passive:true});
   if(KB){try{KB.addListener('keyboardWillShow',i=>up(i.keyboardHeight));KB.addListener('keyboardWillHide',down);}catch(e){}}
   else if(window.visualViewport){const vv=window.visualViewport; // web version: follow the visible area instead
@@ -3265,7 +3274,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.66.0';
+const APPV='1.67.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4021,7 +4030,7 @@ function render(){
    document.documentElement.toggleAttribute('data-kbar',on);
    const pk=ui.tab==='dump'&&ui.filter===PARK,sh=ui.tab==='dump'&&ui.filter===SHOP,pj=ui.tab==='dump'&&ui.filter===PROJ,po=pj&&ui.proj&&projOf(ui.proj);
    if(on){k.placeholder=po?'Add a job to '+po.name+'…':pj?'New project… e.g. '+BRAND.egProject:pk?'Park a worry…':sh?'Add items… e.g. '+BRAND.shop.eg:ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+BRAND.egQuick;
-     k.setAttribute('aria-label',po?'Add a job to '+po.name:pj?'New project':pk?'Park a worry':sh?'Add to your shopping list':'Add a job');}
+     kfit();k.setAttribute('aria-label',po?'Add a job to '+po.name:pj?'New project':pk?'Park a worry':sh?'Add to your shopping list':'Add a job');}
    else if(document.activeElement===k)k.blur();}
   document.documentElement.dataset.view=ui.searching?'search':ui.tab; // v1.43.4: empty stars only where you sort (Brain dump, search)
   // v1.43.6: no dot on the Brain dump tab: it felt like an 'unread' badge
