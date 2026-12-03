@@ -686,8 +686,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .daycard .dc-t{display:block;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(18.5px * var(--hs, 1) * var(--ts));font-weight:400}
 .daycard .dc-m{display:block;margin-top:3px;font-size:calc(13.5px * var(--ts));color:var(--accent);font-weight:600;line-height:1.35}
 .daycard.open .dc-m{margin:2px 0 8px}
-.dc-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:0}
-.dc-tx{flex:1;min-width:0}
+.dc-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 0 0;margin-top:9px;border-top:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+.dc-tx{flex:1;min-width:0;font-size:calc(13.5px * var(--ts));color:var(--ink);line-height:1.35}
 .dc-show{flex:none;font-size:calc(14px * var(--ts));font-weight:600;color:var(--accent)}
 .nudge-line{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px 12px 14px;text-align:left}
 .nudge-line b{flex:1;min-width:0;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(17.5px * var(--hs, 1) * var(--ts));font-weight:400}
@@ -3286,7 +3286,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.68.0';
+const APPV='1.68.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3313,7 +3313,8 @@ function dayCard(left,evs,total){
   const D=BRAND.day,mood=dayMood(left,evs,total);
   const n=nudgeState(),dump=n&&!n.closed?n.ids.map(find).filter(undatedJob):[];
   if(!dump.length)return `<section class="nudge daycard" aria-label="Your day"><b class="dc-t">${D.title}</b><p class="dc-m">${mood}</p></section>`;
-  if(!ui.nudgeOpen)return `<section class="nudge daycard" aria-label="Your day"><button class="dc-btn" data-act="nudgetog" aria-expanded="false"><span class="dc-tx"><b class="dc-t">${D.title}</b><span class="dc-m">${mood} ${D.dump}</span></span><span class="dc-show">Show</span></button></section>`;
+  // v1.68.1: the brain dump line sits on its own row, with Show beside it, so it's clear Show is about the brain dump
+  if(!ui.nudgeOpen)return `<section class="nudge daycard" aria-label="Your day"><b class="dc-t">${D.title}</b><span class="dc-m">${mood}</span><button class="dc-btn" data-act="nudgetog" aria-expanded="false"><span class="dc-tx">${D.dump}</span><span class="dc-show">Show</span></button></section>`;
   const k=dump.length;
   return `<section class="nudge daycard open" aria-label="Your day"><div class="nudge-h"><b>${D.title}</b><span class="nudge-btns"><button data-act="nudgeclose">Not today</button><button class="nh-hide" data-act="nudgetog" aria-expanded="true">Hide</button></span></div>
     <p class="dc-m">${mood}</p>
