@@ -848,6 +848,12 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .srow .pswitch i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
 .srow .pswitch.on{background:var(--accent)}
 .srow .pswitch.on i{transform:translateX(18px)}
+.sharepill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 12px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);font-family:var(--font-body);font-size:calc(14px * var(--ts));font-weight:500;font-style:normal;color:var(--ink);white-space:nowrap}
+.sharepill svg{width:16px;height:16px;color:var(--accent);flex:none}
+.sharepill .mini{position:relative;flex:none;width:36px;height:22px;border-radius:11px;background:var(--line);transition:background .2s}
+.sharepill .mini b{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.sharepill.on .mini{background:var(--accent)}
+.sharepill.on .mini b{transform:translateX(14px)}
 .qrow{display:flex;align-items:center;gap:14px}
 .qrow button{width:44px;height:44px;border-radius:12px;background:var(--bg);font-size:22px;font-weight:500;line-height:1}
 .qrow b{min-width:28px;text-align:center;font-size:19px;font-weight:600}
@@ -3225,7 +3231,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.56.0';
+const APPV='1.57.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3443,7 +3449,7 @@ function shopShareOff(){
 function renderShop(){
   const L=shopList(),buy=L.filter(t=>!t.done),got=L.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const famHas=SHARING&&state.prefs.shopShare==null&&state.tasks.some(t=>t.shop&&t.list===SHARED);
-  let h=`<header class="head"><h1>Shopping list</h1>${subLine(shopShared()?'Shared with your family':'Only you can see this list')}</header>
+  let h=`<header class="head"><h1>Shopping list</h1>${subLine(SHARING?sharePill():'Only you can see this list')}</header>
   <div class="shop-sug" id="shop-sug" aria-label="Items you've bought before" hidden></div>`;
   if(famHas)h+=`<section class="nudge sfam" aria-label="Family shopping list"><div class="nudge-h"><b>Your family is sharing a shopping list</b></div>
     <p>Join it to see, add and tick the same items.${buy.length?' The items on your own list will be added to it.':''}</p>
@@ -3459,13 +3465,13 @@ function renderShop(){
     const open=!!ui.showBasket;
     h+=`<section class="sec"><div class="sec-h"><h2>In the basket (${got.length})</h2><span><button data-act="sbshow" aria-expanded="${open}">${open?'Hide':'Show'}</button> &nbsp;<button data-act="sbclear">Clear</button></span></div>${open?`<ul class="list">${got.map(shopRow).join('')}</ul>`:''}</section>`;
   }
-  const on=shopShared();
-  h+=`<div class="shop-foot">${SHARING
-    ?`<div class="srow"><span>${I.people}Share with family<small>${on?'Everyone in your family can see, add and tick these items.':'Only you can see this list.'}</small></span><button class="pswitch${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Share the shopping list with family" data-act="sshare"><i></i></button></div>`
-    :`<p>Only you can see this list. To share it, set up Family sharing in Settings.</p>`}</div>`;
+  if(!SHARING)h+=`<div class="shop-foot"><p>Only you can see this list. To share it, set up Family sharing in Settings.</p></div>`; // v1.57.0: the share switch moved up into the subheading (sharePill)
   view.innerHTML=h;
   paintShopSug();
 }
+/* v1.57.0: 'Share with family' pill with a small switch, in place of the Shopping list subheading */
+function sharePill(){const on=shopShared();
+  return `<button class="sharepill${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Share the shopping list with family" data-act="sshare">${I.people}<span>Share with family</span><i class="mini"><b></b></i></button>`;}
 /* the item's own sheet: name, how many, aisle, delete */
 const ss=document.getElementById('ssheet'),ssName=document.getElementById('ss-name');
 let sdraft=null;
