@@ -1691,7 +1691,7 @@ const BRAND={
   // Park it: a private place to park worries (wording agreed 11 Nov 2026). The support text is section 5 of About & support.
   park:{
     introH:'A place to park your worries',
-    sub:'Only you can see these', // v1.55.0 under the Park it heading (shorter, so it fits beside the doors pill)
+    sub:'Set it down for now', // v1.60.0 under the Park it heading (privacy is already explained further down the page)
     intro:['Some thoughts aren’t jobs. They’re worries, and they don’t need sorting right now. Write one down, set it aside, and come back to it when you’re ready.',
            'Park it is private. It isn’t shared with your family, and nobody at Mum Brain can read it. That also means nobody is checking on what you write.',
            'If a worry feels too big to park, please don’t carry it alone. Talk to someone you trust, or to your GP, midwife or health visitor.'],
@@ -3233,7 +3233,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.59.0';
+const APPV='1.60.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
