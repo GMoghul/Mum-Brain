@@ -680,6 +680,15 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .nudge-btns{flex:none;display:flex;gap:14px}
 .nudge-h .nh-hide{color:var(--accent);font-weight:600}
 .nudge.mini{padding:0;margin:-8px 0 20px}
+/* v1.68.0: Here's your day, sorted! */
+.daycard{padding:14px 16px 14px 16px;margin:-8px 0 20px}
+.daycard.open{padding:16px 16px 8px 14px}
+.daycard .dc-t{display:block;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(18.5px * var(--hs, 1) * var(--ts));font-weight:400}
+.daycard .dc-m{display:block;margin-top:3px;font-size:calc(13.5px * var(--ts));color:var(--accent);font-weight:600;line-height:1.35}
+.daycard.open .dc-m{margin:2px 0 8px}
+.dc-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:0}
+.dc-tx{flex:1;min-width:0}
+.dc-show{flex:none;font-size:calc(14px * var(--ts));font-weight:600;color:var(--accent)}
 .nudge-line{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px 12px 14px;text-align:left}
 .nudge-line b{flex:1;min-width:0;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(17.5px * var(--hs, 1) * var(--ts));font-weight:400}
 .nudge-line span{flex:none;font-size:calc(14px * var(--ts));font-weight:600;color:var(--accent)}
@@ -1676,6 +1685,9 @@ const BRAND={
   name:'Mum Brain, Sorted',            // full name (page title, share messages)
   short:'Mum Brain',                   // short name (home-screen icon, hints)
   slogan:'Out of your head. Into your day.',
+  // v1.68.0: the 'Here's your day, sorted!' card at the top of Today. No numbers on purpose, just how the day feels.
+  day:{title:'Here’s your day, sorted!', clear:'Nothing planned. Quite right too.', gentle:'A gentle one today.', steady:'A steady one today.',
+       full:'A full one today. Take it slowly.', done:'All done for today. Feet up.', dump:'Something’s waiting in your brain dump.'},
   dumpNudge:'Time for a quick brain dump. Out of your head, into your day 💭', // Brain dump reminder notification
   topUp:'Pop into Mum Brain when you get a sec, so your reminders and morning messages keep coming', // v1.46.0: sent when the planned notifications are about to run out
   recommendQ:'Would you recommend Mum Brain to another mum?', // feedback question
@@ -3274,7 +3286,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.67.0';
+const APPV='1.68.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3287,16 +3299,26 @@ function nudgeState(){
   }
   return n;
 }
-function nudgeCard(){
-  const n=nudgeState();if(!n||n.closed)return'';
-  const left=n.ids.map(find).filter(undatedJob);if(!left.length)return'';
-  const k=left.length;
-  const title=`${k===1?'1 thing':k+' things'} from your brain dump`;
-  // folded to one line by default, so the list and the add bar come first
-  if(!ui.nudgeOpen)return `<section class="nudge mini" aria-label="Morning sort"><button class="nudge-line" data-act="nudgetog" aria-expanded="false"><b>${title}</b><span>Show</span></button></section>`;
-  return `<section class="nudge" aria-label="Morning sort"><div class="nudge-h"><b>${title}</b><span class="nudge-btns"><button data-act="nudgeclose">Not today</button><button class="nh-hide" data-act="nudgetog" aria-expanded="true">Hide</button></span></div>
-    <p>Give ${k===1?'it':'each one'} a day, tap a job to choose, or × to skip it today.</p>
-    <ul>${left.map(t=>`<li><button class="t" data-act="nudgeopen" data-id="${t.id}">${t.starred?'★ ':''}${esc(t.title)}</button><button class="d" data-act="nudge" data-when="0" data-id="${t.id}">Today</button><button class="d" data-act="nudge" data-when="1" data-id="${t.id}">Tomorrow</button><button class="x" data-act="nudgeskip" data-id="${t.id}" aria-label="Skip ${esc(t.title)} for today">×</button></li>`).join('')}</ul></section>`;
+/* v1.68.0: 'Here's your day, sorted!' card on Today. It replaces the separate Morning sort line:
+   the morning sort jobs fold into it ("Something's waiting in your brain dump" + Show), and open inside it as before.
+   The second line says how the day feels, from the same jobs Today shows (no counts, they feel like unread badges). */
+function dayMood(left,evs,total){
+  const D=BRAND.day;
+  if(!total&&!evs)return D.clear;
+  if(total&&!left)return D.done;
+  const load=left+evs;
+  return load<=3?D.gentle:load<=6?D.steady:D.full;
+}
+function dayCard(left,evs,total){
+  const D=BRAND.day,mood=dayMood(left,evs,total);
+  const n=nudgeState(),dump=n&&!n.closed?n.ids.map(find).filter(undatedJob):[];
+  if(!dump.length)return `<section class="nudge daycard" aria-label="Your day"><b class="dc-t">${D.title}</b><p class="dc-m">${mood}</p></section>`;
+  if(!ui.nudgeOpen)return `<section class="nudge daycard" aria-label="Your day"><button class="dc-btn" data-act="nudgetog" aria-expanded="false"><span class="dc-tx"><b class="dc-t">${D.title}</b><span class="dc-m">${mood} ${D.dump}</span></span><span class="dc-show">Show</span></button></section>`;
+  const k=dump.length;
+  return `<section class="nudge daycard open" aria-label="Your day"><div class="nudge-h"><b>${D.title}</b><span class="nudge-btns"><button data-act="nudgeclose">Not today</button><button class="nh-hide" data-act="nudgetog" aria-expanded="true">Hide</button></span></div>
+    <p class="dc-m">${mood}</p>
+    <p>${k===1?'One thing':'A few things'} from your brain dump. Give ${k===1?'it':'each one'} a day, tap a job to choose, or × to skip it today.</p>
+    <ul>${dump.map(t=>`<li><button class="t" data-act="nudgeopen" data-id="${t.id}">${t.starred?'★ ':''}${esc(t.title)}</button><button class="d" data-act="nudge" data-when="0" data-id="${t.id}">Today</button><button class="d" data-act="nudge" data-when="1" data-id="${t.id}">Tomorrow</button><button class="x" data-act="nudgeskip" data-id="${t.id}" aria-label="Skip ${esc(t.title)} for today">×</button></li>`).join('')}</ul></section>`;
 }
 function skipNudge(id){const n=nudgeState();if(!n)return;n.ids=n.ids.filter(x=>x!==id);
   if(!n.ids.map(find).some(undatedJob)){n.closed=true;snack('All sorted for today');}
@@ -3912,7 +3934,8 @@ function renderToday(){
 </header>`; // v1.38.4: progress bar removed; Lighter day moved to the bottom
   // v1.49.1: filters straight under the date (like Brain dump), then the cards
   h+=pickBar('both');
-  if(isT)h+=nudgeCard()+fbCard();
+  if(isT){const jl=list.filter(t=>!isEv(t)),undone=overdue.length+jl.filter(t=>!isDone(t,dayS)).length;
+    h+=dayCard(undone,evs.length,overdue.length+jl.length)+fbCard();}
   h+=evSection(dayS);
   // more than 3 old jobs fold to one line, so today's jobs come first
   if(overdue.length>3&&!ui.showEarlier)h+=`<button class="earlier-line" data-act="togearlier" aria-expanded="false"><b>${overdue.length} still to do from earlier</b><span>Show</span></button>`;
@@ -3923,7 +3946,7 @@ function renderToday(){
   /* v1.44.7: Lighter day all day; 'Move all jobs to tomorrow' joins it from 3pm (school pickup), no box so the add bar stays the focus */
   const lite=isT&&list.length&&state.prefs.lite!=='off'&&lightJobs().length,late=left&&new Date().getHours()>=15;
   if(lite||late)h+=`<div class="egrp">${lite?`<button class="ecd" data-act="lighter"><span class="ic">${I.leaf}</span><span class="tx"><b>Lighter day</b><small>Starred jobs stay, the rest move to tomorrow</small></span></button>`:''}${late?`<button class="ecd" data-act="roll"><span class="ic">${I.right}</span><span class="tx"><b>Move all jobs to tomorrow</b></span></button>`:''}</div>`;
-  if(!list.length&&!overdue.length&&!evs.length)h+=`<div class="empty"><strong>Nothing planned${isT?' for today':''}</strong>Add one below${isT?', or give a day to something in your brain dump':' to this day'}.</div>`;
+  if(!list.length&&!overdue.length&&!evs.length)h+=`<div class="empty">${isT?'':'<strong>Nothing planned</strong>'}Add one below${isT?', or give a day to something in your brain dump':' to this day'}.</div>`;
   view.innerHTML=h;
 }
 
