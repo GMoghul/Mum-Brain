@@ -3233,7 +3233,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.58.0';
+const APPV='1.59.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3451,7 +3451,7 @@ function shopShareOff(){
 function renderShop(){
   const L=shopList(),buy=L.filter(t=>!t.done),got=L.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const famHas=SHARING&&state.prefs.shopShare==null&&state.tasks.some(t=>t.shop&&t.list===SHARED);
-  let h=`<header class="head"><h1>Shopping list</h1>${subLine(sharePill())}${!SHARING&&ui.shareNote?`<p class="sharenote">To share your list, set up Family sharing first. <button data-act="gofam">Open Settings</button></p>`:''}</header>
+  let h=`<header class="head"><h1>Shopping list</h1>${subLine(sharePill())}${!SHARING&&ui.shareNote?`<p class="sharenote">Set up Family sharing in Settings first.</p>`:''}</header>
   <div class="shop-sug" id="shop-sug" aria-label="Items you've bought before" hidden></div>`;
   if(famHas)h+=`<section class="nudge sfam" aria-label="Family shopping list"><div class="nudge-h"><b>Your family is sharing a shopping list</b></div>
     <p>Join it to see, add and tick the same items.${buy.length?' The items on your own list will be added to it.':''}</p>
@@ -4529,7 +4529,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pdraft)closePSheet(
 
 /* ---------- main events ---------- */
 document.querySelector('.tabs').addEventListener('click',e=>{
-  const b=e.target.closest('.tab');if(!b)return;if(b.dataset.tab==='dump'&&ui.tab==='dump')ui.proj=null;ui.searching=false;ui.tab=b.dataset.tab;if(ui.tab==='today')ui.day=today();if(ui.tab==='week')ui.week=weekHome();
+  const b=e.target.closest('.tab');if(!b)return;if(b.dataset.tab==='dump'&&ui.tab==='dump')ui.proj=null;
+  // v1.59.0: the Brain dump tab always brings Brain dump itself back from Shopping list or Park it
+  if(b.dataset.tab==='dump'&&(ui.filter===SHOP||ui.filter===PARK)){ui.filter=null;ui.shareNote=false;try{localStorage.setItem(KEY+'-filter','');}catch(err){}}
+  ui.searching=false;ui.tab=b.dataset.tab;if(ui.tab==='today')ui.day=today();if(ui.tab==='week')ui.week=weekHome();
   try{localStorage.setItem(KEY+'-tab',ui.tab);}catch(err){}
   window.scrollTo(0,0);render();
 });
