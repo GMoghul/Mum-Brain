@@ -274,8 +274,12 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
    keyboard's own timing, and the tab bar steps out of the way. The big + isn't needed on these two screens. */
 .kbar{display:none;position:fixed;left:max(12px,calc(50% - 268px));right:max(12px,calc(50% - 268px));bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));z-index:7;height:50px;box-sizing:border-box;align-items:center;gap:8px;padding:0 6px 0 18px;border-radius:999px;background:color-mix(in srgb,var(--solid) 66%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 0 0 1px rgba(40,32,24,.06),0 8px 24px rgba(20,24,32,.08);transition:transform .42s cubic-bezier(.38,.7,.125,1);will-change:transform}
 :root[data-kbar] .kbar{display:flex}
-.kbar input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink);font-size:max(16px,calc(16px * var(--ts)));padding:10px 0}
-.kbar input::placeholder{color:var(--muted)}
+.kbar textarea{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink);font:inherit;font-size:max(16px,calc(16px * var(--ts)));line-height:1.35;padding:13px 0;margin:0;resize:none;display:block;overflow-y:auto;max-height:calc(5 * 1.35em + 26px);-webkit-appearance:none}
+.kbar textarea::placeholder{color:var(--muted)}
+/* v1.66.0: the add bar grows as you type (up to five lines), so a longer worry or job can be read back before adding.
+   It grows upwards from the bottom; the + stays at the bottom right. */
+.kbar.tall{height:auto;min-height:50px;align-items:flex-end;padding-bottom:6px;border-radius:25px}
+.kbar.tall textarea{padding:13px 0 7px}
 .kbar button{width:38px;height:38px;border-radius:50%;background:var(--fab);color:#fff;display:grid;place-items:center;flex:none}
 .kbar button svg{width:20px;height:20px}
 :root[data-kbar] .fab{display:none}
@@ -297,7 +301,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .kjump{position:fixed;left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;z-index:8;display:grid;place-items:center;color:var(--ink);
   background:color-mix(in srgb,var(--solid) 66%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 0 0 .5px var(--line),0 3px 10px rgba(40,32,24,.10); /* frosted exactly like the add bar */
   bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));opacity:0;pointer-events:none;transition:opacity .16s,transform .42s cubic-bezier(.38,.7,.125,1)}
-:root[data-kbar] .kjump{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)))}
+:root[data-kbar] .kjump{bottom:calc(148px + var(--kgrow,0px) + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)))}
 .kjump svg{transition:transform .22s ease}
 .kjump[data-dir="up"] svg{transform:rotate(180deg)}
 .kjump[data-mode="kb"],.kjump[data-mode="top"],.kjump[data-mode="end"]{opacity:1;pointer-events:auto}
@@ -1266,7 +1270,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 </nav></div>
 <div class="kfrost" aria-hidden="true"></div>
 <button class="kjump" id="kjump" data-mode="" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
-<div class="kbar" id="kbar"><input id="kin" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add a job"><button id="kadd" aria-label="Add">
+<div class="kbar" id="kbar"><textarea id="kin" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add a job"></textarea><button id="kadd" aria-label="Add">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 
 <div id="editor" aria-hidden="true">
@@ -1830,13 +1834,18 @@ if(NATIVE){
    The list is held still while you type, so the phone has nothing to scroll out of the way. */
 {
   const R=document.documentElement,k=document.getElementById('kin'),B=document.body;let held=false,hy=0;
+  // v1.66.0: fit the bar to what's typed (one line unless it wraps)
+  const kb=document.getElementById('kbar');
+  window.kfit=()=>{kb.classList.remove('tall');k.style.height='';
+    if(k.scrollHeight>k.clientHeight+2){kb.classList.add('tall');k.style.height='auto';k.style.height=k.scrollHeight+'px';}
+    R.style.setProperty('--kgrow',Math.max(0,kb.offsetHeight-50)+'px');};
   const hold=on=>{if(on&&!held){held=true;hy=window.scrollY||0;Object.assign(B.style,{position:'fixed',top:'calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) - '+hy+'px)',left:'0',right:'0',width:'100%',overflow:'hidden'});}
     else if(!on&&held){held=false;Object.assign(B.style,{position:'',top:'',left:'',right:'',width:'',overflow:''});window.scrollTo(0,hy);}};
   const up=h=>{if(document.activeElement!==k)return;R.style.setProperty('--kb',h+'px');R.classList.add('kbon');};
   const down=()=>{R.classList.remove('kbon');};
   k.addEventListener('focus',()=>{if(ui.tab==='dump'&&ui.filter===SHOP&&!held)window.scrollTo(0,0); // v1.54.0: so the 'bought before' chips at the top stay in view while typing
     if(!document.querySelector('.open .sheet,.sheet.open'))hold(true);});
-  k.addEventListener('input',()=>{if(ui.tab==='dump'&&ui.filter===SHOP)paintShopSug();});
+  k.addEventListener('input',()=>{if(ui.tab==='dump'&&ui.filter===SHOP)paintShopSug();kfit();});
   k.addEventListener('blur',()=>{down();hold(false);setTimeout(()=>typeof jsync==='function'&&jsync(),0);});
   k.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();quickAdd();}});
   // v1.50.5: while typing in the bar, a tap on the page only closes the keyboard (it used to open the job you tapped)
@@ -3256,7 +3265,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.65.0';
+const APPV='1.66.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3441,7 +3450,7 @@ function paintShopSug(){
 function shopQuick(){
   const q=document.getElementById('kin'),v=(q.value||'').trim();
   if(!v){q.focus();return;}
-  if(shopAdd(v)){q.value='';render();}
+  if(shopAdd(v)){q.value='';kfit();render();}
 }
 function shopTick(id){
   const t=find(id);if(!t||!t.shop)return;
@@ -3565,7 +3574,7 @@ function parkAdd(){
   const q=document.getElementById('kin'),v=(q.value||'').trim();
   if(!v){q.blur();openWorry(null);return;}
   // v1.54.0: the keyboard closes so the 'nudge you about it?' card underneath can be seen
-  const w=newWorry(v);park.items.push(w);ui.parkNew=w.id;savePark();q.value='';q.blur();render();
+  const w=newWorry(v);park.items.push(w);ui.parkNew=w.id;savePark();q.value='';kfit();q.blur();render();
 }
 const whenText=ms=>{const d=new Date(ms);return absDay(ymd(d))+', '+fmtTime(pad(d.getHours())+':'+pad(d.getMinutes()));};
 // Make it a job / Keep parked / Let it go, each with Undo
@@ -3868,12 +3877,12 @@ function quickAdd(){
   if(bar&&ui.tab==='dump'&&ui.filter===PARK)return parkAdd();
   if(bar&&ui.tab==='dump'&&ui.filter===SHOP)return shopQuick();
   if(bar&&ui.tab==='dump'&&ui.filter===PROJ&&!(ui.proj&&projOf(ui.proj))){ // v1.56.0: on the projects list the bar starts a new project with that name
-    const k=document.getElementById('kin'),n=(k.value||'').trim();k.value='';k.blur();openPSheet('new',null,n);return;}
+    const k=document.getElementById('kin'),n=(k.value||'').trim();k.value='';kfit();k.blur();openPSheet('new',null,n);return;}
   const q=document.getElementById(bar?'kin':'quick');const v=(q.value||'').trim();
   if(!v){if(bar){q.blur();document.getElementById('fab').click();}else q.focus();return;} // v1.50.0: empty bottom bar opens the full job card
   const p=nlParse(v),day=bar&&ui.tab==='today'?ui.day:null; // on Today the job goes on the day you're looking at
   const t=blank(Object.assign({title:v},newDefaults(),day?{date:day}:{},p?{title:p.title,date:p.date||day,time:p.time}:{}));
-  state.tasks.push(t);save();if(bar)q.value='';else ui.refocus=true;render();
+  state.tasks.push(t);save();if(bar){q.value='';kfit();}else ui.refocus=true;render();
   if(p)snack('Added for '+whenLabel(p.date,p.time),()=>{const x=find(t.id);if(!x)return;x.title=v;x.date=null;x.time=null;x.alarm='none';save();render();});
 }
 
@@ -4659,7 +4668,7 @@ view.addEventListener('click',e=>{
     if(act==='squick'){shopQuick();return;}
     if(act==='stick'){shopTick(a.dataset.id);return;}
     if(act==='ssug'){const q=document.getElementById('kin'),typing=document.activeElement===q,rest=q.value.split(/[,;\n]/).slice(0,-1).join(', ').trim();
-      if(shopAdd(a.dataset.t)){q.value=rest?rest+', ':'';render();if(typing)q.focus();}return;}
+      if(shopAdd(a.dataset.t)){q.value=rest?rest+', ':'';kfit();render();if(typing)q.focus();}return;}
     if(act==='sbshow'){ui.showBasket=!ui.showBasket;render();return;}
     if(act==='sbclear'){undoable(n=>`Cleared ${n} item${n>1?'s':''} from the basket`,()=>{const ids=new Set(shopList().filter(t=>t.done).map(t=>t.id)),n0=state.tasks.length;state.tasks=state.tasks.filter(t=>!ids.has(t.id));return n0-state.tasks.length;});return;}
     if(act==='sshare'&&!SHARING){ui.shareNote=true;render();return;} // v1.58.0: no family yet, so point to Settings instead
