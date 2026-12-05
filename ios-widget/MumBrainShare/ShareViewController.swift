@@ -126,8 +126,8 @@ enum LetterReader {
 
     // Read the words in a picture, top to bottom, on the phone.
     static func read(_ image: CGImage, done: @escaping (String) -> Void) {
-        let req = VNRecognizeTextRequest { r, _ in
-            let obs = (r?.results as? [VNRecognizedTextObservation]) ?? []
+        let req = VNRecognizeTextRequest { (r: VNRequest, _: Error?) in
+            let obs = (r.results as? [VNRecognizedTextObservation]) ?? []
             let sorted = obs.sorted {
                 let a = $0.boundingBox, b = $1.boundingBox
                 if abs(a.midY - b.midY) > min(a.height, b.height) * 0.5 { return a.midY > b.midY } // Vision measures from the bottom
@@ -136,7 +136,7 @@ enum LetterReader {
             let lines = sorted.compactMap { $0.topCandidates(1).first?.string }
             done(joinLines(lines))
         }
-        req.recognitionLevel = .accurate
+        req.recognitionLevel = VNRequestTextRecognitionLevel.accurate
         req.usesLanguageCorrection = true
         DispatchQueue.global(qos: .userInitiated).async {
             do { try VNImageRequestHandler(cgImage: image, options: [:]).perform([req]) }
