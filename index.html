@@ -676,6 +676,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .nudge{background:var(--accent-soft);border-radius:18px;padding:16px 16px 8px 14px;margin-bottom:22px}
 .nudge-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .nudge-h b{font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(18px * var(--hs, 1) * var(--ts));font-weight:400} /* v1.44.2: heading font, not bold */
+.daycard .nudge-h b{font-size:calc(22px * var(--hs, 1) * var(--ts))} /* v1.69.0: same size when the day card is open */
 .nudge-h button{flex:none;font-size:calc(14px * var(--ts));color:var(--muted)}
 .nudge-btns{flex:none;display:flex;gap:14px}
 .nudge-h .nh-hide{color:var(--accent);font-weight:600}
@@ -683,8 +684,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 /* v1.68.0: Here's your day, sorted! */
 .daycard{padding:14px 16px 14px 16px;margin:-8px 0 20px}
 .daycard.open{padding:16px 16px 8px 14px}
-.daycard .dc-t{display:block;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(18.5px * var(--hs, 1) * var(--ts));font-weight:400}
-.daycard .dc-m{display:block;margin-top:3px;font-size:calc(13.5px * var(--ts));color:var(--accent);font-weight:600;line-height:1.35}
+.daycard .dc-t{display:block;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(22px * var(--hs, 1) * var(--ts));font-weight:400;line-height:1.25} /* v1.69.0: a little larger, same light weight as the page heading */
+.daycard .dc-m{display:block;margin-top:3px;font-size:calc(13.5px * var(--ts));color:color-mix(in srgb,var(--accent) 80%,var(--ink));font-weight:600;line-height:1.35} /* v1.69.0: a touch deeper so it reads clearly under the larger headline */
 .daycard.open .dc-m{margin:2px 0 8px}
 .dc-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 0 0;margin-top:9px;border-top:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
 .dc-tx{flex:1;min-width:0;font-size:calc(13.5px * var(--ts));color:var(--ink);line-height:1.35}
@@ -3286,7 +3287,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.68.1';
+const APPV='1.69.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -5257,6 +5258,7 @@ async function takeWidgetTicks(){
 // v1.46.0 Siri: jobs said to Siri ("Add to Mum Brain") wait in the shared space until the app opens.
 // v1.47.0: the Share sheet uses the same queue, with extra text (n), a link (u) and where it goes (w:
 // dump, today, tomorrow or shop). Dates and times are read like the Brain dump box; Siri writes "3 p.m.", tidied to "3pm".
+// v1.69.0: jobs found in a shared screenshot or photo (school letter) arrive with their own date (d, YYYY-MM-DD) and time (tm, HH:MM).
 async function takeSiriAdds(){
   if(!WB||!WB.takeAdds)return;
   try{
@@ -5273,8 +5275,9 @@ function addSpoken(items,from){
     v=v[0].toUpperCase()+v.slice(1);
     const note=[String(it.n||'').trim(),String(it.u||'').trim()].filter(Boolean).join('\n').slice(0,4000);
     if(it.w==='shop'){if(state.prefs.shop!=='on')state.prefs.shop='on';s+=shopAdd([v,String(it.n||'')].filter(Boolean).join('\n'))?1:0;continue;}
-    const p=nlParse(v),o={title:v,note};
-    if(p){o.title=p.title;o.date=p.date;o.time=p.time;}
+    const o={title:v,note},ok=x=>/^\d{4}-\d{2}-\d{2}$/.test(x);
+    if(ok(String(it.d||''))){o.date=it.d;if(/^\d{2}:\d{2}$/.test(String(it.tm||'')))o.time=it.tm;} // v1.69.0: a date read from a shared letter/screenshot, already checked on the Share card
+    else{const p=nlParse(v);if(p){o.title=p.title;o.date=p.date;o.time=p.time;}}
     if(it.w==='today'||it.w==='tomorrow')o.date=it.w==='today'?t0:addDays(t0,1); // the day picked on the Share card wins; a time said in the job is kept
     last=blank(o);state.tasks.push(last);n++;
   }
