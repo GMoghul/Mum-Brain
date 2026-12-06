@@ -1082,13 +1082,19 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 
 /* welcome screens (first open only; replay from Settings › Help) */
 #welcome{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;
-  padding:calc(14px + max(env(safe-area-inset-top,0px),var(--sat0,0px))) 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));opacity:0;transition:opacity .25s}
+  padding:calc(14px + max(env(safe-area-inset-top,0px),var(--sat0,0px))) 16px calc(18px + max(30px,env(safe-area-inset-bottom,0px),var(--sab0,0px)));opacity:0;transition:opacity .25s}
+/* v1.71.0: the guides match the tester video – watercolour strip along the bottom, spaced capital step label, one handwritten line at the end */
+.wl-wash{position:absolute;left:0;right:0;bottom:0;height:30px;background-size:100% 100%;background-repeat:no-repeat;opacity:var(--wash-op);pointer-events:none}
+.wl-note{font-family:'Caveat',cursive;font-weight:500;font-size:27px;line-height:1;color:#5E52B4;transform:rotate(-3deg);margin-top:22px}
+.wl-note svg{display:block;margin:3px auto 0;height:9px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wl-note{color:#C4B8F5}}
+:root[data-theme="dark"] .wl-note{color:#C4B8F5}
 #welcome[hidden]{display:none}
 #welcome.show{opacity:1}
 .wl-top{display:flex;justify-content:flex-end;max-width:460px;width:100%;margin:0 auto}
 .wl-skip{font-size:15px;font-weight:500;color:var(--muted);padding:8px 4px}
 .wl-body{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding-top:min(12vh,90px);max-width:460px;width:100%;margin:0 auto;text-align:center}
-.wl-step{font-size:14px;font-weight:600;color:var(--accent)}
+.wl-step{font-size:11px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
 .wl-body h2{font-family:var(--font-head);letter-spacing:var(--hls);font-weight:var(--hw);font-size:38px;line-height:1.1;margin:8px 0 12px}
 .wl-body p{margin:0 auto;max-width:340px;color:var(--muted);font-size:17px;line-height:1.5}
 .wl-eg{margin-top:10px;font-size:15px;color:var(--muted);font-family:var(--font-sub);font-style:var(--sub-style)}
@@ -1137,7 +1143,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .fj{flex:2!important;text-align:left!important;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
 .wl-art .tags{display:flex;gap:6px;margin:0 0 6px}
 .wl-art .tags i{font-style:normal;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;gap:5px}
-.wl-art .tags i.on{background:var(--primary);color:var(--solid)}
+.wl-art .tags i.on{background:var(--accent-soft);color:var(--accent)} /* v1.71.0: soft blue like the app's other chips (was a solid dark pill) */
 .wl-art .tags svg{width:12px;height:12px}
 @keyframes wlblink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#welcome{transition:none}.wl-art .cur{animation:none}}
@@ -1523,7 +1529,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wl-h" hidden>
   <div class="wl-top"><button class="wl-skip" data-wl="skip">Skip</button></div>
   <div class="wl-body" id="wl-body" aria-live="polite"></div>
-  <div class="wl-foot"><div class="wl-dots" id="wl-dots"></div><button class="wl-next" id="wl-next" data-wl="next">Next</button><div class="wl-slogan" id="wl-slogan"></div></div>
+  <div class="wl-wash" aria-hidden="true"></div><div class="wl-foot"><div class="wl-dots" id="wl-dots"></div><button class="wl-next" id="wl-next" data-wl="next">Next</button><div class="wl-slogan" id="wl-slogan"></div></div>
 </div>
 
 <div id="settings" aria-hidden="true">
@@ -1730,6 +1736,8 @@ const BRAND={
     {h:'Move things around',p:'Hold a job, then drag it up or down. On the Week tab you can drag it to another day.',eg:'Hard day? Tap Lighter day on Today to move the less important jobs to tomorrow.',
      art:{kind:'move',jobs:['Book dentist','Birthday present','Socks that fit']}}
   ],
+  howtoNote:'That’s it, really.',     // v1.71.0 handwritten line on the last How it works screen (matches the tester video)
+  shareNote:'Thanks, love x',          // v1.71.0 handwritten line on the last How sharing works screen
   sharehow:[                           // "How sharing works" guide: opened from Settings › Family sharing and Settings › Help
     {h:'Create your family',p:'Open Settings, go to Family sharing and tap Create a family. You’ll get your own family code.',eg:'You’re the family’s admin, so you can make others admin or remove people, like a WhatsApp group.',
      art:{kind:'create',code:'K7QM-42XP'}},
@@ -3294,7 +3302,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.70.2';
+const APPV='1.71.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -5738,15 +5746,16 @@ const art=i=>{const a=W[i].art;
   if(i===0)return `<div class="wl-art"><div class="q"><span>${esc(a.type)}</span><span class="cur"></span><b>+</b></div><ul>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}<span class="tag">No day yet</span></li>`).join('')}</ul></div>`;
   if(i===1)return `<div class="wl-art"><div class="hd">Sort 3 jobs</div><ul>${a.jobs.map(j=>`<li>${esc(j)}<span class="db"><i>Today</i><i>Tomorrow</i></span></li>`).join('')}</ul></div>`;
   return `<div class="wl-art"><div class="hd">Today</div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;};
+const wlNote=t=>t?`<div class="wl-note">${esc(t)}<svg viewBox="0 0 200 14" preserveAspectRatio="none" style="width:${Math.round(t.length*11)}px" aria-hidden="true"><path d="M6 9c40-6 90-7 150-4 14 1 26 2 38 3" fill="none" stroke="#B9AEF0" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg></div>`:'';
 function paintWl(){
   const w=W[wi],last=wi===W.length-1,ht=set==='howto',sh=set==='share';
-  document.getElementById('wl-body').innerHTML=`${art(wi)}${ht||sh?`<div class="wl-step">${ht?'How it works':'Sharing'}</div>`:''}<h2 id="wl-h">${esc(w.h)}</h2><p>${esc(w.p)}</p>${w.eg?`<div class="wl-eg">${esc(w.eg)}</div>`:''}`;
+  document.getElementById('wl-body').innerHTML=`${art(wi)}${ht||sh?`<div class="wl-step">${ht?'How it works':'Sharing'}</div>`:''}<h2 id="wl-h">${esc(w.h)}</h2><p>${esc(w.p)}</p>${w.eg?`<div class="wl-eg">${esc(w.eg)}</div>`:''}${last&&(ht||sh)?wlNote(ht?BRAND.howtoNote:BRAND.shareNote):''}`;
   document.getElementById('wl-dots').innerHTML=W.map((x,j)=>`<button class="${j===wi?'on':''}" data-wl="go" data-i="${j}" aria-label="Step ${j+1}: ${esc(x.h)}"${j===wi?' aria-current="step"':''}></button>`).join('');
   // first open: the welcome leads straight into the how-to
   document.getElementById('wl-next').textContent=last?(sh?'Got it':chain&&!ht?'Show me how':'Let’s start'):'Next';
   document.querySelector('.wl-skip').style.visibility=last&&!(chain&&!ht)?'hidden':'';
   document.getElementById('wl-slogan').textContent=last&&!sh&&ht===chain?BRAND.slogan:'';}
-function openWl(which,first){set=which;W=SETS[which];wi=0;chain=!!first&&which==='welcome'&&SETS.howto.length>0;paintWl();
+function openWl(which,first){set=which;W=SETS[which];wi=0;{const sw=document.querySelector('.wash'),ww=wl.querySelector('.wl-wash');if(sw&&ww)ww.style.backgroundImage=sw.style.backgroundImage;}chain=!!first&&which==='welcome'&&SETS.howto.length>0;paintWl();
   wl.hidden=false;requestAnimationFrame(()=>wl.classList.add('show'));document.getElementById('wl-next').focus();}
 function seenIt(){if(set==='share')return;try{localStorage.setItem(WK,'1');if(set==='howto'||chain)localStorage.setItem(HK,'1');}catch(e){}}
 function closeWl(){seenIt();chain=false;wl.classList.remove('show');setTimeout(()=>{wl.hidden=true;},250);}
