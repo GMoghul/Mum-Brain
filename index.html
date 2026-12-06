@@ -1822,6 +1822,7 @@ hintsTouch();document.addEventListener('visibilitychange',()=>{if(document.visib
  set('fb-recommend','textContent',BRAND.recommendQ);
  const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content=BRAND.short;}
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // true only in the App Store version
+const IPHONE_APP=NATIVE&&!!window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios'; // Android: iPhone-only extras (iCloud, widgets, Apple push) stay off until their Android versions are built
 /* iPhone app only: while a sheet (New job, project, Settings) is open, the page underneath is held still
    (it can't scroll), so the phone has nothing to push up when the keyboard appears and the sheet's top stays
    in view. When the sheet closes, the page goes back to exactly where it was. */
@@ -2603,7 +2604,7 @@ window.addEventListener('online',()=>noteFlush());
 
 /* Receiving (phone app only): this phone registers with Apple for notifications and tells the family list
    where to send them, plus whether to make a sound. The phone's own settings (Focus, silent) always apply. */
-var PN=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.PushNotifications)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('PushNotifications'))):null;
+var PN=IPHONE_APP?((window.Capacitor.Plugins&&window.Capacitor.Plugins.PushNotifications)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('PushNotifications'))):null;
 let pushToken=null,pushPerm=null,pushDoneFor='';
 const shareNotif=()=>['sound','quiet','off'].includes(state.prefs&&state.prefs.shN)?state.prefs.shN:'sound';
 async function pushSetup(force){
@@ -5247,7 +5248,7 @@ if(LN){
    The widget can't read the app's storage, so the app hands it a small summary (the next 8 days of jobs,
    the brain dump count and the theme colours) through a shared space on the phone. The widget moves on to
    the next day by itself at midnight; it's refreshed whenever jobs change or the app is closed. */
-var WB=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.WidgetBridge)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('WidgetBridge'))):null;
+var WB=IPHONE_APP?((window.Capacitor.Plugins&&window.Capacitor.Plugins.WidgetBridge)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('WidgetBridge'))):null;
 var widgetTimer=null,widgetLast='';
 async function takeWidgetTicks(){
   if(!WB||!WB.takeTicks)return;
@@ -5867,7 +5868,7 @@ document.getElementById('bk-confirm').addEventListener('click',e=>{
    Left out on purpose: the family's shared list (it lives with the family, and the family code is never backed up)
    and Park it worries (they stay on this phone only).
    Each phone or iPad has its own slot, so two devices with different lists don't overwrite each other. */
-var ICB=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.ICloudBackup)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('ICloudBackup'))):null;
+var ICB=IPHONE_APP?((window.Capacitor.Plugins&&window.Capacitor.Plugins.ICloudBackup)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('ICloudBackup'))):null;
 var icb={timer:null,busy:false,found:null,avail:null,all:[]};
 function icbOn(){return !!ICB&&((state.prefs&&state.prefs.icloud)||'on')==='on';}
 function icbInfo(){try{return JSON.parse(localStorage.getItem(KEY+'-icb')||'null');}catch(e){return null;}}

@@ -7,7 +7,8 @@
     "backgroundColor": "#F9F8FC"
   },
   "android": {
-    "backgroundColor": "#F9F8FC"
+    "backgroundColor": "#F9F8FC",
+    "adjustMarginsForEdgeToEdge": "force"
   },
   "plugins": {
     "LocalNotifications": {
