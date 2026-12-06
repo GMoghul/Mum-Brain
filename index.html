@@ -755,6 +755,12 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .ech.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .ech.cl:not(.st){padding-left:3px}
 .ech.past,.ech.out{opacity:.5}
+/* v1.70.0: event chips match the app's look - a soft watercolour wash of the event colour with a fine outline in that colour and deeper-tinted words (same recipe as the round event icons in the lists), instead of solid blocks */
+.ech{box-sizing:border-box;border:1px solid color-mix(in srgb,var(--c) 60%,var(--solid));line-height:14px;font-weight:600;color:color-mix(in srgb,var(--c) 72%,var(--ink));
+  background:linear-gradient(100deg,color-mix(in srgb,var(--c) 26%,var(--solid)) 0%,color-mix(in srgb,var(--c) 15%,var(--solid)) 70%,color-mix(in srgb,var(--c) 20%,var(--solid)) 100%)}
+.ech.cl{border-left:0}
+.ech.cr{border-right:0}
+.ech.past,.ech.out{opacity:.6}
 .evday{margin:0 0 4px}
 .evday-hint{margin:-4px 0 10px;font-size:13.5px;color:var(--muted)}
 .evday .task .grip{margin-right:4px}
@@ -3287,7 +3293,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.69.2';
+const APPV='1.70.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
