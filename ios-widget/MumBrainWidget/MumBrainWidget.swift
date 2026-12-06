@@ -502,8 +502,10 @@ struct Row: View {
         HStack(spacing: 7) {
             if job.isEv {
                 // an event: a filled dot in its colour, a little smaller than the tick ring (v1.35.0)
+                // v1.70.0: a pale wash with a fine ring in the event colour, like the app's event icons
                 Circle()
-                    .fill(Color(hex: job.c))
+                    .fill(Color(hex: job.c).opacity(p.dark ? 0.38 : 0.24))
+                    .overlay(Circle().strokeBorder(Color(hex: job.c).opacity(0.75), lineWidth: 1.25))
                     .frame(width: size + 1, height: size + 1)
             } else if #available(iOSApplicationExtension 17.0, *), !day.isEmpty {
                 // tap the circle to tick the job off (bigger tap area than the circle itself)
@@ -1103,14 +1105,23 @@ struct WeekPill: View {
         let k = pill.k ?? 0
         // the pill takes its column's width; the name sits on top and is cut off at the edge (like TimeTree),
         // so a long name can never push the columns wider (v1.35.1)
+        // v1.70.0: events match the app's Month calendar - a soft watercolour wash of the event colour,
+        // a fine outline in that colour and deeper-tinted words, instead of a solid block
+        let inkHex = p.dark ? "#ECEEF1" : "#23201C"
         RoundedRectangle(cornerRadius: 3.5)
-            .fill(ev ? c : c.opacity(p.dark ? 0.32 : 0.16))
+            .fill(ev ? AnyShapeStyle(LinearGradient(colors: [c.opacity(p.dark ? 0.40 : 0.26), c.opacity(p.dark ? 0.26 : 0.15)],
+                                                    startPoint: .leading, endPoint: .trailing))
+                     : AnyShapeStyle(c.opacity(p.dark ? 0.32 : 0.16)))
+            .overlay(
+                RoundedRectangle(cornerRadius: 3.5)
+                    .strokeBorder(ev ? c.opacity(0.6) : Color.clear, lineWidth: 0.75)
+            )
             .frame(maxWidth: .infinity)
             .frame(height: 11.5)
             .overlay(
                 Text(pill.t)
                     .font(.system(size: 8.5, weight: .semibold))
-                    .foregroundColor(ev ? (lightHex(pill.c) ? Color(hex: "#23201C") : .white) : p.ink)
+                    .foregroundColor(ev ? mixed(pill.c, inkHex, 0.72) : p.ink)
                     .lineLimit(1)
                     .fixedSize()
                     .padding(.leading, 2.5),
