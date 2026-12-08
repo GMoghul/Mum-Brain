@@ -1935,6 +1935,15 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
 const today=()=>ymd(new Date());
+/* v1.73.0 tester round: a quiet count of the different days the app was used (opened, or a job ticked from the
+   widget, or added with Siri or the Share sheet). It stays on this phone only (never sent, never in backups) and
+   shows as one small line under Feedback in Settings, e.g. "Trial · 9 days so far". No target, dots or missed days
+   on purpose (no streaks). Neutral wording, as partners test too. Goes when Feedback moves for the App Store version. */
+const TRIAL_KEY=KEY+'-trialdays';
+function trialDays(){try{const L=JSON.parse(localStorage.getItem(TRIAL_KEY)||'[]');return Array.isArray(L)?L:[];}catch(e){return [];}}
+function trialMark(d){try{const L=trialDays();if(d&&L.indexOf(d)<0){L.push(d);L.sort();localStorage.setItem(TRIAL_KEY,JSON.stringify(L.slice(-90)));}}catch(e){}}
+function trialLine(){const n=trialDays().length;if(!n)return '';return n>=12?`Trial · ${n} days, thank you! 🤗`:`Trial · ${n} day${n===1?'':'s'} so far`;}
+trialMark(today());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')trialMark(today());});
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const dim=(y,m)=>new Date(y,m+1,0).getDate();
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3302,7 +3311,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.72.0';
+const APPV='1.73.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -5263,6 +5272,7 @@ async function takeWidgetTicks(){
   try{
     const r=await WB.takeTicks(),L=JSON.parse((r&&r.ticks)||'[]');let n=0;
     L.sort((a,b)=>(a.at||0)-(b.at||0)).forEach(k=>{
+      if(k.at)trialMark(ymd(new Date(k.at*1000)));
       const t=find(k.id);if(!t||!k.d||isDone(t,k.d)===!!k.done)return;
       if(isRep(t)){t.completions=t.completions||{};if(k.done)t.completions[k.d]=true;else delete t.completions[k.d];}
       else{t.done=!!k.done;t.doneAt=t.done?Date.now():null;}
@@ -5279,6 +5289,7 @@ async function takeSiriAdds(){
   if(!WB||!WB.takeAdds)return;
   try{
     const r=await WB.takeAdds(),L=JSON.parse((r&&r.adds)||'[]');
+    L.forEach(k=>{if(k.at)trialMark(ymd(new Date(k.at*1000)));});
     if(L.length)addSpoken(L.sort((a,b)=>(a.at||0)-(b.at||0)),L.every(k=>k.src==='share')?'':'Siri');
   }catch(e){}
 }
@@ -5425,7 +5436,7 @@ Object.assign(SI,{bulb:SICO('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0
   book:SICO('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>')});
 const segV=id=>{const b=document.querySelector('#'+id+' button.on');return b?b.textContent.trim():'';};
 const SROWS=[
-  ['Feedback',[{k:'fb',l:'Tell us what you think',f:'Feedback',ic:'chat'}]],
+  ['Feedback',[{k:'fb',l:'Tell us what you think',f:'Feedback',ic:'chat',subf:trialLine}]],
   ['General',[
     {k:'start',l:'Open app on',f:'Open app on',ic:'home',v:()=>segV('s-start'),quiet:1},
     {k:'wk',l:'Week view',f:'Week view',ic:'week',v:()=>segV('s-wk'),quiet:1},
@@ -5466,7 +5477,7 @@ const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
     if(r.quiet&&r.el)r.el.querySelectorAll(':scope>.rep-hint').forEach(h=>h.classList.add('pg-dup'));}));
   const main=document.createElement('div');main.id='st-main';
   main.innerHTML=`<p class="st-lead">Make ${esc(BRAND.short)} work for you.</p>`+SROWS.map(([g,R])=>`<section class="sgp" data-sg="${esc(g)}"><h3>${esc(g)}</h3><div class="scard">`+R.map(r=>
-    `<div class="setrow${r.click?' link':''}" data-srow="${r.k}"${r.sw?'':' role="button" tabindex="0"'}><span class="sic">${SI[r.ic]}</span><span class="stx"><span class="sl">${esc(r.l)}</span>${r.sub?`<span class="ssub">${esc(r.sub)}</span>`:''}</span>`
+    `<div class="setrow${r.click?' link':''}" data-srow="${r.k}"${r.sw?'':' role="button" tabindex="0"'}><span class="sic">${SI[r.ic]}</span><span class="stx"><span class="sl">${esc(r.l)}</span>${r.sub?`<span class="ssub">${esc(r.sub)}</span>`:r.subf?'<span class="ssub" hidden></span>':''}</span>`
     +(r.sw?`<button class="ssw" role="switch" aria-checked="false" aria-label="${esc(r.l)}" data-ssw="${r.sw}"><i></i></button>`:`${r.v?'<span class="sv"></span>':''}<i class="schev" aria-hidden="true"></i>`)+`</div>`).join('')+`</div></section>`).join('');
   const top=sh.querySelector('.sheet-top');
   top.insertAdjacentHTML('afterend','<button class="st-back" id="st-back" hidden><i aria-hidden="true"></i>Settings</button>');
@@ -5563,6 +5574,7 @@ function sgSync(){placeOpts();
   SROWS.forEach(([,R])=>R.forEach(r=>{const row=st.querySelector(`[data-srow="${r.k}"]`);if(!row)return;
     row.hidden=r.show?!r.show():!!(r.el&&r.el.hidden);
     if(r.v){const v=row.querySelector('.sv');if(v)v.textContent=r.v()||'';}
+    if(r.subf){const x=row.querySelector('.ssub'),t=r.subf()||'';if(x){x.textContent=t;x.hidden=!t;}}
     if(r.sw){const on=segV(r.sw==='nudge'?'s-nudge':'s-lite')==='On',b=row.querySelector('.ssw');b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));}}));
   st.querySelectorAll('.sgp').forEach(g=>{g.hidden=[...g.querySelectorAll('.setrow')].every(x=>x.hidden);});
 }
