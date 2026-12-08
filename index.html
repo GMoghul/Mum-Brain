@@ -3302,7 +3302,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.71.0';
+const APPV='1.72.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3386,7 +3386,8 @@ function renderDump(){
   if(ui.filter===PARK)return renderPark();
   if(ui.filter===SHOP)return renderShop();
   const wb=whoBar();
-  const T=state.tasks.filter(t=>vis(t)&&!t.proj&&!isEv(t)&&(!ui.who||whoKey(t)===ui.who)),t0=today(); // events live on Today, Week and Month
+  const T=state.tasks.filter(t=>vis(t)&&!(t.proj&&t.done&&!isRep(t))&&!isEv(t)&&(!ui.who||whoKey(t)===ui.who)),t0=today(); // events live on Today, Week and Month
+  /* v1.72.0: project jobs show on Brain dump too (with the project's name chip), so All really is everything; finished ones stay inside their project */
   const undated=T.filter(t=>!isRep(t)&&!t.date&&!t.done).sort(byStar);
   const sched=T.filter(t=>!isRep(t)&&t.date&&!t.done&&!(t.ev&&(t.end||t.date)<t0)).sort((a,b)=>a.date.localeCompare(b.date)||byStar(a,b));
   const reps=T.filter(isRep).sort(byStar);
@@ -4221,7 +4222,7 @@ function paintProjs(){
   const opts=[[null,'None','']].concat(L.map(p=>[p.id,p.name,p.color]));
   if(draft.proj&&!L.some(p=>p.id===draft.proj)){const p=projOf(draft.proj);if(p)opts.push([p.id,p.name,p.color]);}
   fProjs.innerHTML=opts.map(([id,n,c])=>`<button class="opt${(draft.proj||null)===id?' on':''}" data-proj="${id||''}" style="display:inline-flex;align-items:center;gap:7px">${id?`<i style="width:9px;height:9px;border-radius:3px;background:${hex(c)}"></i>`:''}${esc(n)}</button>`).join('');
-  projHint.textContent=draft.proj?'Choose None to move it back to your brain dump.':'Putting a job in a project moves it out of your brain dump.';
+  projHint.textContent=draft.proj?'Choose None to take it out of the project.':'It stays on your brain dump too, with the project\u2019s name on it.';
 }
 function paintCl(){
   const cl=draft.checklist||[];
