@@ -3322,7 +3322,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.73.1';
+const APPV='1.73.2';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4674,6 +4674,8 @@ document.querySelector('.tabs').addEventListener('click',e=>{
   const b=e.target.closest('.tab');if(!b)return;if(b.dataset.tab==='dump'&&ui.tab==='dump')ui.proj=null;
   // v1.59.0: the Brain dump tab always brings Brain dump itself back from Shopping list or Park it
   if(b.dataset.tab==='dump'&&(ui.filter===SHOP||ui.filter===PARK)){ui.filter=null;ui.shareNote=false;try{localStorage.setItem(KEY+'-filter','');}catch(err){}}
+  // v1.73.2: Projects is its own page on Brain dump, so it doesn't follow you to another tab (Week would look empty)
+  if(b.dataset.tab!==ui.tab&&ui.filter===PROJ){ui.filter=null;ui.proj=null;try{localStorage.setItem(KEY+'-filter','');}catch(err){}}
   ui.searching=false;ui.tab=b.dataset.tab;if(ui.tab==='today')ui.day=today();if(ui.tab==='week')ui.week=weekHome();
   try{localStorage.setItem(KEY+'-tab',ui.tab);}catch(err){}
   window.scrollTo(0,0);render();
