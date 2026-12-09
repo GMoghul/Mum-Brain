@@ -1240,8 +1240,17 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 #minibar::before,#minibar b,.head,.today-head,.mhead{transition:opacity .14s linear,transform .14s linear;will-change:opacity}
 
 /* v1.49.1: even spacing in the Today header: date, filters, 3-things bar, then the lists */
-.today-head+.fpicks{margin-bottom:16px}
 .fpicks+.nudge{margin-bottom:22px}
+/* v1.73.1: Today, Week and Month share one header layout (28px title, subtitle row, then the filters), so the
+   title, the date line and the Jobs/Events pills land on exactly the same line as you switch tabs */
+.today-head,.head.whd,.mhead{display:block;padding:0 4px 18px;min-height:0}
+.today-head .dow,.head.whd h1,.mhead h1{margin:0;font-size:calc(28px * var(--hs));line-height:1.1}
+.mhead h1{display:flex;padding-right:80px}
+.mtitle{line-height:inherit}
+.today-head .date-row,.head.whd .date-row,.mhead .date-row{margin-top:6px;min-height:25px}
+.today-head .date,.head.whd .whead-sub,.mhead .whead-sub{margin-top:0;font-size:17.5px;line-height:25px}
+.fpicks+.daycard{margin-top:0}
+.fpghost{visibility:hidden;pointer-events:none}
 </style>
 </head>
 <body>
@@ -3253,9 +3262,11 @@ function calNav(){
   const c=calMode(),mid=evOn()?`<div class="mvseg" role="group" aria-label="Show on the calendar"><button data-act="mview" data-v="plan" class="${c?'':'on'}" aria-pressed="${!c}">Jobs</button><button data-act="mview" data-v="cal" class="${c?'on':''}" aria-pressed="${c}">Events</button></div>`:'';
   return `<div class="calnav"><button class="navbtn" data-act="prev" aria-label="Previous month">${I.left}</button>${mid}<button class="navbtn" data-act="next" aria-label="Next month">${I.right}</button></div>`;
 }
-function renderEvCal(head,y,m){
+function renderEvCal(head,y,m,pk){
   // v1.37.2: no list underneath any more; tapping a day opens its day card
-  view.innerHTML=head+pickBar('events')+`<div class="cal ecal"${ui.mpick?' hidden':''}>${calNav()}<div class="wk">${['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')}</div>${evCalWeeks(y,m)}</div>`;
+  // v1.73.1: no family or groups = no Events pill; an invisible stand-in keeps the calendar where the Jobs view has it
+  const pb=pickBar('events')||`<div class="fpicks fpghost" aria-hidden="true"><span class="fchip fpill">${I.cal}<span class="fl">Events</span>${CHEV}</span></div>`;
+  view.innerHTML=head+pb+(pk||'')+`<div class="cal ecal"${ui.mpick?' hidden':''}>${calNav()}<div class="wk">${['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')}</div>${evCalWeeks(y,m)}</div>`;
 }
 /* v1.37.2: the day card, slides up when a day on the Events calendar is tapped */
 function evDayList(s){
@@ -3311,7 +3322,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.73.0';
+const APPV='1.73.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4001,13 +4012,17 @@ function renderMonth(){
   const sd=parse(ui.sel);
   const list=state.tasks.filter(t=>vis(t)&&!isEv(t)&&occurs(t,ui.sel)).sort((a,b)=>(isDone(a,ui.sel)-isDone(b,ui.sel))||byTime(a,b));
   const chev='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  // v1.73.1: a subtitle row like Today and Week, so the filters sit at the same height on all three pages;
+  // 'This month' sits in that row instead of its own line, so nothing jumps when you leave this month
+  const nw=new Date(),gap=(y-nw.getFullYear())*12+m-nw.getMonth();
+  const mrel=gap===0?'This month':gap===1?'Next month':gap===-1?'Last month':gap>0?'In '+gap+' months':Math.abs(gap)+' months ago';
   const head=`<header class="mhead"><h1><button class="mtitle" data-act="mpick" aria-expanded="${ui.mpick}">${MONTHS[m]} <span>${y}</span>${chev}</button></h1>
-</header>
-  ${(y===new Date().getFullYear()&&m===new Date().getMonth())||ui.mpick?'':'<div class="backm"><button class="pill sm" data-act="thismonth">Back to this month</button></div>'}
-  ${ui.mpick?picker(y,m):''}`;
-  if(calMode())return renderEvCal(head,y,m);
+  <div class="date-row"><div class="date whead-sub">${mrel}</div>${gap===0||ui.mpick?'':'<button class="pill sm" data-act="thismonth">This month</button>'}</div>
+</header>`;
+  const pk=ui.mpick?picker(y,m):''; // v1.73.1: the picker opens under the filters, so they stay put
+  if(calMode())return renderEvCal(head,y,m,pk);
   let h=head+`
-  ${pickBar('jobs')}
+  ${pickBar('jobs')}${pk}
   <div class="cal"${ui.mpick?' hidden':''}>${calNav()}<div class="wk">${['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')}</div><div class="grid">${cells}</div></div>`;
   const title=`${DAYS[sd.getDay()]} ${sd.getDate()} ${MONTHS[sd.getMonth()]}`;
   const od=`<button class="open-day" data-act="openday">Open day</button>`;
