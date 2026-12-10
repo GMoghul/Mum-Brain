@@ -1113,6 +1113,20 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .hd{font-size:13px;font-weight:600;color:var(--muted);margin:2px 2px 4px}
 .wl-art .db{margin-left:auto;display:flex;gap:6px}
 .wl-art .db i{font-style:normal;font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent)}
+.wl-art .srt li{flex-wrap:wrap;row-gap:6px;padding:8px 2px}
+.wl-art .srt .db{margin-left:0;width:100%}
+.wl-art .srt .db i{background:var(--bg);color:var(--ink)}
+.wl-art .srt .db i.on{background:var(--accent-soft);color:var(--accent)}
+.wl-art .dl{font-size:13px;font-weight:600;color:var(--muted);margin:12px 2px 0}
+.wl-art .dl+.opts{margin-top:8px}
+.wl-art .er{display:flex;align-items:center;padding:12px 2px 10px;font-size:15px}
+.wl-art .er b{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--accent)}
+.wl-art .er svg,.wl-art .ml svg{width:13px;height:13px}
+.wl-art .ml{margin-left:28px;border-radius:14px;background:var(--solid);box-shadow:0 8px 24px rgba(0,0,0,.14);overflow:hidden}
+.wl-art .ml i{font-style:normal;display:flex;align-items:center;gap:6px;padding:9px 14px;font-size:14.5px;border-top:1px solid var(--line)}
+.wl-art .ml i:first-child{border-top:0}
+.wl-art .ml i.on{color:var(--accent);font-weight:600}
+.wl-art .ml s{margin-left:auto;width:5px;height:10px;border:solid var(--accent);border-width:0 2.2px 2.2px 0;transform:rotate(45deg) translateY(-2px)}
 .wl-foot{max-width:460px;width:100%;margin:0 auto}
 .wl-dots{display:flex;justify-content:center;gap:8px;margin-bottom:18px}
 .wl-dots button{width:8px;height:8px;padding:0;border-radius:8px;background:var(--line);transition:width .2s,background .2s}
@@ -1126,7 +1140,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .sh{font-size:17px;font-weight:600;padding:4px 2px 12px;border-bottom:1px solid var(--line)}
 .wl-art .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .wl-art .opts i{font-style:normal;font-size:14px;font-weight:600;padding:9px 12px;border-radius:10px;background:var(--bg);color:var(--ink)}
-.wl-art .opts i.on{background:var(--accent);color:var(--solid)}
+.wl-art .opts i.on{background:var(--accent-soft);color:var(--accent)} /* v1.74.0: soft blue, like the real job page */
 .wl-art .sn{display:flex;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;background:#1B1E23;color:#fff;font-size:14px}
 .wl-art .sn b{margin-left:auto;color:#C9B8FF;font-weight:700}
 .wl-art li.lift{background:var(--solid);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.16);transform:scale(1.03) translateX(4px);border-top-color:transparent;padding-left:10px;padding-right:10px}
@@ -1730,15 +1744,15 @@ const BRAND={
   welcome:[                            // first-open welcome screens: Dump it, Sort it, Do it
     {h:'Dump it.',p:'Get every job out of your head, big or small. No dates, no sorting, just type it in.',eg:'e.g. “Nursery form”, “Book dentist Fri 3pm”',
      art:{type:'Book dentist Fri 3pm',jobs:['Nursery form','Birthday present','Socks that fit']}},
-    {h:'Sort it.',p:'When you’ve got a minute, give jobs a day, or leave them in Brain dump until you’re ready. Each morning you’ll get 3 to sort, nothing more.',
-     art:{jobs:['Nursery form','Birthday present','Socks that fit']}},
+    {h:'Sort it.',p:'When you’ve got a minute, give jobs a day. Not ready yet? Choose No day and it stays in Brain dump. Each morning you’ll get 3 to sort, nothing more.',
+     art:{jobs:[['Nursery form',0],['Birthday present',1],['Socks that fit',2]]}},
     {h:'Do it.',p:'Today shows just today’s jobs, so you can get on with your day. Tick them off and enjoy the little celebration.',
      art:{done:'Nursery form',jobs:['Book dentist','Birthday present']}}
   ],
   howto:[                              // "Show me how" tour: 4 practical screens, after the welcome and from Settings › Help
     {h:'Add a job',p:'Type in the box at the bottom of Brain dump and tap +. That’s it, it’s saved.',eg:'Add a day or time if you like, e.g. “Dentist Fri 3pm”',
      art:{kind:'add',type:'Dentist Fri 3pm',jobs:[['Nursery form',''],['Dentist','Fri 3pm']]}},
-    {h:'Give it a day',p:'Tap a job to open it, then choose Today, Tomorrow or Pick a date and tap Save job. No rush, it can stay in Brain dump as long as you like.',
+    {h:'Give it a day',p:'Tap a job to open it, choose Today, Tomorrow or Pick a date, then tap Save job.',eg:'Changed your mind? Choose No day and it goes back to Brain dump.',
      art:{kind:'day',job:'Birthday present'}},
     {h:'Tick it off',p:'Tap the circle when a job’s done. Ticked the wrong one? Tap Undo at the bottom of the screen.',
      art:{kind:'tick',done:'Nursery form',jobs:['Book dentist','Socks that fit']}},
@@ -1752,7 +1766,9 @@ const BRAND={
      art:{kind:'create',code:'K7QM-42XP'}},
     {h:'Invite your family',p:'Tap Send code and message it to them. On their phone, they open Settings › Family sharing, type in the code and tap Join.',
      art:{kind:'join',code:'K7QM-42XP'}},
-    {h:'Share jobs',p:'Tap the Shared tag at the top, then add jobs as normal. Or open any job and choose Shared under List. Ticks show up for everyone.',eg:'Shared jobs are scrambled on your phone first, so only your family can read them.',
+    {h:'Share a job',p:'Open any job, tap List and choose Shared, then tap Save job. It’s on everyone’s phone straight away.',
+     art:{kind:'list',job:'Bin day'}},
+    {h:'Your Shared list',p:'Tap the Shared tag on Brain dump to see everything you share, or add jobs to it there. Ticks show up for everyone.',eg:'Shared jobs are scrambled on your phone first, so only your family can read them.',
      art:{kind:'shared',done:'Bin day',jobs:['Nursery pick-up','Book dentist']}}
   ],
   // Park it: a private place to park worries (wording agreed 11 Nov 2026). The support text is section 5 of About & support.
@@ -3322,7 +3338,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.73.2';
+const APPV='1.74.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -5766,15 +5782,18 @@ let set='welcome',W=SETS.welcome,wi=0,chain=false;
 const art=i=>{const a=W[i].art;
   if(set==='share'){
     if(a.kind==='create')return `<div class="wl-art"><div class="hd">Family sharing</div><div class="fc">${esc(a.code)}</div><div class="fb"><i class="on">Send code</i><i>Leave family</i></div></div>`;
+    // v1.74.0: the job page's List menu with Shared picked
+    if(a.kind==='list')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="er"><span>List</span><b>${I.people}Shared</b></div><div class="ml"><i>None</i><i class="on">${I.people}Shared<s></s></i></div></div>`;
     if(a.kind==='join')return `<div class="wl-art"><div class="hd">On their phone</div><div class="fp">Settings › Family sharing</div><div class="fb"><i class="fj">${esc(a.code)}</i><i class="on">Join</i></div></div>`;
     return `<div class="wl-art"><div class="tags"><i>All</i><i class="on">${I.people}Shared</i><i>Home</i></div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;}
   if(set==='howto'){
     if(a.kind==='add')return `<div class="wl-art"><div class="q"><span>${esc(a.type)}</span><span class="cur"></span><b>+</b></div><ul>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j[0])}${j[1]?`<span class="tm">${esc(j[1])}</span>`:'<span class="tag">No day yet</span>'}</li>`).join('')}</ul></div>`;
-    if(a.kind==='day')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="opts"><i>Today</i><i class="on">Tomorrow</i><i>Pick a date</i></div></div>`;
+    if(a.kind==='day')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="dl">Day</div><div class="opts"><i>Today</i><i class="on">Tomorrow</i><i>Pick a date</i><i>No day</i></div></div>`;
     if(a.kind==='tick')return `<div class="wl-art"><div class="hd">Today</div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul><div class="sn">Done ✓<b>Undo</b></div></div>`;
     return `<div class="wl-art"><div class="hd">Today</div><ul>${a.jobs.map((j,k)=>`<li class="${k===1?'lift':''}"><span class="ck"></span>${esc(j)}${k===1?`<span class="gp">${GRIP}</span>`:''}</li>`).join('')}</ul><span class="lt">${I.leaf}Lighter day</span></div>`;}
   if(i===0)return `<div class="wl-art"><div class="q"><span>${esc(a.type)}</span><span class="cur"></span><b>+</b></div><ul>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}<span class="tag">No day yet</span></li>`).join('')}</ul></div>`;
-  if(i===1)return `<div class="wl-art"><div class="hd">Sort 3 jobs</div><ul>${a.jobs.map(j=>`<li>${esc(j)}<span class="db"><i>Today</i><i>Tomorrow</i></span></li>`).join('')}</ul></div>`;
+  // v1.74.0: each job shows Today / Tomorrow / No day, one picked on each, so No day is seen as a real choice
+  if(i===1)return `<div class="wl-art"><div class="hd">Sort 3 jobs</div><ul class="srt">${a.jobs.map(([j,k])=>`<li>${esc(j)}<span class="db">${['Today','Tomorrow','No day'].map((d,n)=>`<i${n===k?' class="on"':''}>${d}</i>`).join('')}</span></li>`).join('')}</ul></div>`;
   return `<div class="wl-art"><div class="hd">Today</div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;};
 const wlNote=t=>t?`<div class="wl-note">${esc(t)}<svg viewBox="0 0 200 14" preserveAspectRatio="none" style="width:${Math.round(t.length*11)}px" aria-hidden="true"><path d="M6 9c40-6 90-7 150-4 14 1 26 2 38 3" fill="none" stroke="#B9AEF0" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg></div>`:'';
 function paintWl(){
