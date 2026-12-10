@@ -1789,7 +1789,7 @@ const BRAND={
      art:{kind:'list',job:'Book car MOT'}},
     {h:'Hand it over',p:'Once a job is shared, choose who’s doing it under Assigned to. Their name shows on the job, so everyone knows who it’s with.',eg:'Add a Deadline too and they’ll get a reminder the morning before.',
      art:{kind:'own',job:'Book car MOT',who:'Omar'}},
-    {h:'Your Shared list',p:'Tap the Shared tag on Brain dump to see everything you share, or add jobs to it there. Ticks show up for everyone.',eg:'Shared jobs are scrambled on your phone first, so only your family can read them.',
+    {h:'Your Shared list',p:'Tap the Shared tag on Brain dump to see everything you share, or add jobs to it there. Ticks show up for everyone.',eg:'Shared jobs are encrypted on your phone first, so only your family can read them.',
      art:{kind:'shared',done:'Book car MOT',jobs:['Decide re nursery','Book dentist for Adam']}}
   ],
   // v1.76.0 "The extras" guide (Settings › Help, and one page the first time Projects or Shopping list is opened).
@@ -2356,7 +2356,7 @@ async function connectFamily(){
       noteFlush();pushSetup();
     },err=>{sharedCol=null;sharedReady=false;setFamStatus('err','Can\'t reach the family list right now. Check your internet connection.');});
     memStart(fs,db,code,fid,key);
-  }catch(e){setFamStatus('err',e&&e.message==='nocrypto'?'This browser can\'t scramble shared jobs. Open the app from your home screen.':'Can\'t reach the family list right now. Check your internet connection.');}
+  }catch(e){setFamStatus('err',e&&e.message==='nocrypto'?'This browser can\'t encrypt shared jobs. Open the app from your home screen.':'Can\'t reach the family list right now. Check your internet connection.');}
 }
 function saveFamily(){try{localStorage.setItem(KEY+'-family',JSON.stringify(family));}catch(e){}SHARING=!!(family&&family.code);}
 async function createFamily(){
@@ -2741,7 +2741,7 @@ const FAM_HOW='<button class="fam-how" data-fam="how"><svg width="17" height="17
 function paintFamily(){
   const el=document.getElementById('s-family');if(!el)return;
   if(family&&family.code){
-    el.innerHTML=`<p class="fam-p">Anything in the <b>Shared</b> list is shared with everyone who joins using this code. It's scrambled on your phone first, so only people with the code can read it.</p>
+    el.innerHTML=`<p class="fam-p">Anything in the <b>Shared</b> list is shared with everyone who joins using this code. It's encrypted on your phone first, so only people with the code can read it.</p>
       <div class="fam-code">${fmtCode(family.code)}</div>
       <div class="row"><button class="opt on" data-fam="share">Send code</button><button class="opt" data-fam="leave">Leave family</button></div>
       <div class="fam-status" id="fam-status"><i></i>Connecting…</div>
@@ -3372,7 +3372,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.77.0';
+const APPV='1.77.1';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
