@@ -309,6 +309,9 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .kjump svg{transition:transform .22s ease}
 .kjump[data-dir="up"] svg{transform:rotate(180deg)}
 .kjump[data-mode="kb"],.kjump[data-mode="top"],.kjump[data-mode="end"]{opacity:1;pointer-events:auto}
+/* v1.78.1: Settings has its own arrow, sitting over the sheet near the bottom (no tab bar here) */
+#settings .sjump{z-index:30;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)))}
+#settings:not(.open) .sjump{display:none}
 :root.kbon .kjump{transform:translateY(calc(80px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)) - var(--kb,0px)))}
 .tabs,.wash{transition:opacity .25s,transform .42s cubic-bezier(.38,.7,.125,1)}
 :root.kbon .tabs,:root.kbon .wash{opacity:0;transform:translateY(24px);pointer-events:none}
@@ -1696,6 +1699,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
       <div class="help-col"><button class="fam-how" id="wl-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show the welcome screens<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ht-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show me how it works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="sh-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>How sharing works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ex-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Projects, Shopping list &amp; Park it<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
   </div>
+  <button class="kjump sjump" id="sjump" data-mode="" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button> <!-- v1.78.1: the same up/down arrow as the main pages -->
 </div>
 
 <script>
@@ -3378,7 +3382,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.78.0';
+const APPV='1.78.1';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5807,6 +5811,22 @@ document.getElementById('fb-send').addEventListener('click',async()=>{
   catch(e){fbStatus('err','Couldn’t send right now. Check your internet connection and try again.');}
   btn.disabled=false;
 });
+/* v1.78.1: the Settings arrow works like the main pages' one: scroll down a little for a down arrow (tap: the end),
+   scroll up for an up arrow (tap: back to the top); it fades a couple of seconds after you stop */
+(function(){
+  const J=document.getElementById('sjump'),sh=st.querySelector('.sheet');if(!J||!sh)return;
+  let last=0,acc=0,dir='',idle=null,jumping=false;
+  const sync=()=>{const y=sh.scrollTop,max=sh.scrollHeight-sh.clientHeight;let m='';
+    if(max>80&&dir){if(dir==='up'&&y>30)m='top';else if(dir==='down'&&max-y>30)m='end';}
+    if(m)J.dataset.dir=m==='top'?'up':'down';J.dataset.mode=m;J.setAttribute('aria-label',m==='end'?'Go to the end':'Back to top');};
+  sh.addEventListener('scroll',()=>{const y=sh.scrollTop,dy=y-last;last=y;if(jumping)return;
+    if(dy&&Math.sign(dy)!==Math.sign(acc))acc=0;acc+=dy;if(Math.abs(acc)>8)dir=acc>0?'down':'up';
+    sync();clearTimeout(idle);idle=setTimeout(()=>{dir='';sync();},2200);},{passive:true});
+  J.addEventListener('pointerdown',e=>e.preventDefault());
+  J.addEventListener('click',()=>{const m=J.dataset.mode;if(!m)return;jumping=true;
+    sh.scrollTo({top:m==='top'?0:sh.scrollHeight,behavior:'smooth'});dir='';sync();
+    setTimeout(()=>{jumping=false;last=sh.scrollTop;},700);});
+})();
 function closeSettings(){st.classList.remove('open');st.setAttribute('aria-hidden','true');}
 st.addEventListener('click',e=>{
   const b=e.target.closest('[data-sact],button[data-pal],button[data-washv],button[data-sharp],button[data-sty],button[data-font],button[data-mode],button[data-ts],button[data-spc],button[data-tidy],button[data-cel],button[data-nudge],button[data-lite],button[data-bkpark],button[data-evon],button[data-morn],button[data-mstyle],button[data-mjobs],button[data-bdr],button[data-projs],button[data-parks],button[data-shops],button[data-icb],button[data-wkv],button[data-start]');if(!b)return;
