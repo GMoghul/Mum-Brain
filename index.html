@@ -1768,6 +1768,8 @@ const BRAND={
      art:{kind:'join',code:'K7QM-42XP'}},
     {h:'Share a job',p:'Open any job, tap List and choose Shared, then tap Save job. It’s on everyone’s phone straight away.',
      art:{kind:'list',job:'Bin day'}},
+    {h:'Hand it over',p:'Once a job is shared, choose who’s doing it under Assigned to. Their name shows on the job, so everyone knows who it’s with.',eg:'Add a Deadline too and they’ll get a reminder the morning before.',
+     art:{kind:'own',job:'Bin day',who:'Sam'}},
     {h:'Your Shared list',p:'Tap the Shared tag on Brain dump to see everything you share, or add jobs to it there. Ticks show up for everyone.',eg:'Shared jobs are scrambled on your phone first, so only your family can read them.',
      art:{kind:'shared',done:'Bin day',jobs:['Nursery pick-up','Book dentist']}}
   ],
@@ -3338,7 +3340,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.74.0';
+const APPV='1.74.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -5784,6 +5786,8 @@ const art=i=>{const a=W[i].art;
     if(a.kind==='create')return `<div class="wl-art"><div class="hd">Family sharing</div><div class="fc">${esc(a.code)}</div><div class="fb"><i class="on">Send code</i><i>Leave family</i></div></div>`;
     // v1.74.0: the job page's List menu with Shared picked
     if(a.kind==='list')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="er"><span>List</span><b>${I.people}Shared</b></div><div class="ml"><i>None</i><i class="on">${I.people}Shared<s></s></i></div></div>`;
+    // v1.74.1: Assigned to, picked from the same kind of menu
+    if(a.kind==='own')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="er"><span>Assigned to</span><b>${esc(a.who)}</b></div><div class="ml"><i>Me</i><i class="on">${esc(a.who)}<s></s></i></div></div>`;
     if(a.kind==='join')return `<div class="wl-art"><div class="hd">On their phone</div><div class="fp">Settings › Family sharing</div><div class="fb"><i class="fj">${esc(a.code)}</i><i class="on">Join</i></div></div>`;
     return `<div class="wl-art"><div class="tags"><i>All</i><i class="on">${I.people}Shared</i><i>Home</i></div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;}
   if(set==='howto'){
