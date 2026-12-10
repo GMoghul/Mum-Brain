@@ -95,10 +95,10 @@ enum Store {
     static func sample() -> WData {
         let k = Fmt.ymd.string(from: Date())
         let jobs = [
-            WJob(id: "1", t: "Book dentist", tm: "3 pm", c: "#5B9FE0", done: false, star: true),
-            WJob(id: "2", t: "Pay the bills", tm: "", c: "#62B07D", done: false, star: false),
-            WJob(id: "3", t: "Pick up parcel", tm: "", c: "#F29A4A", done: false, star: false),
-            WJob(id: "4", t: "Call back", tm: "", c: "#9483DB", done: true, star: false)
+            WJob(id: "1", t: "Dentist for Adam", tm: "3 pm", c: "#5B9FE0", done: false, star: true),
+            WJob(id: "2", t: "Book car MOT", tm: "", c: "#62B07D", done: false, star: false),
+            WJob(id: "3", t: "Toy rotation", tm: "", c: "#F29A4A", done: false, star: false),
+            WJob(id: "4", t: "Organise soft play", tm: "", c: "#9483DB", done: true, star: false)
         ]
         return WData(v: 1, days: [WDay(d: k, jobs: jobs)], marks: [k: 3], dump: 4, late: 0, theme: defaultTheme)
     }

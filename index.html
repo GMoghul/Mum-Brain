@@ -1327,7 +1327,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ed-h">
     <div class="grab"></div>
     <div class="sheet-top"><h2 id="ed-h">New job</h2><button class="x" data-act="close">Cancel</button></div>
-    <input class="f-title" id="f-title" placeholder="Type your job here, e.g. Book dentist" aria-label="Job" autocomplete="off" enterkeyhint="done">
+    <input class="f-title" id="f-title" placeholder="Type your job here, e.g. Book car MOT" aria-label="Job" autocomplete="off" enterkeyhint="done">
     <div class="sugg" id="f-sugg" hidden aria-label="Suggestions"></div>
     <textarea class="f-note" id="f-note" placeholder="Add details here (optional)" aria-label="Details"></textarea>
     <div class="f-who" id="f-who" hidden></div>
@@ -1729,9 +1729,9 @@ const BRAND={
   topUp:'Pop into Mum Brain when you get a sec, so your reminders and morning messages keep coming', // v1.46.0: sent when the planned notifications are about to run out
   recommendQ:'Would you recommend Mum Brain to another mum?', // feedback question
   backupPrefix:'Mum-Brain-backup-',    // start of backup file names
-  egJob:'Book dentist',                // New job box example
-  egQuick:'Book the dentist',          // Brain dump add box example (v1.54.0: undated, as Brain dump is for jobs with no day yet)
-  egSiri:'Dentist Friday 3pm',         // v1.46.2 spoken example in Settings › Siri & Shortcuts
+  egJob:'Book car MOT',                // New job box example
+  egQuick:'Toy rotation',              // Brain dump add box example (v1.54.0: undated, as Brain dump is for jobs with no day yet)
+  egSiri:'Dentist for Adam Friday 3pm',         // v1.46.2 spoken example in Settings › Siri & Shortcuts
   egEvent:'Swimming lesson',           // New event box example (v1.34.0 events)
   egGroup:'Kids',                      // New event group example (v1.37.0 Events calendar)
   egProject:'Camping trip',            // New project name example
@@ -3340,7 +3340,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.74.4';
+const APPV='1.74.5';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;

@@ -333,7 +333,7 @@ struct ShareView: View {
                     Label(model.link, systemImage: "link").font(.footnote).foregroundColor(.secondary).lineLimit(1)
                 }
             } footer: {
-                Text("Add a day or time if you like, e.g. “Dentist Fri 3pm”.")
+                Text("Add a day or time if you like, e.g. “Dentist for Adam Fri 3pm”.")
             }
             Section {
                 Picker("Add to", selection: $model.place) {
