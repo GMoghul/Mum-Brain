@@ -2044,7 +2044,7 @@ function trialDays(){try{const L=JSON.parse(localStorage.getItem(TRIAL_KEY)||'[]
 function trialMark(d){try{const L=trialDays();if(d&&L.indexOf(d)<0){L.push(d);L.sort();localStorage.setItem(TRIAL_KEY,JSON.stringify(L.slice(-90)));}}catch(e){}}
 /* v1.78.5: the tester trial runs 11 to 24 Dec 2026, so only days in that window count (installing early on 10 Dec,
    or any earlier testing, doesn't add a day). Most it can show is 14. */
-const TRIAL_FROM='2026-12-11',TRIAL_TO='2026-12-24';
+const TRIAL_FROM='2026-12-11',TRIAL_TO='2026-12-27'; // v1.79.2: 12 days any time from 11 to 27 Dec (3 spare days for setup and Christmas)
 function trialLine(){const n=trialDays().filter(d=>d>=TRIAL_FROM&&d<=TRIAL_TO).length;if(!n)return '';return n>=12?`Trial · ${n} days, thank you! 🤗`:`Trial · ${n} day${n===1?'':'s'} so far`;}
 trialMark(today());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')trialMark(today());});
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
@@ -3420,7 +3420,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.79.1';
+const APPV='1.79.2';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
