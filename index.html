@@ -492,6 +492,9 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .wday{margin-bottom:calc(14px * var(--sp));border-radius:18px;transition:background .15s,box-shadow .15s}
 .wday.wover{background:var(--accent-soft);box-shadow:0 0 0 6px var(--accent-soft)}
 .wday.wover .sec-h h2{color:var(--accent)}
+/* v1.77.0: where a held job will land within the day */
+.wday .task.wib{margin-top:var(--wgap)}
+.wday .task.wia{margin-bottom:var(--wgap)}
 .whint{margin:-4px 0 12px;font-size:calc(13px * var(--ts));color:var(--muted);text-align:right}
 .wearly{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 calc(14px * var(--sp));padding:10px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);color:var(--muted);font-size:14px;font-weight:600}
 .wearly svg{transition:transform .2s}
@@ -1772,7 +1775,7 @@ const BRAND={
      art:{kind:'day',job:'Decide re nursery'}},
     {h:'Tick it off',p:'Tap the circle when a job’s done. Ticked the wrong one? Tap Undo at the bottom of the screen.',
      art:{kind:'tick',done:'Email re mat leave dates',jobs:['Book car MOT','Toy rotation']}},
-    {h:'Move things around',p:'Hold a job, then drag it up or down. On the Week tab you can drag it to another day.',eg:'Hard day? Tap Lighter day on Today to move the less important jobs to tomorrow.',
+    {h:'Move things around',p:'Hold a job, then drag it up or down. On the Week tab you can also drag it to another day.',eg:'Hard day? Tap Lighter day on Today to move the less important jobs to tomorrow.',
      art:{kind:'move',jobs:['Book dentist for Adam','Organise soft play with Marisa','Toy rotation']}}
   ],
   howtoNote:'That’s it, really.',     // v1.71.0 handwritten line on the last How it works screen (matches the tester video)
@@ -3369,7 +3372,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.76.1';
+const APPV='1.77.0';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -4095,7 +4098,7 @@ function renderWeek(){
     ${thisW?'':`<button class="pill sm" data-act="wtoday">${weekRoll()?'Today':'This week'}</button>`}
     <button class="navbtn" data-act="wprev" aria-label="Previous week">${I.left}</button>
     <button class="navbtn" data-act="wnext" aria-label="Next week">${I.right}</button></div></header>${pickBar('both')}`;
-  if(hintsOn()&&state.tasks.some(t=>vis(t)&&!isEv(t)&&!isRep(t)&&t.date&&t.date>=w0&&t.date<=w6))h+=`<p class="whint">Hold a job and swipe to move to another day or week</p>`;
+  if(hintsOn()&&state.tasks.some(t=>vis(t)&&!isEv(t)&&!isRep(t)&&t.date&&t.date>=w0&&t.date<=w6))h+=`<p class="whint">Hold a job to move it up or down, or to another day or week</p>`;
   if(weekRoll()&&thisW){
     // the 6 days before today, so the full 7-day stretch (and what got ticked off) is still in reach
     const past=[];let nd=0;
@@ -4994,6 +4997,32 @@ function wdMove(){
   s.g.style.transform=`translate(${s.cx-s.ox}px,${s.cy-s.oy}px)`;
   const hit=document.elementFromPoint(Math.min(Math.max(s.cx,40),window.innerWidth-40),s.cy),sec=hit&&hit.closest('.wday[data-wdate]');
   if(sec!==s.over){if(s.over)s.over.classList.remove('wover');s.over=sec||null;if(sec)sec.classList.add('wover');}
+  wdSpot(s);
+}
+/* v1.77.0: where in the day the job would land - a thin line between jobs, so you can reorder within a day as well as move to another */
+function wdSpot(s){
+  const R=s.over?[...s.over.querySelectorAll('ul.list:not(.evlist) > .task')].filter(x=>x!==s.el&&!x.classList.contains('wsrc')):[];
+  // rows below an open gap sit lower by the gap, so measure them as if it were closed (stops the gap jumping about)
+  const m=s.mark&&s.mark.classList.contains('wib')?R.indexOf(s.mark):-1,G=s.gap||0;
+  let k=R.findIndex((x,i)=>{const r=x.getBoundingClientRect();return s.cy<r.top+r.height/2-(m>=0&&i>=m?G:0);});if(k<0)k=R.length;
+  s.at=s.over?{k,ids:R.map(x=>x.dataset.wdrag||x.dataset.open)}:null;
+  const nm=R.length?(k<R.length?R[k]:R[R.length-1]):null,nc=k<R.length?'wib':'wia';
+  if(nm===s.mark&&nm&&nm.classList.contains(nc))return;
+  if(s.mark){s.mark.classList.remove('wib','wia');s.mark.style.removeProperty('--wgap');}
+  s.mark=nm;if(!nm)return;
+  s.gap=s.gap||Math.round(s.el.getBoundingClientRect().height)||52;
+  nm.style.setProperty('--wgap',s.gap+'px');nm.classList.add(nc);
+}
+// the same groups as on Today (done, starred, time), so the new spot sticks after the list is sorted again
+function wdPlace(t,d,at){
+  if(!at)return false;
+  const L=at.ids.map(find).filter(Boolean),g=x=>`${isDone(x,d)?1:0}${x.starred?1:0}${x.time||''}`,gt=g(t);
+  const k=Math.min(at.k,L.length),p=L[k-1]&&g(L[k-1])===gt?L[k-1]:null,n=L[k]&&g(L[k])===gt?L[k]:null;
+  const was=t.ord;
+  if(p&&n){if(ko(p)<ko(n))t.ord=(ko(p)+ko(n))/2;else{const G=L.filter(x=>g(x)===gt);G.splice(G.indexOf(n),0,t);const b=Math.min(...G.map(ko));G.forEach((x,i)=>x.ord=b+i);}}
+  else if(p)t.ord=ko(p)+1;
+  else if(n)t.ord=ko(n)-1;
+  return t.ord!==was;
 }
 function wdTick(){
   const s=wd;if(!s||!s.on)return;
@@ -5017,12 +5046,13 @@ function wdTick(){
 }
 function wdEnd(commit){
   const s=wd;if(!s)return;clearTimeout(s.timer);wd=null;if(!s.on)return;
-  s.g.remove();s.edges.forEach(e=>e.remove());if(s.held)s.el.remove();if(s.over)s.over.classList.remove('wover');
+  s.g.remove();s.edges.forEach(e=>e.remove());if(s.held)s.el.remove();if(s.over)s.over.classList.remove('wover');if(s.mark){s.mark.classList.remove('wib','wia');s.mark.style.removeProperty('--wgap');}
   document.body.classList.remove('is-dragging');
   const eat=ev=>{ev.stopPropagation();ev.preventDefault();};
   window.addEventListener('click',eat,true);setTimeout(()=>window.removeEventListener('click',eat,true),350);
   const d=commit&&s.over?s.over.dataset.wdate:null,t=find(s.id);
-  if(d&&t&&t.date!==d){undoable('Moved to '+dayLabel(d),()=>{t.date=d;return 1;});return;}
+  if(d&&t&&t.date!==d){undoable('Moved to '+dayLabel(d),()=>{t.date=d;wdPlace(t,d,s.at);return 1;});return;}
+  if(d&&t&&wdPlace(t,d,s.at)){save();render();return;} // v1.77.0: same day, new spot
   render();
 }
 window.addEventListener('pointermove',e=>{
