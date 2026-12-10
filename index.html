@@ -1746,7 +1746,7 @@ const BRAND={
   recommendQ:'Would you recommend Mum Brain to another mum?', // feedback question
   backupPrefix:'Mum-Brain-backup-',    // start of backup file names
   egJob:'Book car MOT',                // New job box example
-  egQuick:'Toy rotation',              // Brain dump add box example (v1.54.0: undated, as Brain dump is for jobs with no day yet)
+  egQuick:['Book dentist appt','Sort out car insurance','Email re annual leave'], // Brain dump add box examples, one picked each time the app opens (v1.76.1; undated, as Brain dump is for jobs with no day yet)
   egSiri:'Dentist for Adam Friday 3pm',         // v1.46.2 spoken example in Settings › Siri & Shortcuts
   egEvent:'Swimming lesson',           // New event box example (v1.34.0 events)
   egGroup:'Kids',                      // New event group example (v1.37.0 Events calendar)
@@ -3369,7 +3369,8 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.76.0';
+const APPV='1.76.1';
+const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4143,7 +4144,7 @@ function render(){
   {const on=ui.tab==='today'||ui.tab==='dump',k=document.getElementById('kin'); // v1.54.0: Shopping and Park it use the bottom bar too; v1.56.0: Projects too
    document.documentElement.toggleAttribute('data-kbar',on);
    const pk=ui.tab==='dump'&&ui.filter===PARK,sh=ui.tab==='dump'&&ui.filter===SHOP,pj=ui.tab==='dump'&&ui.filter===PROJ,po=pj&&ui.proj&&projOf(ui.proj);
-   if(on){k.placeholder=po?'Add a job to '+po.name+'…':pj?'New project… e.g. '+BRAND.egProject:pk?'Park a worry…':sh?'Add items… e.g. '+BRAND.shop.eg:ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+BRAND.egQuick;
+   if(on){k.placeholder=po?'Add a job to '+po.name+'…':pj?'New project… e.g. '+BRAND.egProject:pk?'Park a worry…':sh?'Add items… e.g. '+BRAND.shop.eg:ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+EG_QUICK;
      kfit();k.setAttribute('aria-label',po?'Add a job to '+po.name:pj?'New project':pk?'Park a worry':sh?'Add to your shopping list':'Add a job');}
    else if(document.activeElement===k)k.blur();}
   document.documentElement.dataset.view=ui.searching?'search':ui.tab; // v1.43.4: empty stars only where you sort (Brain dump, search)
