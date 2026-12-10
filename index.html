@@ -3374,7 +3374,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.77.2';
+const APPV='1.77.3';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5564,10 +5564,10 @@ const SROWS=[
     {k:'bdr',l:'Brain dump reminder',f:'Brain dump reminder',ic:'brain',v:()=>bdrMode()==='off'?'Off':fmtTime(bdrTime()||'21:00')}]],
   ['Help & about',[
     {k:'about',l:'About '+BRAND.short+' & support',ic:'heart',click:'ab-open'},
+    {k:'wl',l:'Show the welcome screens',ic:'hello',click:'wl-replay'}, // v1.77.3: tutorials in the order a new user meets them
     {k:'how',l:'Show me how it works',ic:'play',click:'ht-replay'},
     {k:'shhow',l:'How sharing works',ic:'people',click:'sh-replay'},
-    {k:'exhow',l:'Projects, Shopping & Park it',ic:'list',click:'ex-replay'},
-    {k:'wl',l:'Show the welcome screens',ic:'hello',click:'wl-replay'}]]];
+    {k:'exhow',l:'The extras',sub:'Projects, Shopping & Park it',ic:'list',click:'ex-replay'}]]];
 const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
 (function(){
   const sh=st.querySelector('.sheet'),F=[...sh.children].filter(x=>x.classList.contains('field'));
