@@ -707,6 +707,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .fb-q{font-size:15px;margin:0 0 8px}
 .fb-name{width:100%;margin-top:10px;height:42px;font-size:16px;padding:0 14px;border-radius:12px}
 .fb-send{margin-top:12px;width:100%;height:42px}
+/* v1.78.0: Feedback buttons share the Settings pill shape and size, like Yes / Maybe / No above them */
+.paging .fb-row .opt,.paging .fb-send{min-height:var(--rowh,52px);height:auto;border-radius:999px;font-size:var(--rfs,16px)}
 #fb-stuck,#fb-change,#fb-add{margin-top:10px;min-height:64px}
 .fam-status i{width:8px;height:8px;border-radius:50%;background:#9AA1AB}
 .fam-status.ok i{background:#3FA46A}
@@ -1691,7 +1693,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
       <div class="help-col"><button class="fam-how" id="ab-open"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg><span id="ab-open-t"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
     <div class="field"><span class="lbl">Help</span>
-      <div class="help-col"><button class="fam-how" id="wl-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show the welcome screens<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ht-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show me how it works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="sh-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>How sharing works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ex-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Projects, Shopping &amp; Park it<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="help-col"><button class="fam-how" id="wl-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show the welcome screens<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ht-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show me how it works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="sh-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>How sharing works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ex-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Projects, Shopping list &amp; Park it<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
   </div>
 </div>
@@ -2029,6 +2031,8 @@ const I={
   checks:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12l3 3 5-6"/></svg>',
   search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
   cloud:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18.5h9.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 10.2a4.2 4.2 0 0 0 .5 8.3z"/></svg>', // v1.55.0 Park it
+  // v1.78.0: Park it - a brain in a heart (worries and wellbeing); the cloud stays for backup
+  mind:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-5-3-9.3-6.9-9.3-11.4 0-3.1 2.4-5.4 5.2-5.4 1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3 2.8 0 5.2 2.3 5.2 5.4 0 4.5-4.3 8.4-9.3 11.4z"/><g transform="translate(12 11.9) scale(.5) translate(-12 -11.5)" stroke-width="2.7"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M12 5v13"/></g></svg>',
   basket:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5h17l-1.7 9a2 2 0 0 1-2 1.6H7.2a2 2 0 0 1-2-1.6z"/><path d="M8.2 9.5l2.8-5.5M15.8 9.5L13 4"/></svg>',
   plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
@@ -3098,7 +3102,7 @@ const dueNow=()=>parkOn()?parkedNow().filter(w=>w.nudge&&nLast(w.nudge)>(w.nDone
 // Shared and Projects are built-in tags: each remembers its own spot in the row.
 // Shared starts at the end; Projects starts first among your lists so it isn't scrolled off-screen.
 // Park it starts last in the row, where it's discreet; Shopping sits just before it.
-const SPECIAL=[[SHARED,'sharedAt',()=>SHARING,'Shared',null],[PROJ,'projAt',projOn,'Projects',0],[SHOP,'shopAt',shopOn,'Shopping',null],[PARK,'parkAt',parkOn,'Park it',null]];
+const SPECIAL=[[SHARED,'sharedAt',()=>SHARING,'Shared',null],[PROJ,'projAt',projOn,'Projects',0],[SHOP,'shopAt',shopOn,'Shopping list',null],[PARK,'parkAt',parkOn,'Park it',null]];
 const isSpecial=id=>id===SHARED||id===PROJ||id===PARK||id===SHOP;
 function listOrder(all){
   const L=state.lists.map(l=>[l.id,l.name]),P=state.prefs||{};
@@ -3129,7 +3133,7 @@ function filterBar(){
 function doorPill(){
   const on=listOrder().map(x=>x[0]),d=[];
   if(on.includes(SHOP))d.push([SHOP,'Shopping list',I.basket]);
-  if(on.includes(PARK))d.push([PARK,'Park it',I.cloud]);
+  if(on.includes(PARK))d.push([PARK,'Park it',I.mind]);
   if(!d.length)return'';
   const pdue=dueNow().length; // a quiet dot on Park it when a nudge has come round
   return `<span class="doors">${d.map(([id,n,ic])=>{const cur=ui.filter===id;
@@ -3374,7 +3378,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.77.6';
+const APPV='1.78.0';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5566,7 +5570,7 @@ const SROWS=[
     {k:'wl',l:'Show the welcome screens',ic:'hello',click:'wl-replay'}, // v1.77.3: tutorials in the order a new user meets them
     {k:'how',l:'Show me how it works',ic:'play',click:'ht-replay'},
     {k:'shhow',l:'How sharing works',ic:'people',click:'sh-replay'},
-    {k:'exhow',l:'Projects, Shopping & Park it',ic:'list',click:'ex-replay'},
+    {k:'exhow',l:'Projects, Shopping list & Park it',ic:'list',click:'ex-replay'},
     {k:'about',l:'About '+BRAND.short+' & support',ic:'heart',click:'ab-open'}]]]; // v1.77.5: About last, after the tutorials
 const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
 (function(){
@@ -5657,7 +5661,7 @@ function stPage(k){
   document.getElementById('st-back').hidden=!r;h.textContent=r?r.l:'Settings';
   if(r){if(r.intro)r.el.insertAdjacentHTML('beforebegin',`<p class="pg-intro">${esc(r.intro)}</p>`);
     // a simple choice becomes an iPhone-style list with a tick
-    r.el.querySelectorAll(':scope>.seg,:scope>div>.seg').forEach(x=>{if(x.id==='fb-rec')return;x.classList.add('vlist');
+    r.el.querySelectorAll(':scope>.seg,:scope>div>.seg').forEach(x=>{x.classList.add('vlist');
       // v1.52.1: pills for pick-one choices (not the Theme list, which holds the colour choices); two or three to a row, one if any name is long
       if(!x.classList.contains('pg-src')){const B=[...x.querySelectorAll(':scope>button')],long=B.some(b=>b.textContent.trim().length>12);
         x.classList.add('pills');x.style.gridTemplateColumns='repeat('+(long?1:(B.length===3&&B.every(b=>b.textContent.trim().length<=11))?3:2)+',minmax(0,1fr))';}});}
@@ -5704,7 +5708,7 @@ function renderOpts(){
 document.getElementById('s-fonts').innerHTML=FONTS.map(f=>`<button class="font" data-font="${f.id}"><span class="aa" style="font-family:${(f.head||f.body).replace(/"/g,'&quot;')};font-size:${Math.round(26*f.hs)}px">Aa</span><span class="nm" style="font-family:${f.body.replace(/"/g,'&quot;')}">${f.name}<small>${f.desc}</small></span></button>`).join('');
 function paintSLists(){
   const L=listOrder(true),on=projOn(),pk=parkOn(),so=shopOn();
-  const end=id=>id===SHOP?`<button class="pswitch${so?' on':''}" role="switch" aria-checked="${so}" aria-label="Show Shopping tag" data-shops="${so?'off':'on'}"><i></i></button>`
+  const end=id=>id===SHOP?`<button class="pswitch${so?' on':''}" role="switch" aria-checked="${so}" aria-label="Show Shopping list" data-shops="${so?'off':'on'}"><i></i></button>`
     :id===PARK?`<button class="pswitch${pk?' on':''}" role="switch" aria-checked="${pk}" aria-label="Show Park it tag" data-parks="${pk?'off':'on'}"><i></i></button>`
     :id===PROJ?`<button class="pswitch${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Show Projects tag" data-projs="${on?'off':'on'}"><i></i></button>`
     :isSpecial(id)?'<span class="fixed">Built in</span>':`<button data-dellist="${id}">Delete</button>`;
@@ -5860,7 +5864,7 @@ const art=i=>{const a=W[i].art;
   if(set==='extras'){ // v1.76.0
     if(a.kind==='proj')return `<div class="wl-art"><div class="pj"><b>${I.folder}${esc(a.name)}</b><span>${esc(a.of)}</span></div><div class="pb"><i style="width:33%"></i></div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.steps.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;
     if(a.kind==='shop')return `<div class="wl-art"><div class="pj"><b>${I.basket}Shopping list</b><span class="sw"><i></i></span></div>${a.groups.map(([g,L])=>`<div class="ag">${esc(g)}</div><ul>${L.map(([n,q])=>`<li><span class="ck"></span>${esc(n)}${q?`<span class="qty">×${esc(q)}</span>`:''}</li>`).join('')}</ul>`).join('')}</div>`;
-    return `<div class="wl-art"><div class="pj"><b>${I.cloud}Park it</b></div><div class="wy">${esc(a.worry)}</div><div class="er"><span>Nudge me</span><b>${esc(a.nudge)}</b></div><div class="mj">Make it a job${I.right}</div></div>`;}
+    return `<div class="wl-art"><div class="pj"><b>${I.mind}Park it</b></div><div class="wy">${esc(a.worry)}</div><div class="er"><span>Nudge me</span><b>${esc(a.nudge)}</b></div><div class="mj">Make it a job${I.right}</div></div>`;}
   if(set==='howto'){
     if(a.kind==='add')return `<div class="wl-art"><div class="q"><span>${esc(a.type)}</span><span class="cur"></span><b>+</b></div><ul>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j[0])}${j[1]?`<span class="tm">${esc(j[1])}</span>`:'<span class="tag">No day yet</span>'}</li>`).join('')}</ul></div>`;
     if(a.kind==='day')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="dl">Day</div><div class="opts"><i>Today</i><i class="on">Tomorrow</i><i>Pick a date</i><i>No day</i></div></div>`;
