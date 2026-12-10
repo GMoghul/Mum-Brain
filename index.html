@@ -1769,7 +1769,7 @@ const BRAND={
     {h:'Share a job',p:'Open any job, tap List and choose Shared, then tap Save job. It’s on everyone’s phone straight away.',
      art:{kind:'list',job:'Bin day'}},
     {h:'Hand it over',p:'Once a job is shared, choose who’s doing it under Assigned to. Their name shows on the job, so everyone knows who it’s with.',eg:'Add a Deadline too and they’ll get a reminder the morning before.',
-     art:{kind:'own',job:'Bin day',who:'Zain'}},
+     art:{kind:'own',job:'Bin day',who:'Omar'}},
     {h:'Your Shared list',p:'Tap the Shared tag on Brain dump to see everything you share, or add jobs to it there. Ticks show up for everyone.',eg:'Shared jobs are scrambled on your phone first, so only your family can read them.',
      art:{kind:'shared',done:'Bin day',jobs:['Nursery pick-up','Book dentist']}}
   ],
@@ -3340,7 +3340,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.74.2';
+const APPV='1.74.3';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
