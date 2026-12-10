@@ -1120,6 +1120,21 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .srt .db i.on{background:var(--accent-soft);color:var(--accent)}
 .wl-art .dl{font-size:13px;font-weight:600;color:var(--muted);margin:12px 2px 0}
 .wl-art .dl+.opts{margin-top:8px}
+.wl-plan{display:inline-block;margin:-2px auto 10px;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.wl-plan.free{background:var(--bg);color:var(--muted)}
+.wl-art .pj{display:flex;align-items:center;gap:8px;padding:2px 2px 8px;font-size:16px}
+.wl-art .pj b{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.wl-art .pj svg{width:16px;height:16px;color:var(--accent)}
+.wl-art .pj span{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.wl-art .pb{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:0 2px 2px}
+.wl-art .pb i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.wl-art .pj .sw{width:34px;height:20px;border-radius:10px;background:var(--accent);position:relative}
+.wl-art .pj .sw i{position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--solid)}
+.wl-art .ag{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:8px 2px 0}
+.wl-art .ag+ul{margin-top:2px}
+.wl-art .qty{margin-left:auto;font-size:13px;color:var(--muted)}
+.wl-art .wy{margin:6px 0 4px;padding:12px 14px;border-radius:14px;background:var(--bg);font-size:15px;line-height:1.35}
+.wl-art .lg{padding:8px 2px 2px;font-size:14px;color:var(--muted)}
 .wl-art .er{display:flex;align-items:center;padding:12px 2px 10px;font-size:15px}
 .wl-art .er b{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--accent)}
 .wl-art .er svg,.wl-art .ml svg{width:13px;height:13px}
@@ -1671,7 +1686,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
       <div class="help-col"><button class="fam-how" id="ab-open"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg><span id="ab-open-t"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
     <div class="field"><span class="lbl">Help</span>
-      <div class="help-col"><button class="fam-how" id="wl-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show the welcome screens<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ht-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show me how it works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="sh-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>How sharing works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="help-col"><button class="fam-how" id="wl-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show the welcome screens<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ht-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show me how it works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="sh-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>How sharing works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ex-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Projects, Shopping &amp; Park it<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
   </div>
 </div>
@@ -1763,7 +1778,7 @@ const BRAND={
   howtoNote:'That’s it, really.',     // v1.71.0 handwritten line on the last How it works screen (matches the tester video)
   shareNote:'Thanks, love x',          // v1.71.0 handwritten line on the last How sharing works screen
   sharehow:[                           // "How sharing works" guide: opened from Settings › Family sharing and Settings › Help
-    {h:'Create your family',p:'Open Settings, go to Family sharing and tap Create a family. You’ll get your own family code.',eg:'You’re the family’s admin, so you can make others admin or remove people, like a WhatsApp group.',
+    {plan:'family',h:'Create your family',p:'Open Settings, go to Family sharing and tap Create a family. You’ll get your own family code.',eg:'You’re the family’s admin, so you can make others admin or remove people, like a WhatsApp group.',
      art:{kind:'create',code:'K7QM-42XP'}},
     {h:'Invite your family',p:'Tap Send code and message it to them. On their phone, they open Settings › Family sharing, type in the code and tap Join.',
      art:{kind:'join',code:'K7QM-42XP'}},
@@ -1773,6 +1788,19 @@ const BRAND={
      art:{kind:'own',job:'Book car MOT',who:'Omar'}},
     {h:'Your Shared list',p:'Tap the Shared tag on Brain dump to see everything you share, or add jobs to it there. Ticks show up for everyone.',eg:'Shared jobs are scrambled on your phone first, so only your family can read them.',
      art:{kind:'shared',done:'Book car MOT',jobs:['Decide re nursery','Book dentist for Adam']}}
+  ],
+  // v1.76.0 "The extras" guide (Settings › Help, and one page the first time Projects or Shopping list is opened).
+  // plan: which paid plan a feature needs after launch. Hidden while showPlans is false (tester trial: everything unlocked).
+  showPlans:false,
+  plans:{plus:'Mum Brain Plus',family:'Family plan or Mum Brain Plus',free:'Free for everyone'},
+  extrasNote:'Use what helps.',
+  extras:[
+    {h:'Projects',p:'Break a big job into small steps and watch it come together, like a birthday party, a house move or a camping trip.',how:'Switch it on in Settings › Lists, then tap the Projects tag on Brain dump.',plan:'plus',
+     art:{kind:'proj',name:'Camping trip',done:'Book campsite',steps:['Pack the kids’ wellies','Buy firelighters'],of:'1 of 3'}},
+    {h:'Shopping list',p:'Add things as you think of them, with quantities. Items are grouped by aisle, and you can share the list with your family whenever you like.',how:'Switch it on in Settings › Lists, then tap Shopping list at the top of Brain dump.',plan:'plus',
+     art:{kind:'shop',groups:[['Fruit & veg',[['Avocados','2']]],['Dairy',[['Milk','2']]]]}},
+    {h:'Park it',p:'Some thoughts aren’t jobs. Park a worry here, private to you, and get a gentle nudge when you’re ready to look again.',how:'Switch it on in Settings › Lists, then tap Park it at the top of Brain dump.',plan:'free',
+     art:{kind:'park',worry:'Am I doing enough with the kids?',nudge:'Sunday'}}
   ],
   // Park it: a private place to park worries (wording agreed 11 Nov 2026). The support text is section 5 of About & support.
   park:{
@@ -3341,7 +3369,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.75.1';
+const APPV='1.76.0';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -4760,7 +4788,7 @@ view.addEventListener('click',e=>{
     if(act==='dtoday'){const f=ui.day>today();ui.day=today();render();anim(f?'in-r':'in-l');return;}
     if(act==='openday'){ui.day=a.dataset.date||ui.sel;ui.tab='today';window.scrollTo(0,0);render();return;}
     if(act==='who'){ui.who=a.dataset.w||null;render();return;}
-    if(act==='filter'){ui.filter=a.dataset.f||null;ui.proj=null;ui.who=null;try{localStorage.setItem(KEY+'-filter',ui.filter===PARK?'':ui.filter||'');}catch(err){}render();if(ui.filter===PARK&&!park.seen)openIntro();return;}
+    if(act==='filter'){ui.filter=a.dataset.f||null;ui.proj=null;ui.who=null;try{localStorage.setItem(KEY+'-filter',ui.filter===PARK?'':ui.filter||'');}catch(err){}render();if(ui.filter===PARK&&!park.seen)openIntro();else if(ui.filter===PROJ&&window.openExtra)openExtra('proj');else if(ui.filter===SHOP&&window.openExtra)openExtra('shop');return;}
     if(act==='parkadd'){parkAdd();return;}
     if(act==='icyes'){const f=icb.found;if(f){a.disabled=true;a.textContent='Bringing them back…';icbRestore(f.slot).then(ok=>{if(!ok)render();});}return;}
     if(act==='icno'){try{localStorage.setItem(KEY+'-icask','1');}catch(err){}render();return;}
@@ -4787,7 +4815,7 @@ view.addEventListener('click',e=>{
     if(act==='roll'){const t0=today(),tm=addDays(t0,1);
       undoable(n=>`Moved ${n} to tomorrow`,()=>{let n=0;state.tasks.forEach(t=>{if(vis(t)&&!isRep(t)&&!t.done&&!t.ev&&t.date&&t.date<=t0){t.date=tm;n++;}});return n;});return;}
     if(act==='fmenu'){ui.fmenu=ui.fmenu===a.dataset.m?null:a.dataset.m;render();return;}
-    if(act==='fgo'){ui.filter=a.dataset.f;ui.proj=null;ui.who=null;ui.tab='dump';window.scrollTo(0,0);render();if(ui.filter===PARK&&!park.seen)openIntro();return;}
+    if(act==='fgo'){ui.filter=a.dataset.f;ui.proj=null;ui.who=null;ui.tab='dump';window.scrollTo(0,0);render();if(ui.filter===PARK&&!park.seen)openIntro();else if(ui.filter===PROJ&&window.openExtra)openExtra('proj');else if(ui.filter===SHOP&&window.openExtra)openExtra('shop');return;}
     if(act==='lighter'){const tm=addDays(today(),1),L=lightJobs();
       undoable(n=>`Lighter day: ${n} moved to tomorrow`,()=>{L.forEach(t=>{t.date=tm;});return L.length;});return;}
     if(act==='wprev'||act==='wnext'){shiftWeek(act==='wnext'?1:-1);return;}
@@ -5505,6 +5533,7 @@ const SROWS=[
     {k:'about',l:'About '+BRAND.short+' & support',ic:'heart',click:'ab-open'},
     {k:'how',l:'Show me how it works',ic:'play',click:'ht-replay'},
     {k:'shhow',l:'How sharing works',ic:'people',click:'sh-replay'},
+    {k:'exhow',l:'Projects, Shopping & Park it',ic:'list',click:'ex-replay'},
     {k:'wl',l:'Show the welcome screens',ic:'hello',click:'wl-replay'}]]];
 const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
 (function(){
@@ -5784,8 +5813,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!=
    Shown once on first open for new users; wording lives in BRAND.welcome. Replay from Settings › Help. */
 {
 const wl=document.getElementById('welcome'),WK=KEY+'-welcomed',HK=KEY+'-howto';
-const SETS={welcome:BRAND.welcome,howto:BRAND.howto||[],share:BRAND.sharehow||[]};
-let set='welcome',W=SETS.welcome,wi=0,chain=false;
+const SETS={welcome:BRAND.welcome,howto:BRAND.howto||[],share:BRAND.sharehow||[],extras:BRAND.extras||[]};
+let set='welcome',W=SETS.welcome,wi=0,chain=false,single=false;
 const art=i=>{const a=W[i].art;
   if(set==='share'){
     if(a.kind==='create')return `<div class="wl-art"><div class="hd">Family sharing</div><div class="fc">${esc(a.code)}</div><div class="fb"><i class="on">Send code</i><i>Leave family</i></div></div>`;
@@ -5795,6 +5824,10 @@ const art=i=>{const a=W[i].art;
     if(a.kind==='own')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="er"><span>Assigned to</span><b>${esc(a.who)}</b></div><div class="ml"><i>Me</i><i class="on">${esc(a.who)}<s></s></i></div></div>`;
     if(a.kind==='join')return `<div class="wl-art"><div class="hd">On their phone</div><div class="fp">Settings › Family sharing</div><div class="fb"><i class="fj">${esc(a.code)}</i><i class="on">Join</i></div></div>`;
     return `<div class="wl-art"><div class="tags"><i>All</i><i class="on">${I.people}Shared</i><i>Home</i></div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;}
+  if(set==='extras'){ // v1.76.0
+    if(a.kind==='proj')return `<div class="wl-art"><div class="pj"><b>${I.folder}${esc(a.name)}</b><span>${esc(a.of)}</span></div><div class="pb"><i style="width:33%"></i></div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.steps.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;
+    if(a.kind==='shop')return `<div class="wl-art"><div class="pj"><b>${I.basket}Shopping list</b><span class="sw"><i></i></span></div>${a.groups.map(([g,L])=>`<div class="ag">${esc(g)}</div><ul>${L.map(([n,q])=>`<li><span class="ck"></span>${esc(n)}${q?`<span class="qty">×${esc(q)}</span>`:''}</li>`).join('')}</ul>`).join('')}</div>`;
+    return `<div class="wl-art"><div class="pj"><b>Park it</b></div><div class="wy">${esc(a.worry)}</div><div class="er"><span>Nudge me</span><b>${esc(a.nudge)}</b></div><div class="lg">Let it go</div></div>`;}
   if(set==='howto'){
     if(a.kind==='add')return `<div class="wl-art"><div class="q"><span>${esc(a.type)}</span><span class="cur"></span><b>+</b></div><ul>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j[0])}${j[1]?`<span class="tm">${esc(j[1])}</span>`:'<span class="tag">No day yet</span>'}</li>`).join('')}</ul></div>`;
     if(a.kind==='day')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="dl">Day</div><div class="opts"><i>Today</i><i class="on">Tomorrow</i><i>Pick a date</i><i>No day</i></div></div>`;
@@ -5806,16 +5839,21 @@ const art=i=>{const a=W[i].art;
   return `<div class="wl-art"><div class="hd">Today</div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;};
 const wlNote=t=>t?`<div class="wl-note">${esc(t)}<svg viewBox="0 0 200 14" preserveAspectRatio="none" style="width:${Math.round(t.length*11)}px" aria-hidden="true"><path d="M6 9c40-6 90-7 150-4 14 1 26 2 38 3" fill="none" stroke="#B9AEF0" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg></div>`:'';
 function paintWl(){
-  const w=W[wi],last=wi===W.length-1,ht=set==='howto',sh=set==='share';
-  document.getElementById('wl-body').innerHTML=`${art(wi)}${ht||sh?`<div class="wl-step">${ht?'How it works':'Sharing'}</div>`:''}<h2 id="wl-h">${esc(w.h)}</h2><p>${esc(w.p)}</p>${w.eg?`<div class="wl-eg">${esc(w.eg)}</div>`:''}${last&&(ht||sh)?wlNote(ht?BRAND.howtoNote:BRAND.shareNote):''}`;
+  const w=W[wi],last=wi===W.length-1,ht=set==='howto',sh=set==='share',ex=set==='extras';
+  // v1.76.0: after launch, a small tag says which plan a feature needs (hidden during the tester trial)
+  const plan=BRAND.showPlans&&w.plan&&BRAND.plans?BRAND.plans[w.plan]:'';
+  const eg=w.eg||(ex&&!single?w.how:'');
+  document.getElementById('wl-body').innerHTML=`${art(wi)}${ht||sh||ex?`<div class="wl-step">${ht?'How it works':sh?'Sharing':'The extras'}</div>`:''}<h2 id="wl-h">${esc(w.h)}</h2>${plan?`<div class="wl-plan${w.plan==='free'?' free':''}">${esc(plan)}</div>`:''}<p>${esc(w.p)}</p>${eg?`<div class="wl-eg">${esc(eg)}</div>`:''}${last&&!single&&(ht||sh||ex)?wlNote(ht?BRAND.howtoNote:sh?BRAND.shareNote:BRAND.extrasNote):''}`;
+  document.getElementById('wl-dots').style.visibility=W.length>1?'':'hidden';
   document.getElementById('wl-dots').innerHTML=W.map((x,j)=>`<button class="${j===wi?'on':''}" data-wl="go" data-i="${j}" aria-label="Step ${j+1}: ${esc(x.h)}"${j===wi?' aria-current="step"':''}></button>`).join('');
   // first open: the welcome leads straight into the how-to
-  document.getElementById('wl-next').textContent=last?(sh?'Got it':chain&&!ht?'Show me how':'Let’s start'):'Next';
+  document.getElementById('wl-next').textContent=last?(sh||ex?'Got it':chain&&!ht?'Show me how':'Let’s start'):'Next';
   document.querySelector('.wl-skip').style.visibility=last&&!(chain&&!ht)?'hidden':'';
   document.getElementById('wl-slogan').textContent=last&&!sh&&ht===chain?BRAND.slogan:'';}
-function openWl(which,first){set=which;W=SETS[which];wi=0;{const sw=document.querySelector('.wash'),ww=wl.querySelector('.wl-wash');if(sw&&ww)ww.style.backgroundImage=sw.style.backgroundImage;}chain=!!first&&which==='welcome'&&SETS.howto.length>0;paintWl();
+// v1.76.0: only=a page number shows just that one page (the first time Projects or Shopping list is opened)
+function openWl(which,first,only){set=which;single=only!=null;W=single?[SETS[which][only]]:SETS[which];wi=0;{const sw=document.querySelector('.wash'),ww=wl.querySelector('.wl-wash');if(sw&&ww)ww.style.backgroundImage=sw.style.backgroundImage;}chain=!!first&&which==='welcome'&&SETS.howto.length>0;paintWl();
   wl.hidden=false;requestAnimationFrame(()=>wl.classList.add('show'));document.getElementById('wl-next').focus();}
-function seenIt(){if(set==='share')return;try{localStorage.setItem(WK,'1');if(set==='howto'||chain)localStorage.setItem(HK,'1');}catch(e){}}
+function seenIt(){if(set==='share'||set==='extras')return;try{localStorage.setItem(WK,'1');if(set==='howto'||chain)localStorage.setItem(HK,'1');}catch(e){}}
 function closeWl(){seenIt();chain=false;wl.classList.remove('show');setTimeout(()=>{wl.hidden=true;},250);}
 function nextWl(){if(wi<W.length-1){wi++;paintWl();return;}
   if(chain&&set==='welcome'){set='howto';W=SETS.howto;wi=0;paintWl();return;}
@@ -5835,6 +5873,9 @@ document.getElementById('ab-open-t').textContent=BRAND.about.btn;
 document.getElementById('ab-open').addEventListener('click',()=>openAbout()); // v1.52.8: Done brings you back to Settings // v1.52.3: About slides up over Settings, then Settings closes underneath
 document.getElementById('ht-replay').addEventListener('click',()=>openWl('howto'));
 document.getElementById('sh-replay').addEventListener('click',()=>openWl('share'));
+document.getElementById('ex-replay').addEventListener('click',()=>openWl('extras'));
+window.openExtra=k=>{const i=(SETS.extras||[]).findIndex(x=>x.art&&x.art.kind===k);if(i<0)return;
+  const f=KEY+'-seen-'+k;try{if(localStorage.getItem(f))return;localStorage.setItem(f,'1');}catch(e){return;}setTimeout(()=>openWl('extras',false,i),250);};
 document.getElementById('s-family').addEventListener('click',e=>{if(e.target.closest('[data-fam="how"]')){closeSettings();setTimeout(()=>openWl('share'),300);}});
 document.getElementById('wl-replay').addEventListener('click',()=>openWl('welcome'));
 let seen=null;try{seen=localStorage.getItem(WK);}catch(e){}
