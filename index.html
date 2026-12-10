@@ -648,6 +648,27 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .help-col .fam-how{margin-top:0}
 .fam-how .chev{margin-left:2px;opacity:.75}
 .fm-list{background:var(--bg);border-radius:12px;overflow:hidden}
+/* v1.79.0: Family sharing in the grouped Settings layout */
+.pg-g .fam-intro{margin:8px 16px 12px;font-size:calc(14.5px * var(--ts,1));line-height:1.45}
+.pg-g .fam-card .fam-code{margin:12px 12px 0}
+.pg-g .fam-send{font-weight:600}
+.pg-g .fam-status{margin:10px 16px 0;align-items:flex-start;line-height:1.45}
+.pg-g .fam-status i{flex:none;margin-top:calc(.725em - 4px)}
+.pg-g .fm-list{background:var(--solid)}
+.pg-g .fm-row{min-height:var(--rowh,52px);padding:0 16px;font-size:var(--rfs,16px);border-top:0;position:relative}
+.pg-g .fm-row+.fm-row::before,.pg-g .fm-acts+.fm-row::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
+.pg-g .fm-tag{font-size:calc(14px * var(--ts,1))}
+.pg-g .fm-chev{width:10px;text-align:center}
+.pg-g .fm-nochev{visibility:hidden}
+.pg-g .fm-acts .opt{background:var(--bg)}
+.pg-g .fam-inrow{gap:10px}
+.pg-g .fam-in{flex:1;min-width:0;height:var(--rowh,52px);border:0;background:none;outline:none;padding:0;font:inherit;font-size:var(--rfs,16px);color:var(--ink)}
+.pg-g .fam-codein{text-transform:uppercase;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.pg-g .fam-codein::placeholder{text-transform:none;font-family:var(--font,inherit);letter-spacing:0}
+.pg-g .fam-joinbtn{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:15px}
+.pg-g .fam-how{margin:22px 0 0}
+.pg-g .pg-card.fam-leavecard{margin-top:28px}
+.pg-g .pg-act.fam-leave{color:var(--warn)}
 .fm-row{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 14px;font-size:15px;color:var(--ink);text-align:left;border-top:1px solid var(--line)}
 .fm-row:first-child{border-top:0}
 .fm-row:disabled{opacity:1;cursor:default}
@@ -2564,10 +2585,10 @@ function paintMembers(){
   if(!L.length){el.innerHTML='';return;}
   const me=famMem[myUid],iAdmin=!!(me&&me.role==='admin');
   L.sort((a,b)=>(b.uid===myUid)-(a.uid===myUid)||(b.creator-a.creator)||((b.role==='admin')-(a.role==='admin'))||a.at-b.at);
-  el.innerHTML=`<span class="lbl lbl-sub">In this family (${L.length})</span><div class="fm-list">`+L.map(x=>{
+  el.innerHTML=`<span class="pg-h">In this family</span><div class="pg-card fm-list">`+L.map(x=>{
     const can=iAdmin&&x.uid!==myUid&&!x.creator,open=can&&memOpen===x.uid;
     const nm=x.uid===myUid?(x.name?esc(x.name)+' <span class="fm-you">(you)</span>':'You'):(x.name?esc(x.name):'<span class="fm-you">No name yet</span>');
-    return `<button class="fm-row${open?' open':''}" data-mem="${esc(x.uid)}"${can?'':' disabled'}><span class="fm-n">${nm}</span>${x.role==='admin'?'<span class="fm-tag">Admin</span>':''}${can?'<span class="fm-chev" aria-hidden="true">›</span>':''}</button>`
+    return `<button class="fm-row${open?' open':''}" data-mem="${esc(x.uid)}"${can?'':' disabled'}><span class="fm-n">${nm}</span>${x.role==='admin'?'<span class="fm-tag">Admin</span>':''}<span class="fm-chev${can?'':' fm-nochev'}" aria-hidden="true">›</span></button>`
       +(open?`<div class="row fm-acts"><button class="opt" data-mact="role">${x.role==='admin'?'Dismiss as admin':'Make admin'}</button><button class="opt fm-rm" data-mact="rm">Remove</button></div>`:'');
   }).join('')+'</div>'
     +`<div class="rep-hint">${iAdmin?'Tap someone to make them an admin or remove them from the family.':'Admins can remove people from the family.'}</div>`;
@@ -2754,17 +2775,18 @@ const FAM_HOW='<button class="fam-how" data-fam="how"><svg width="17" height="17
 function paintFamily(){
   const el=document.getElementById('s-family');if(!el)return;
   if(family&&family.code){
-    el.innerHTML=`<p class="fam-p">Anything in the <b>Shared</b> list is shared with everyone who joins using this code. It’s encrypted on your phone first, so only people with the code can read it.</p>
-      <div class="fam-code">${fmtCode(family.code)}</div>
-      <div class="row"><button class="opt on" data-fam="share">Send code</button><button class="opt" data-fam="leave">Leave family</button></div>
+    // v1.79.0: the same grouped layout as the other Settings pages (white cards, bold headings, notes underneath)
+    el.innerHTML=`<p class="fam-p fam-intro">Everyone who joins with this code shares your <b>Shared</b> list.</p>
+      <div class="pg-card fam-card"><div class="fam-code">${fmtCode(family.code)}</div><button class="pg-act fam-send" data-fam="share">Send code</button></div>
       <div class="fam-status" id="fam-status"><i></i>Connecting…</div>
       <div id="fam-mem"></div>
-      <span class="lbl lbl-sub">Your name</span>
-      <input class="f-date" id="fam-name" maxlength="24" placeholder="e.g. Sam" autocomplete="given-name" enterkeyhint="done" aria-label="Your name" value="${esc(myName())}">
+      <span class="pg-h">Your name</span>
+      <div class="pg-card"><div class="setrow fam-inrow"><input class="fam-in" id="fam-name" maxlength="24" placeholder="e.g. Sam" autocomplete="given-name" enterkeyhint="done" aria-label="Your name" value="${esc(myName())}"></div></div>
       <div class="rep-hint">Shown to your family when you add, change or tick off a shared job, so they know who it came from.</div>
-      ${NATIVE?`<span class="lbl lbl-sub">Tell me when my family changes something</span>
-      <div class="seg" id="s-shn" style="grid-template-columns:repeat(3,1fr)"><button data-shn="sound"${shareNotif()==='sound'?' class="on"':''}>Sound</button><button data-shn="quiet"${shareNotif()==='quiet'?' class="on"':''}>Quiet</button><button data-shn="off"${shareNotif()==='off'?' class="on"':''}>Off</button></div>
-      <div class="rep-hint" id="shn-hint"></div>`:''}${FAM_HOW}`;
+      ${NATIVE?`<span class="pg-h">When your family changes something</span>
+      <div class="seg vlist pills" id="s-shn" style="--pc:3"><button data-shn="sound"${shareNotif()==='sound'?' class="on"':''}>Sound</button><button data-shn="quiet"${shareNotif()==='quiet'?' class="on"':''}>Quiet</button><button data-shn="off"${shareNotif()==='off'?' class="on"':''}>Off</button></div>
+      <div class="rep-hint" id="shn-hint"></div>`:''}${FAM_HOW}
+      <div class="pg-card fam-leavecard"><button class="pg-act fam-leave" data-fam="leave">Leave family</button></div>`;
     paintShareHint();paintMembers();
     const fn=el.querySelector('#fam-name');
     const keepName=()=>{const v=fn.value.trim().slice(0,24);if(v!==myName()){state.prefs.myName=v;save();memName();}};
@@ -2773,9 +2795,10 @@ function paintFamily(){
     if(famStatus==='ok')setFamStatus('ok','Connected. Shared jobs are encrypted before they leave your phone.');
     else if(famStatus==='err')setFamStatus('err','Can’t reach the family list right now. Check your internet connection.');
   }else{
-    el.innerHTML=`<p class="fam-p">Share a list with your family. Everyone sees the same jobs, and ticks show up for all.</p>
-      <div class="row"><button class="opt on" data-fam="create">Create a family</button></div>
-      <div class="fam-join"><input class="f-date" id="fam-in" placeholder="Or enter a family code" autocomplete="off" autocapitalize="characters" enterkeyhint="go" aria-label="Family code"><button class="opt" data-fam="join">Join</button></div>
+    el.innerHTML=`<p class="fam-p fam-intro">Share a list with your family. Everyone sees the same jobs, and ticks show up for all.</p>
+      <div class="pg-card"><button class="pg-act" data-fam="create">Create a family</button></div>
+      <span class="pg-h">Join a family</span>
+      <div class="pg-card"><div class="setrow fam-inrow"><input class="fam-in fam-codein" id="fam-in" placeholder="Enter a family code" autocomplete="off" autocapitalize="characters" enterkeyhint="go" aria-label="Family code"><button class="fam-joinbtn" data-fam="join">Join</button></div></div>
       <div class="fam-status" id="fam-status" hidden><i></i></div>${FAM_HOW}`;
     const inp=el.querySelector('#fam-in');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();joinFamily(inp.value);}});
   }
@@ -3385,7 +3408,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.78.5';
+const APPV='1.79.0';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5611,7 +5634,7 @@ const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
     seg.classList.add('pg-src');sync();row._sync=sync;return row;};
   const timeRow=(input,label)=>{const r=mk(`<div class="setrow pg-time"><span class="stx"><span class="sl">${esc(label)}</span></span></div>`);r.appendChild(input);return r;};
   const grouped=k=>{const r=SROW[k];if(r&&r.el)r.el.classList.add('pg-g');return r&&r.el;};
-  ['start','wk','tidy','cel','mode','ts','sp','bh','morn','bdr','bk','siri','theme'].forEach(grouped);
+  ['start','wk','tidy','cel','mode','ts','sp','bh','morn','bdr','bk','siri','theme','fam'].forEach(grouped);
 
   /* Morning summary */
   const mf=$('morn-field');
