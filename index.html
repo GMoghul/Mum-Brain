@@ -1742,22 +1742,22 @@ const BRAND={
   palette:'mumbrain',                  // default theme for new users (v1.49.0: the logo's three colours)
   themeName:'Mum Brain',               // v1.49.0 name of the default three-colour watercolour theme
   welcome:[                            // first-open welcome screens: Dump it, Sort it, Do it
-    {h:'Dump it.',p:'Get every job out of your head, big or small. No dates, no sorting, just type it in.',eg:'e.g. “Nursery form”, “Book dentist Fri 3pm”',
-     art:{type:'Book dentist Fri 3pm',jobs:['Nursery form','Birthday present','Socks that fit']}},
+    {h:'Dump it.',p:'Get every job out of your head, big or small. No dates, no sorting, just type it in.',eg:'e.g. “Toy rotation”, “Dentist for Adam Fri 3pm”',
+     art:{type:'Dentist for Adam Fri 3pm',jobs:['Decide re nursery','Email re mat leave dates','Book car MOT']}},
     {h:'Sort it.',p:'When you’ve got a minute, give jobs a day. Not ready yet? Choose No day and it stays in Brain dump. Each morning you’ll get 3 to sort, nothing more.',
-     art:{jobs:[['Nursery form',0],['Birthday present',1],['Socks that fit',2]]}},
+     art:{jobs:[['Email re mat leave dates',0],['Organise soft play with Marisa',1],['Toy rotation',2]]}},
     {h:'Do it.',p:'Today shows just today’s jobs, so you can get on with your day. Tick them off and enjoy the little celebration.',
-     art:{done:'Nursery form',jobs:['Book dentist','Birthday present']}}
+     art:{done:'Email re mat leave dates',jobs:['Book car MOT','Organise soft play with Marisa']}}
   ],
   howto:[                              // "Show me how" tour: 4 practical screens, after the welcome and from Settings › Help
-    {h:'Add a job',p:'Type in the box at the bottom of Brain dump and tap +. That’s it, it’s saved.',eg:'Add a day or time if you like, e.g. “Dentist Fri 3pm”',
-     art:{kind:'add',type:'Dentist Fri 3pm',jobs:[['Nursery form',''],['Dentist','Fri 3pm']]}},
+    {h:'Add a job',p:'Type in the box at the bottom of Brain dump and tap +. That’s it, it’s saved.',eg:'Add a day or time if you like, e.g. “Dentist for Adam Fri 3pm”',
+     art:{kind:'add',type:'Dentist for Adam Fri 3pm',jobs:[['Toy rotation',''],['Dentist for Adam','Fri 3pm']]}},
     {h:'Give it a day',p:'Tap a job to open it, choose Today, Tomorrow or Pick a date, then tap Save job.',eg:'Changed your mind? Choose No day and it goes back to Brain dump.',
-     art:{kind:'day',job:'Birthday present'}},
+     art:{kind:'day',job:'Decide re nursery'}},
     {h:'Tick it off',p:'Tap the circle when a job’s done. Ticked the wrong one? Tap Undo at the bottom of the screen.',
-     art:{kind:'tick',done:'Nursery form',jobs:['Book dentist','Socks that fit']}},
+     art:{kind:'tick',done:'Email re mat leave dates',jobs:['Book car MOT','Toy rotation']}},
     {h:'Move things around',p:'Hold a job, then drag it up or down. On the Week tab you can drag it to another day.',eg:'Hard day? Tap Lighter day on Today to move the less important jobs to tomorrow.',
-     art:{kind:'move',jobs:['Book dentist','Birthday present','Socks that fit']}}
+     art:{kind:'move',jobs:['Book dentist for Adam','Organise soft play with Marisa','Toy rotation']}}
   ],
   howtoNote:'That’s it, really.',     // v1.71.0 handwritten line on the last How it works screen (matches the tester video)
   shareNote:'Thanks, love x',          // v1.71.0 handwritten line on the last How sharing works screen
@@ -1767,11 +1767,11 @@ const BRAND={
     {h:'Invite your family',p:'Tap Send code and message it to them. On their phone, they open Settings › Family sharing, type in the code and tap Join.',
      art:{kind:'join',code:'K7QM-42XP'}},
     {h:'Share a job',p:'Open any job, tap List and choose Shared, then tap Save job. It’s on everyone’s phone straight away.',
-     art:{kind:'list',job:'Bin day'}},
+     art:{kind:'list',job:'Book car MOT'}},
     {h:'Hand it over',p:'Once a job is shared, choose who’s doing it under Assigned to. Their name shows on the job, so everyone knows who it’s with.',eg:'Add a Deadline too and they’ll get a reminder the morning before.',
-     art:{kind:'own',job:'Bin day',who:'Omar'}},
+     art:{kind:'own',job:'Book car MOT',who:'Omar'}},
     {h:'Your Shared list',p:'Tap the Shared tag on Brain dump to see everything you share, or add jobs to it there. Ticks show up for everyone.',eg:'Shared jobs are scrambled on your phone first, so only your family can read them.',
-     art:{kind:'shared',done:'Bin day',jobs:['Nursery pick-up','Book dentist']}}
+     art:{kind:'shared',done:'Book car MOT',jobs:['Decide re nursery','Book dentist for Adam']}}
   ],
   // Park it: a private place to park worries (wording agreed 11 Nov 2026). The support text is section 5 of About & support.
   park:{
@@ -3340,7 +3340,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.74.3';
+const APPV='1.74.4';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
