@@ -669,6 +669,18 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .pg-g .fam-how{margin:22px 0 0}
 .pg-g .pg-card.fam-leavecard{margin-top:28px}
 .pg-g .pg-act.fam-leave{color:var(--warn)}
+/* v1.79.1: Lists and Feedback in the grouped layout */
+.pg-g .lst-card{padding:0}
+.pg-g .lst-card .lrow{min-height:var(--rowh,52px);padding:calc(8px * var(--sp,1)) 16px;border-bottom:0;position:relative}
+.pg-g .lst-card .lrow+.lrow::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
+.pg-g .lst-card .lrow>span:not(.grip):not(.fixed){font-size:var(--rfs,16px)}
+.pg-g .lst-card .lrow .lhint{font-size:calc(13.5px * var(--ts,1))}
+.pg-g .fb-q{margin-left:4px}
+.pg-g .f-note{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);padding:14px 16px;margin-top:12px;font-size:var(--rfs,16px)}
+.pg-g .fb-namecard{margin-top:12px}
+.pg-g .fb-row .opt:not(.on){background:var(--solid);box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04)}
+.pg-g #fb-rest>.rep-hint{margin-top:10px}
+.pg-g #fb-status{margin:12px 16px 0}
 .fm-row{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 14px;font-size:15px;color:var(--ink);text-align:left;border-top:1px solid var(--line)}
 .fm-row:first-child{border-top:0}
 .fm-row:disabled{opacity:1;cursor:default}
@@ -3408,7 +3420,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.79.0';
+const APPV='1.79.1';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5634,7 +5646,15 @@ const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
     seg.classList.add('pg-src');sync();row._sync=sync;return row;};
   const timeRow=(input,label)=>{const r=mk(`<div class="setrow pg-time"><span class="stx"><span class="sl">${esc(label)}</span></span></div>`);r.appendChild(input);return r;};
   const grouped=k=>{const r=SROW[k];if(r&&r.el)r.el.classList.add('pg-g');return r&&r.el;};
-  ['start','wk','tidy','cel','mode','ts','sp','bh','morn','bdr','bk','siri','theme','fam'].forEach(grouped);
+  ['start','wk','tidy','cel','mode','ts','sp','bh','morn','bdr','bk','siri','theme','fam','lists','fb'].forEach(grouped);
+  /* v1.79.1: Lists - the lists in one white card, then 'Add a list' as its own row with a round Add button */
+  const sl=$('s-lists');
+  if(sl){sl.classList.add('pg-card','lst-card');const nl=$('sl-in').parentElement;
+    nl.classList.remove('newlist');nl.classList.add('setrow','fam-inrow');$('sl-in').className='fam-in';$('sl-add').className='fam-joinbtn';$('sl-add').textContent='Add';
+    const c=card(nl);sl.after(mk('<span class="pg-h">Add a list</span>'));sl.nextElementSibling.after(c);}
+  /* v1.79.1: Feedback - the question as a heading, then pills; the extra questions as white boxes */
+  const fq=$('fb-recommend');if(fq){fq.classList.add('pg-h','pg-first');}
+  const fn=$('fb-name');if(fn){const c=card();fn.before(c);c.appendChild(fn);fn.className='fam-in fb-namein';c.classList.add('fb-namecard');const r=mk('<div class="setrow fam-inrow"></div>');c.appendChild(r);r.appendChild(fn);}
 
   /* Morning summary */
   const mf=$('morn-field');
