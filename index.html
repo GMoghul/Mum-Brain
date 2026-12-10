@@ -3326,7 +3326,7 @@ function row(t,o){
   const tail=`<button class="star${t.starred?' on':''}" data-act="star" data-id="${t.id}" aria-label="${t.starred?'Unmark as important':'Mark as important'}">${I.star}</button>`;
   return `<li class="task${done?' done':''}" data-open="${t.id}"${o.ctx&&isRep(t)?` data-occ="${o.ctx}"`:''}${o.wdrag?` data-wdrag="${t.id}"`:''}${o.drag?` data-drag="${t.id}" data-g="${o.dg?o.dg(t):(t.starred?1:0)}"`:''}>
     ${check}
-    <div class="body"><div class="title">${esc(t.title)}</div>${t.note?`<div class="note">${esc(t.note.split('\n')[0])}</div>`:''}<div class="chips">${chips}${o.back?`<button class="todump" data-act="totoday" data-id="${t.id}" aria-label="Move to today">Today</button><button class="todump" data-act="todump" data-id="${t.id}" aria-label="Back to brain dump">Brain dump</button>`:''}</div></div>
+    <div class="body"><div class="title">${esc(t.title)}</div>${t.note?`<div class="note">${esc(t.note.split('\n')[0])}</div>`:''}<div class="chips">${chips}${o.back?`<button class="todump" data-act="totoday" data-id="${t.id}" aria-label="Move to today">Today</button><button class="todump" data-act="todump" data-id="${t.id}" aria-label="${t.proj?'Back to the project':'Back to brain dump'}">${t.proj?'Project':'Brain dump'}</button>`:''}</div></div>
     ${tail}
   </li>`;
 }
@@ -3341,7 +3341,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.75.0';
+const APPV='1.75.1';
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
