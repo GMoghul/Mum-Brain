@@ -2351,7 +2351,7 @@ async function connectFamily(){
       state.tasks=state.tasks.filter(t=>t.list!==SHARED).concat(rem,localOnly);cache();
       if(localOnly.length)syncShared();
       flushPending();
-      setFamStatus('ok','Connected. Shared jobs are scrambled before they leave your phone.');
+      setFamStatus('ok','Connected. Shared jobs are encrypted before they leave your phone.');
       if(!draft)render();
       noteFlush();pushSetup();
     },err=>{sharedCol=null;sharedReady=false;setFamStatus('err','Can\'t reach the family list right now. Check your internet connection.');});
@@ -2757,7 +2757,7 @@ function paintFamily(){
     const keepName=()=>{const v=fn.value.trim().slice(0,24);if(v!==myName()){state.prefs.myName=v;save();memName();}};
     fn.addEventListener('change',keepName);fn.addEventListener('blur',keepName);
     fn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn.blur();}});
-    if(famStatus==='ok')setFamStatus('ok','Connected. Shared jobs are scrambled before they leave your phone.');
+    if(famStatus==='ok')setFamStatus('ok','Connected. Shared jobs are encrypted before they leave your phone.');
     else if(famStatus==='err')setFamStatus('err','Can\'t reach the family list right now. Check your internet connection.');
   }else{
     el.innerHTML=`<p class="fam-p">Share a list with your family. Everyone sees the same jobs, and ticks show up for all.</p>
