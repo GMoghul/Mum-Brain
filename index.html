@@ -3447,7 +3447,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.80.7';
+const APPV='1.80.8';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5487,13 +5487,34 @@ async function takeWidgetTicks(){
 // v1.47.0: the Share sheet uses the same queue, with extra text (n), a link (u) and where it goes (w:
 // dump, today, tomorrow or shop). Dates and times are read like the Brain dump box; Siri writes "3 p.m.", tidied to "3pm".
 // v1.69.0: jobs found in a shared screenshot or photo (school letter) arrive with their own date (d, YYYY-MM-DD) and time (tm, HH:MM).
+// v1.80.8 (tester: Siri said it added a job but it never appeared): read, save, THEN clear. Before, the jobs were cleared
+// on reading, so if Siri had woken the app in the background and iPhone closed it before it saved, the job was lost.
+// The newest job already saved is remembered, so nothing is added twice if clearing didn't happen.
+let siriBusy=false;
 async function takeSiriAdds(){
-  if(!WB||!WB.takeAdds)return;
+  if(!WB||siriBusy)return;
+  if(!WB.peekAdds){ // older app shell
+    if(!WB.takeAdds)return;
+    try{const r=await WB.takeAdds(),L=JSON.parse((r&&r.adds)||'[]');
+      L.forEach(k=>{if(k.at)trialMark(ymd(new Date(k.at*1000)));});
+      if(L.length)addSpoken(L.sort((a,b)=>(a.at||0)-(b.at||0)),L.every(k=>k.src==='share')?'':'Siri');}catch(e){}
+    return;
+  }
+  siriBusy=true;
   try{
-    const r=await WB.takeAdds(),L=JSON.parse((r&&r.adds)||'[]');
-    L.forEach(k=>{if(k.at)trialMark(ymd(new Date(k.at*1000)));});
-    if(L.length)addSpoken(L.sort((a,b)=>(a.at||0)-(b.at||0)),L.every(k=>k.src==='share')?'':'Siri');
+    const r=await WB.peekAdds(),all=JSON.parse((r&&r.adds)||'[]');
+    if(!all.length)return;
+    let done=0;try{done=Number(localStorage.getItem(KEY+'-siriAt'))||0;}catch(e){}
+    const L=all.filter(k=>!(k.at&&k.at<=done)).sort((a,b)=>(a.at||0)-(b.at||0));
+    const top=Math.max(done,...all.map(k=>Number(k.at)||0));
+    if(L.length){
+      L.forEach(k=>{if(k.at)trialMark(ymd(new Date(k.at*1000)));});
+      addSpoken(L,L.every(k=>k.src==='share')?'':'Siri'); // saves straight away
+    }
+    try{localStorage.setItem(KEY+'-siriAt',String(top));}catch(e){}
+    await WB.clearAdds({upTo:top});
   }catch(e){}
+  finally{siriBusy=false;}
 }
 function addSpoken(items,from){
   let n=0,s=0,last=null;const t0=today();
