@@ -3431,7 +3431,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.80.2';
+const APPV='1.80.3';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -4382,8 +4382,17 @@ function addList(input,after){
   const v=input.value.trim();if(!v)return null;
   const l={id:'l'+newId(),name:v};state.lists.push(l);input.value='';save();after&&after(l);return l;
 }
-document.getElementById('nl-add').addEventListener('click',()=>addList(nlIn,l=>{draft.list=l.id;newlist.hidden=true;paintLists();}));
-nlIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addList(nlIn,l=>{draft.list=l.id;newlist.hidden=true;paintLists();});}});
+const nlDone=()=>addList(nlIn,l=>{draft.list=l.id;newlist.hidden=true;paintLists();paintProjs();paintShareFields();typeof edSync==='function'&&edSync();nlIn.blur();});
+document.getElementById('nl-add').addEventListener('click',nlDone);
+nlIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nlDone();}});
+/* v1.80.3 (tester feedback): the new-list box opened under the List row, hidden by the keyboard and Save bar, so it
+   looked like nothing happened. Bring it into view once the keyboard is up (and again if the screen resizes for it). */
+function showNewList(){
+  newlist.hidden=false;nlIn.focus();
+  const go=()=>{if(!newlist.hidden)newlist.scrollIntoView({block:'center',behavior:'smooth'});};
+  setTimeout(go,60);setTimeout(go,420);
+  const vv=window.visualViewport;if(vv){const f=()=>{vv.removeEventListener('resize',f);setTimeout(go,30);};vv.addEventListener('resize',f);setTimeout(()=>vv.removeEventListener('resize',f),1500);}
+}
 function paint(){
   const t0=today();
   paintLists();paintProjs();
@@ -4450,7 +4459,8 @@ document.getElementById('own-ok').addEventListener('click',ownAdd);
 document.getElementById('own-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ownAdd();}});
 function closeEditor(){wJob=null;fNote.style.height='';ed.classList.remove('open');ed.setAttribute('aria-hidden','true');draft=null;render();} // catches up with any family changes that arrived while the sheet was open
 function commit(){
-  draft.title=fTitle.value.trim();draft.note=fNote.value.trim();if(clIn.value.trim())addCl();draft.checklist=(draft.checklist||[]).filter(x=>x.text.trim());
+  draft.title=fTitle.value.trim();draft.note=fNote.value.trim();if(clIn.value.trim())addCl();
+  if(!newlist.hidden&&nlIn.value.trim())addList(nlIn,l=>{draft.list=l.id;newlist.hidden=true;}); // v1.80.3: a typed new list isn't lost if they tap Save straight awaydraft.checklist=(draft.checklist||[]).filter(x=>x.text.trim());
   // ticks that arrived from the family while the sheet was open aren't undone by saving it
   {const cur=isNew?null:find(draft.id);if(cur)for(const x of draft.checklist){const y=(cur.checklist||[]).find(i=>i.id===x.id);if(y&&!clTicked.has(x.id))x.done=y.done;}}
   draft.time=fTime.value||null;if(!draft.time)draft.alarm='none';
@@ -4557,7 +4567,7 @@ ed.addEventListener('click',e=>{
     else{const m=famMembers().find(x=>x.d===d);draft.own=d;draft.ownN=m?m.n:(draft.ownN||'');}
     paintShareFields();return;}
   const lb=e.target.closest('button[data-list],button[data-newlist]');
-  if(lb){if(lb.dataset.newlist){newlist.hidden=!newlist.hidden;if(!newlist.hidden)nlIn.focus();}else{draft.list=lb.dataset.list||null;if(draft.list===SHARED)draft.proj=null;paintLists();paintProjs();paintShareFields();}return;}
+  if(lb){if(lb.dataset.newlist){if(newlist.hidden)showNewList();else newlist.hidden=true;}else{draft.list=lb.dataset.list||null;if(draft.list===SHARED)draft.proj=null;paintLists();paintProjs();paintShareFields();}return;}
   const pb=e.target.closest('button[data-proj]');
   if(pb){draft.proj=pb.dataset.proj||null;paintProjs();return;}
   const wd=e.target.closest('[data-wd]');
