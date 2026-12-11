@@ -1066,6 +1066,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .siri-card b{display:block;font-size:calc(16px * var(--ts));color:var(--ink);line-height:1.3}
 .siri-card:not(.wid) b::before{content:'“'}.siri-card:not(.wid) b::after{content:'”'}
 .siri-card small{display:block;margin-top:4px;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.4}
+.wid-tip{margin:4px 0 10px;padding:12px 15px;border-radius:16px;background:var(--accent-soft);font-size:calc(13.5px * var(--ts));color:var(--ink);line-height:1.45}
+.wid-tip b{display:block;margin-bottom:3px;font-size:calc(14.5px * var(--ts));font-weight:600}
 .siri-tip{margin:14px 4px 0;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.45}
 .pg-intro{margin:4px 4px 14px;font-size:15px;color:var(--muted);line-height:1.45}
 .paging .seg.vlist{display:flex;flex-direction:column;background:none;padding:0;gap:0;margin:-8px -16px}
@@ -3445,7 +3447,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.80.6';
+const APPV='1.80.7';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5881,7 +5883,9 @@ function paintSettings(){
   document.getElementById('wid-field').hidden=!NUI;
   document.getElementById('wid-box').innerHTML=`<div class="siri-card wid"><b>Today, small</b><small>Today’s date and how many jobs are left, with a + to add one.</small></div>
     <div class="siri-card wid"><b>Today, medium</b><small>Today’s jobs. Tap the circle to tick one off.</small></div>
-    <div class="siri-card wid"><b>Week, large</b><small>Today’s events first, then your jobs for today.</small></div>
+    <div class="siri-card wid"><b>Week, medium</b><small>This week’s events at a glance, Monday to Sunday.</small></div>
+    <div class="siri-card wid"><b>Week, large</b><small>This week’s events, with today’s jobs underneath.</small></div>
+    <div class="wid-tip"><b>💡 ${esc(BRAND.short)} tip</b>You can add two medium widgets to your Home Screen, one that shows your jobs for the day and the other the events for the week. Or mix and match as you wish.</div>
     <p class="siri-tip"><b>To add one:</b> hold an empty spot on your Home Screen until the apps wiggle, tap <b>Edit</b> › <b>Add Widget</b>, search for <b>${esc(BRAND.short)}</b>, pick a size and tap <b>Add Widget</b>.</p>
     <p class="siri-tip">Jobs ticked off on a widget are ticked in the app too.</p>`;
   document.getElementById('siri-box').innerHTML=`<div class="siri-card"><b>Hey Siri, add to ${esc(BRAND.short)}</b><small>Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
