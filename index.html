@@ -3431,7 +3431,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.80.1';
+const APPV='1.80.2';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -3485,6 +3485,15 @@ function fbCard(){
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 function homeMark(){try{localStorage.setItem(KEY+'-home',String(Date.now()));}catch(e){}}
+/* v1.80.2: one-off Siri tip on Brain dump (app only). A tester looked for a Siri switch in iPhone Settings, so say up front
+   there's nothing to set up. Goes for good with "Got it", or once a job has been added with Siri. */
+function siriCard(){
+  if(!(NATIVE||location.hash==='#nativeui')||ui.filter||ui.who)return'';
+  try{if(localStorage.getItem(KEY+'-siritip'))return'';}catch(e){return'';}
+  return `<section class="nudge" aria-label="Add jobs with Siri"><div class="nudge-h"><b>Add jobs hands-free</b><button class="nh-hide" data-act="siritip">Got it</button></div>
+    <p>Just say <b>“Hey Siri, add to ${esc(BRAND.short)}”</b>, then tell Siri the job. Nothing to set up. It’ll be here next time you open the app.</p></section>`;
+}
+function siriTipDone(){try{localStorage.setItem(KEY+'-siritip',String(Date.now()));}catch(e){}}
 function homeCard(){
   if(!IOS||NATIVE)return''; // the phone app keeps its own copy, so no Home Screen advice needed
   if(STANDALONE){
@@ -3522,7 +3531,7 @@ function renderDump(){
   const sched=T.filter(t=>!isRep(t)&&t.date&&!t.done&&!(t.ev&&(t.end||t.date)<t0)).sort((a,b)=>a.date.localeCompare(b.date)||byStar(a,b));
   const reps=T.filter(isRep).sort(byStar);
   const done=T.filter(t=>!isRep(t)&&t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  let h=`<header class="head"><h1>Brain dump</h1>${subLine(BRAND.slogan)}</header>${filterBar()}${wb}${icloudCard()}${homeCard()}`; /* v1.53.0: Morning sort shows on Today only, so Brain dump doesn't show the same jobs twice */
+  let h=`<header class="head"><h1>Brain dump</h1>${subLine(BRAND.slogan)}</header>${filterBar()}${wb}${icloudCard()}${homeCard()}${siriCard()}`; /* v1.53.0: Morning sort shows on Today only, so Brain dump doesn't show the same jobs twice */
   if(!undated.length&&!sched.length&&!reps.length&&!done.length){
     h+=`<div class="empty"><strong>Nothing here yet${ui.filter===STAR?' starred':ui.filter?' in '+esc(listName(ui.filter)):''}</strong>Type anything on your mind below. You can give it a day, a colour or a repeat whenever you like.</div>`;
   }
@@ -4841,6 +4850,7 @@ view.addEventListener('click',e=>{
     if(act==='alltoday'){const t0=today(),L=(ui.odIds||[]).map(find).filter(Boolean);undoable(n=>`${n} moved to today`,()=>{L.forEach(t=>{t.date=t0;});return L.length;});return;}
     if(act==='todump'){const t=find(a.dataset.id);if(!t)return;undoable(t.proj?'Moved back to the project':'Moved back to your brain dump',()=>{t.date=null;t.time=null;t.alarm='none';return 1;});return;}
     if(act==='homehide'){homeMark();render();return;}
+    if(act==='siritip'){siriTipDone();render();return;}
     if(act==='homesave'){document.getElementById('bk-save').click();a.textContent='Backup saved ✓';a.disabled=true;return;}
     if(act==='homerestore'){document.getElementById('bk-load').click();return;}
     if(act==='nudgeskip'){skipNudge(a.dataset.id);return;}
@@ -5464,6 +5474,7 @@ async function takeSiriAdds(){
   try{
     const r=await WB.takeAdds(),L=JSON.parse((r&&r.adds)||'[]');
     L.forEach(k=>{if(k.at)trialMark(ymd(new Date(k.at*1000)));});
+    if(L.some(k=>k.src!=='share'))siriTipDone();
     if(L.length)addSpoken(L.sort((a,b)=>(a.at||0)-(b.at||0)),L.every(k=>k.src==='share')?'':'Siri');
   }catch(e){}
 }
