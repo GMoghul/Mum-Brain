@@ -1152,6 +1152,15 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .ck.on::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--solid);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 .wl-art .dn{color:var(--muted);text-decoration:line-through}
 .wl-art .tag{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.wl-icons .wi-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 14px}
+.wl-icons .wi-top b{font-family:var(--font-head);font-weight:400;font-size:22px;color:var(--ink)}
+.wl-icons .wi-pill{display:flex;gap:4px;padding:5px 8px;border-radius:99px;background:var(--bg);box-shadow:0 1px 3px rgba(40,32,24,.08)}
+.wl-icons .wi-pill i,.wl-icons .wi-key i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--accent)}
+.wl-icons .wi-pill i.on{background:var(--accent-soft);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+.wl-icons .wi-key{list-style:none;margin:0;padding:0}
+.wl-icons .wi-key li{display:flex;align-items:center;gap:10px;padding:7px 4px;font-size:15px;color:var(--ink);border-top:1px solid var(--line)}
+.wl-icons .wi-key li:first-child{border-top:0}
+.wl-icons .wi-key li.on{font-weight:600}
 .wl-art .hd{font-size:13px;font-weight:600;color:var(--muted);margin:2px 2px 4px}
 .wl-art .db{margin-left:auto;display:flex;gap:6px}
 .wl-art .db i{font-style:normal;font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent)}
@@ -1353,7 +1362,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
   </button><button class="iconbtn" id="calbtn" aria-label="Open calendar">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
   </button><button class="iconbtn" id="gear" aria-label="Settings">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+    <!-- v1.80.4: a gear, not sliders (a tester read the sliders as filters) --><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
   </button></div>
   <div id="view"></div>
 </main>
@@ -1828,7 +1837,9 @@ const BRAND={
     {h:'Tick it off',p:'Tap the circle when a job’s done. Ticked the wrong one? Tap Undo at the bottom of the screen.',
      art:{kind:'tick',done:'Email re mat leave dates',jobs:['Book car MOT','Toy rotation']}},
     {h:'Move things around',p:'Hold a job, then drag it up or down. On the Week tab you can also drag it to another day.',eg:'Hard day? Tap Lighter day on Today to move the less important jobs to tomorrow.',
-     art:{kind:'move',jobs:['Book dentist for Adam','Organise soft play with Marisa','Toy rotation']}}
+     art:{kind:'move',jobs:['Book dentist for Adam','Organise soft play with Marisa','Toy rotation']}},
+    {h:'Find your way around',p:'The icons at the top right of every page: search your jobs, open the calendar, and Settings.',eg:'Settings is the gear. Themes, fonts, the morning summary, family sharing and backup all live there.',
+     art:{kind:'icons'}}
   ],
   howtoNote:'That’s it, really.',     // v1.71.0 handwritten line on the last How it works screen (matches the tester video)
   shareNote:'Thanks, love x',          // v1.71.0 handwritten line on the last How sharing works screen
@@ -3431,7 +3442,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.80.3';
+const APPV='1.80.4';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5982,12 +5993,16 @@ const art=i=>{const a=W[i].art;
   if(set==='howto'){
     if(a.kind==='add')return `<div class="wl-art"><div class="q"><span>${esc(a.type)}</span><span class="cur"></span><b>+</b></div><ul>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j[0])}${j[1]?`<span class="tm">${esc(j[1])}</span>`:'<span class="tag">No day yet</span>'}</li>`).join('')}</ul></div>`;
     if(a.kind==='day')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="dl">Day</div><div class="opts"><i>Today</i><i class="on">Tomorrow</i><i>Pick a date</i><i>No day</i></div></div>`;
+    if(a.kind==='icons')return `<div class="wl-art wl-icons"><div class="wi-top"><b>Brain dump</b><span class="wi-pill"><i>${WI_SEARCH}</i><i>${WI_CAL}</i><i class="on">${WI_GEAR}</i></span></div><ul class="wi-key"><li><i>${WI_SEARCH}</i>Search</li><li><i>${WI_CAL}</i>Calendar</li><li class="on"><i>${WI_GEAR}</i>Settings</li></ul></div>`;
     if(a.kind==='tick')return `<div class="wl-art"><div class="hd">Today</div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul><div class="sn">Done ✓<b>Undo</b></div></div>`;
     return `<div class="wl-art"><div class="hd">Today</div><ul>${a.jobs.map((j,k)=>`<li class="${k===1?'lift':''}"><span class="ck"></span>${esc(j)}${k===1?`<span class="gp">${GRIP}</span>`:''}</li>`).join('')}</ul><span class="lt">${I.leaf}Lighter day</span></div>`;}
   if(i===0)return `<div class="wl-art"><div class="q"><span>${esc(a.type)}</span><span class="cur"></span><b>+</b></div><ul>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}<span class="tag">No day yet</span></li>`).join('')}</ul></div>`;
   // v1.74.0: each job shows Today / Tomorrow / No day, one picked on each, so No day is seen as a real choice
   if(i===1)return `<div class="wl-art"><div class="hd">Sort 3 jobs</div><ul class="srt">${a.jobs.map(([j,k])=>`<li>${esc(j)}<span class="db">${['Today','Tomorrow','No day'].map((d,n)=>`<i${n===k?' class="on"':''}>${d}</i>`).join('')}</span></li>`).join('')}</ul></div>`;
   return `<div class="wl-art"><div class="hd">Today</div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;};
+const WI=(d,w)=>`<svg width="${w||18}" height="${w||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const WI_SEARCH=WI('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),WI_CAL=WI('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  WI_GEAR=WI('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>');
 const wlNote=t=>t?`<div class="wl-note">${esc(t)}<svg viewBox="0 0 200 14" preserveAspectRatio="none" style="width:${Math.round(t.length*11)}px" aria-hidden="true"><path d="M6 9c40-6 90-7 150-4 14 1 26 2 38 3" fill="none" stroke="#B9AEF0" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg></div>`:'';
 function paintWl(){
   const w=W[wi],last=wi===W.length-1,ht=set==='howto',sh=set==='share',ex=set==='extras';
