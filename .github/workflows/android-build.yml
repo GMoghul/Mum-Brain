@@ -60,6 +60,9 @@ jobs:
           python3 scripts/make-android-icons.py
           cat android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
 
+      - name: Add app shortcuts and the Quick Settings button
+        run: python3 scripts/add-android-extras.py
+
       - name: Build the test app
         run: |
           cd android
