@@ -1064,7 +1064,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .pg-g #cel-try{font-size:13.5px}
 
 .siri-card b{display:block;font-size:calc(16px * var(--ts));color:var(--ink);line-height:1.3}
-.siri-card b::before{content:'“'}.siri-card b::after{content:'”'}
+.siri-card:not(.wid) b::before{content:'“'}.siri-card:not(.wid) b::after{content:'”'}
 .siri-card small{display:block;margin-top:4px;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.4}
 .siri-tip{margin:14px 4px 0;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.45}
 .pg-intro{margin:4px 4px 14px;font-size:15px;color:var(--muted);line-height:1.45}
@@ -1723,6 +1723,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
       <div class="rep-hint" id="bdr-hint"></div>
     </div>
     <div class="field" id="siri-field" hidden><span class="lbl">Siri &amp; Shortcuts</span><div id="siri-box"></div></div>
+    <div class="field" id="wid-field" hidden><span class="lbl">Widgets</span><div id="wid-box"></div></div>
     <div class="field"><span class="lbl">Tidy away finished jobs</span>
       <div class="seg" id="s-tidy" style="grid-template-columns:repeat(4,1fr)"><button data-tidy="off">Never</button><button data-tidy="3">3 days</button><button data-tidy="7">1 week</button><button data-tidy="30">1 month</button></div>
       <div class="rep-hint">Ticked-off jobs are cleared this long after you finish them.</div>
@@ -3444,7 +3445,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.80.5';
+const APPV='1.80.6';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -3498,23 +3499,8 @@ function fbCard(){
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 function homeMark(){try{localStorage.setItem(KEY+'-home',String(Date.now()));}catch(e){}}
-/* v1.80.2: one-off Siri tip on Brain dump (app only). A tester looked for a Siri switch in iPhone Settings, so say up front
-   there's nothing to set up. Goes for good with "Got it", or once a job has been added with Siri. */
-function siriCard(){
-  if(!(NATIVE||location.hash==='#nativeui')||ui.filter||ui.who)return'';
-  try{if(localStorage.getItem(KEY+'-siritip'))return'';}catch(e){return'';}
-  return `<section class="nudge" aria-label="Add jobs with Siri"><div class="nudge-h"><b>Add jobs hands-free</b><button class="nh-hide" data-act="siritip">Got it</button></div>
-    <p>Just say <b>“Hey Siri, add to ${esc(BRAND.short)}”</b>, then tell Siri the job. Nothing to set up. It’ll be here next time you open the app.</p></section>`;
-}
-/* v1.80.5: one-off widget tip on Today, from the 3rd day (so it doesn't arrive with the Siri tip). Widgets are added from the
-   iPhone's Home Screen, so there's nowhere in the app to find them. Goes for good with "Got it". */
-function widgetCard(){
-  if(!(NATIVE||location.hash==='#nativeui')||ui.who)return'';
-  try{if(localStorage.getItem(KEY+'-wtip'))return'';const f=Number(localStorage.getItem(KEY+'-hint0'))||0;if(!f||Date.now()-f<2*864e5)return'';}catch(e){return'';}
-  return `<section class="nudge" aria-label="Add a widget"><div class="nudge-h"><b>Today on your Home Screen</b><button class="nh-hide" data-act="wtip">Got it</button></div>
-    <p>See today’s jobs and tick them off without opening the app. Hold an empty spot on your Home Screen, tap <b>Edit</b> › <b>Add Widget</b>, then search for <b>${esc(BRAND.short)}</b>.</p></section>`;
-}
-function siriTipDone(){try{localStorage.setItem(KEY+'-siritip',String(Date.now()));}catch(e){}}
+/* v1.80.6: the one-off Siri and widget cards on Brain dump/Today were taken out again (they pushed the list down);
+   both are explained in Settings › General instead. */
 function homeCard(){
   if(!IOS||NATIVE)return''; // the phone app keeps its own copy, so no Home Screen advice needed
   if(STANDALONE){
@@ -3552,7 +3538,7 @@ function renderDump(){
   const sched=T.filter(t=>!isRep(t)&&t.date&&!t.done&&!(t.ev&&(t.end||t.date)<t0)).sort((a,b)=>a.date.localeCompare(b.date)||byStar(a,b));
   const reps=T.filter(isRep).sort(byStar);
   const done=T.filter(t=>!isRep(t)&&t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  let h=`<header class="head"><h1>Brain dump</h1>${subLine(BRAND.slogan)}</header>${filterBar()}${wb}${icloudCard()}${homeCard()}${siriCard()}`; /* v1.53.0: Morning sort shows on Today only, so Brain dump doesn't show the same jobs twice */
+  let h=`<header class="head"><h1>Brain dump</h1>${subLine(BRAND.slogan)}</header>${filterBar()}${wb}${icloudCard()}${homeCard()}`; /* v1.53.0: Morning sort shows on Today only, so Brain dump doesn't show the same jobs twice */
   if(!undated.length&&!sched.length&&!reps.length&&!done.length){
     h+=`<div class="empty"><strong>Nothing here yet${ui.filter===STAR?' starred':ui.filter?' in '+esc(listName(ui.filter)):''}</strong>Type anything on your mind below. You can give it a day, a colour or a repeat whenever you like.</div>`;
   }
@@ -4114,7 +4100,7 @@ function renderToday(){
   // v1.49.1: filters straight under the date (like Brain dump), then the cards
   h+=pickBar('both');
   if(isT){const jl=list.filter(t=>!isEv(t)),undone=overdue.length+jl.filter(t=>!isDone(t,dayS)).length;
-    h+=dayCard(undone,evs.length,overdue.length+jl.length)+fbCard()+widgetCard();}
+    h+=dayCard(undone,evs.length,overdue.length+jl.length)+fbCard();}
   h+=evSection(dayS);
   // more than 3 old jobs fold to one line, so today's jobs come first
   if(overdue.length>3&&!ui.showEarlier)h+=`<button class="earlier-line" data-act="togearlier" aria-expanded="false"><b>${overdue.length} still to do from earlier</b><span>Show</span></button>`;
@@ -4881,8 +4867,6 @@ view.addEventListener('click',e=>{
     if(act==='alltoday'){const t0=today(),L=(ui.odIds||[]).map(find).filter(Boolean);undoable(n=>`${n} moved to today`,()=>{L.forEach(t=>{t.date=t0;});return L.length;});return;}
     if(act==='todump'){const t=find(a.dataset.id);if(!t)return;undoable(t.proj?'Moved back to the project':'Moved back to your brain dump',()=>{t.date=null;t.time=null;t.alarm='none';return 1;});return;}
     if(act==='homehide'){homeMark();render();return;}
-    if(act==='siritip'){siriTipDone();render();return;}
-    if(act==='wtip'){try{localStorage.setItem(KEY+'-wtip',String(Date.now()));}catch(e){}render();return;}
     if(act==='homesave'){document.getElementById('bk-save').click();a.textContent='Backup saved ✓';a.disabled=true;return;}
     if(act==='homerestore'){document.getElementById('bk-load').click();return;}
     if(act==='nudgeskip'){skipNudge(a.dataset.id);return;}
@@ -5506,7 +5490,6 @@ async function takeSiriAdds(){
   try{
     const r=await WB.takeAdds(),L=JSON.parse((r&&r.adds)||'[]');
     L.forEach(k=>{if(k.at)trialMark(ymd(new Date(k.at*1000)));});
-    if(L.some(k=>k.src!=='share'))siriTipDone();
     if(L.length)addSpoken(L.sort((a,b)=>(a.at||0)-(b.at||0)),L.every(k=>k.src==='share')?'':'Siri');
   }catch(e){}
 }
@@ -5647,7 +5630,7 @@ const SI={chat:SICO('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 
   mic:SICO('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
   hello:SICO('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>')};
 const AB_ICONS=['brain','bulb','layers','heart','ring','book'];
-Object.assign(SI,{bulb:SICO('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
+Object.assign(SI,{widget:SICO('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="17" height="7" rx="2"/>'),bulb:SICO('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
   layers:SICO('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
   ring:SICO('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/>'),
   book:SICO('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>')});
@@ -5664,6 +5647,7 @@ const SROWS=[
     {k:'bh',l:'Bank holidays',f:'Bank holidays',part:'bh',ic:'flag',v:()=>segV('s-bh'),show:()=>!document.getElementById('s-bhw').hidden},
     {k:'grp',l:'Event groups',f:'Bank holidays',part:'grp',ic:'tag',v:()=>{const n=evGroups().length;return n?String(n):'None';},show:()=>!document.getElementById('s-grpw').hidden},
     {k:'siri',l:'Siri & Shortcuts',f:'Siri & Shortcuts',ic:'mic',intro:'Nothing to switch on. Siri already knows these, so just say:'},
+    {k:'wid',l:'Widgets',f:'Widgets',ic:'widget',intro:'See your day and tick jobs off from your Home Screen, without opening the app.'},
     {k:'bk',l:'Backup',f:'Backup',ic:'cloud',v:()=>document.getElementById('icb-box').hidden?'':'iCloud '+(segV('s-icb')==='On'?'on':'off')}]],
   ['Appearance',[
     {k:'theme',l:'Theme',f:'Theme',ic:'palette',v:()=>{const P=state.prefs;if(P.style==='wash'){const x=PALETTES.find(p=>p.id===P.palette);return 'Watercolour'+(x?' · '+x.name:'');}
@@ -5716,7 +5700,7 @@ const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
     seg.classList.add('pg-src');sync();row._sync=sync;return row;};
   const timeRow=(input,label)=>{const r=mk(`<div class="setrow pg-time"><span class="stx"><span class="sl">${esc(label)}</span></span></div>`);r.appendChild(input);return r;};
   const grouped=k=>{const r=SROW[k];if(r&&r.el)r.el.classList.add('pg-g');return r&&r.el;};
-  ['start','wk','tidy','cel','mode','ts','sp','bh','morn','bdr','bk','siri','theme','fam','lists','fb'].forEach(grouped);
+  ['start','wk','tidy','cel','mode','ts','sp','bh','morn','bdr','bk','siri','wid','theme','fam','lists','fb'].forEach(grouped);
   /* v1.79.1: Lists - the lists in one white card, then 'Add a list' as its own row with a round Add button */
   const sl=$('s-lists');
   if(sl){sl.classList.add('pg-card','lst-card');const nl=$('sl-in').parentElement;
@@ -5893,6 +5877,13 @@ function paintSettings(){
   document.getElementById('bdr-field').hidden=!NUI;
   /* v1.46.2: Settings › Siri & Shortcuts shows the two built-in Siri phrases (SiriIntents.swift); app only */
   document.getElementById('siri-field').hidden=!NUI;
+  /* v1.80.6: Settings › Widgets - what each widget shows and how to add one (widgets are added from the Home Screen) */
+  document.getElementById('wid-field').hidden=!NUI;
+  document.getElementById('wid-box').innerHTML=`<div class="siri-card wid"><b>Today, small</b><small>Today’s date and how many jobs are left, with a + to add one.</small></div>
+    <div class="siri-card wid"><b>Today, medium</b><small>Today’s jobs. Tap the circle to tick one off.</small></div>
+    <div class="siri-card wid"><b>Week, large</b><small>Today’s events first, then your jobs for today.</small></div>
+    <p class="siri-tip"><b>To add one:</b> hold an empty spot on your Home Screen until the apps wiggle, tap <b>Edit</b> › <b>Add Widget</b>, search for <b>${esc(BRAND.short)}</b>, pick a size and tap <b>Add Widget</b>.</p>
+    <p class="siri-tip">Jobs ticked off on a widget are ticked in the app too.</p>`;
   document.getElementById('siri-box').innerHTML=`<div class="siri-card"><b>Hey Siri, add to ${esc(BRAND.short)}</b><small>Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
     <div class="siri-card"><b>Hey Siri, what’s on today in ${esc(BRAND.short)}?</b><small>Siri reads out today’s events and the jobs still to do.</small></div>
     <p class="siri-tip">Jobs you add with Siri appear when you next open the app.</p>
