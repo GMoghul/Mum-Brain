@@ -699,6 +699,8 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .lrow .grip{flex:none}
 .lrow.off>span:not(.grip){color:var(--muted)}
 .lrow .lhint{display:block;font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:2px}
+.lrow .lhint.lwhere{color:var(--accent);font-weight:600}
+.lrow .lwhere svg{width:15px;height:15px;vertical-align:-3px;margin-left:2px}
 .lrow button.pswitch{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .2s}
 .lrow button.pswitch i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
 .lrow button.pswitch.on{background:var(--accent)}
@@ -3442,7 +3444,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.80.4';
+const APPV='1.80.5';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -3503,6 +3505,14 @@ function siriCard(){
   try{if(localStorage.getItem(KEY+'-siritip'))return'';}catch(e){return'';}
   return `<section class="nudge" aria-label="Add jobs with Siri"><div class="nudge-h"><b>Add jobs hands-free</b><button class="nh-hide" data-act="siritip">Got it</button></div>
     <p>Just say <b>“Hey Siri, add to ${esc(BRAND.short)}”</b>, then tell Siri the job. Nothing to set up. It’ll be here next time you open the app.</p></section>`;
+}
+/* v1.80.5: one-off widget tip on Today, from the 3rd day (so it doesn't arrive with the Siri tip). Widgets are added from the
+   iPhone's Home Screen, so there's nowhere in the app to find them. Goes for good with "Got it". */
+function widgetCard(){
+  if(!(NATIVE||location.hash==='#nativeui')||ui.who)return'';
+  try{if(localStorage.getItem(KEY+'-wtip'))return'';const f=Number(localStorage.getItem(KEY+'-hint0'))||0;if(!f||Date.now()-f<2*864e5)return'';}catch(e){return'';}
+  return `<section class="nudge" aria-label="Add a widget"><div class="nudge-h"><b>Today on your Home Screen</b><button class="nh-hide" data-act="wtip">Got it</button></div>
+    <p>See today’s jobs and tick them off without opening the app. Hold an empty spot on your Home Screen, tap <b>Edit</b> › <b>Add Widget</b>, then search for <b>${esc(BRAND.short)}</b>.</p></section>`;
 }
 function siriTipDone(){try{localStorage.setItem(KEY+'-siritip',String(Date.now()));}catch(e){}}
 function homeCard(){
@@ -4104,7 +4114,7 @@ function renderToday(){
   // v1.49.1: filters straight under the date (like Brain dump), then the cards
   h+=pickBar('both');
   if(isT){const jl=list.filter(t=>!isEv(t)),undone=overdue.length+jl.filter(t=>!isDone(t,dayS)).length;
-    h+=dayCard(undone,evs.length,overdue.length+jl.length)+fbCard();}
+    h+=dayCard(undone,evs.length,overdue.length+jl.length)+fbCard()+widgetCard();}
   h+=evSection(dayS);
   // more than 3 old jobs fold to one line, so today's jobs come first
   if(overdue.length>3&&!ui.showEarlier)h+=`<button class="earlier-line" data-act="togearlier" aria-expanded="false"><b>${overdue.length} still to do from earlier</b><span>Show</span></button>`;
@@ -4872,6 +4882,7 @@ view.addEventListener('click',e=>{
     if(act==='todump'){const t=find(a.dataset.id);if(!t)return;undoable(t.proj?'Moved back to the project':'Moved back to your brain dump',()=>{t.date=null;t.time=null;t.alarm='none';return 1;});return;}
     if(act==='homehide'){homeMark();render();return;}
     if(act==='siritip'){siriTipDone();render();return;}
+    if(act==='wtip'){try{localStorage.setItem(KEY+'-wtip',String(Date.now()));}catch(e){}render();return;}
     if(act==='homesave'){document.getElementById('bk-save').click();a.textContent='Backup saved ✓';a.disabled=true;return;}
     if(act==='homerestore'){document.getElementById('bk-load').click();return;}
     if(act==='nudgeskip'){skipNudge(a.dataset.id);return;}
@@ -5815,14 +5826,16 @@ function renderOpts(){
   else el.innerHTML='<div class="none-note">A plain, neutral look with no colour theme.</div>';
 }
 document.getElementById('s-fonts').innerHTML=FONTS.map(f=>`<button class="font" data-font="${f.id}"><span class="aa" style="font-family:${(f.head||f.body).replace(/"/g,'&quot;')};font-size:${Math.round(26*f.hs)}px">Aa</span><span class="nm" style="font-family:${f.body.replace(/"/g,'&quot;')}">${f.name}<small>${f.desc}</small></span></button>`).join('');
+const justOn={}; // v1.80.5: lists switched on in this visit to Settings get a "where to find it" line
 function paintSLists(){
   const L=listOrder(true),on=projOn(),pk=parkOn(),so=shopOn();
   const end=id=>id===SHOP?`<button class="pswitch${so?' on':''}" role="switch" aria-checked="${so}" aria-label="Show Shopping list" data-shops="${so?'off':'on'}"><i></i></button>`
     :id===PARK?`<button class="pswitch${pk?' on':''}" role="switch" aria-checked="${pk}" aria-label="Show Park it tag" data-parks="${pk?'off':'on'}"><i></i></button>`
     :id===PROJ?`<button class="pswitch${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Show Projects tag" data-projs="${on?'off':'on'}"><i></i></button>`
     :isSpecial(id)?'<span class="fixed">Built in</span>':`<button data-dellist="${id}">Delete</button>`;
+  const where={[PROJ]:'Now in the tags along the top of Brain dump.',[SHOP]:`Now at the top of Brain dump, on the right: ${I.basket}`,[PARK]:`Now at the top of Brain dump, on the right: ${I.mind}`};
   const hint={[PROJ]:'Break a big job into small steps, with dates and a progress bar, e.g. a birthday party, a house move or a camping trip.',[SHARED]:'Invite or manage family in Family sharing.',[PARK]:BRAND.park.listHint,[SHOP]:BRAND.shop.hint};
-  document.getElementById('s-lists').innerHTML=L.map(([id,n])=>`<div class="lrow${(id===PROJ&&!on)||(id===PARK&&!pk)||(id===SHOP&&!so)?' off':''}" data-lid="${id}">${L.length>1?`<span class="grip" aria-hidden="true">${GRIP}</span>`:''}<span>${esc(n)}${hint[id]?`<small class="lhint">${hint[id]}</small>`:''}</span>${end(id)}</div>`).join('')
+  document.getElementById('s-lists').innerHTML=L.map(([id,n])=>`<div class="lrow${(id===PROJ&&!on)||(id===PARK&&!pk)||(id===SHOP&&!so)?' off':''}" data-lid="${id}">${L.length>1?`<span class="grip" aria-hidden="true">${GRIP}</span>`:''}<span>${esc(n)}${hint[id]?`<small class="lhint">${hint[id]}</small>`:''}${justOn[id]&&where[id]?`<small class="lhint lwhere">${where[id]}</small>`:''}</span>${end(id)}</div>`).join('')
     +(SHARING?'':`<div class="lrow off"><span>Shared<small class="lhint">Shows here once you create or join a family in Family sharing. Moving from another phone? Enter the same family code.</small></span><span class="fixed">Built in</span></div>`);
 }
 /* v1.37.0: Settings › General › Event groups (with Bank holidays) */
@@ -5932,7 +5945,7 @@ document.getElementById('fb-send').addEventListener('click',async()=>{
     sh.scrollTo({top:m==='top'?0:sh.scrollHeight,behavior:'smooth'});dir='';sync();
     setTimeout(()=>{jumping=false;last=sh.scrollTop;},700);});
 })();
-function closeSettings(){st.classList.remove('open');st.setAttribute('aria-hidden','true');}
+function closeSettings(){for(const k in justOn)delete justOn[k];st.classList.remove('open');st.setAttribute('aria-hidden','true');}
 st.addEventListener('click',e=>{
   const b=e.target.closest('[data-sact],button[data-pal],button[data-washv],button[data-sharp],button[data-sty],button[data-font],button[data-mode],button[data-ts],button[data-spc],button[data-tidy],button[data-cel],button[data-nudge],button[data-lite],button[data-bkpark],button[data-evon],button[data-morn],button[data-mstyle],button[data-mjobs],button[data-bdr],button[data-projs],button[data-parks],button[data-shops],button[data-icb],button[data-wkv],button[data-start]');if(!b)return;
   if(b.dataset.sact){closeSettings();return;}
@@ -5955,12 +5968,12 @@ st.addEventListener('click',e=>{
   if(b.dataset.mstyle){state.prefs.mornStyle=b.dataset.mstyle;syncNotifs(true);}
   if(b.dataset.mjobs){state.prefs.mornJobs=b.dataset.mjobs;syncNotifs(true);}
   if(b.dataset.bdr){state.prefs.bdr=b.dataset.bdr;if(b.dataset.bdr==='own'&&!state.prefs.bdrAt)state.prefs.bdrAt='21:00';syncNotifs(true);}
-  if(b.dataset.projs){state.prefs.proj=b.dataset.projs;if(b.dataset.projs==='off'&&ui.filter===PROJ){ui.filter=null;ui.proj=null;try{localStorage.setItem(KEY+'-filter','');}catch(err){}}render();}
+  if(b.dataset.projs){state.prefs.proj=b.dataset.projs;if(b.dataset.projs==='on')justOn[PROJ]=1;else delete justOn[PROJ];if(b.dataset.projs==='off'&&ui.filter===PROJ){ui.filter=null;ui.proj=null;try{localStorage.setItem(KEY+'-filter','');}catch(err){}}render();}
   if(b.dataset.icb&&ICB){state.prefs.icloud=b.dataset.icb;icbSet(null);
     if(b.dataset.icb==='off'){clearTimeout(icb.timer);ICB.remove({slot:devId()}).then(()=>icbList()).then(paintIcb).catch(()=>{});} // Off also takes this phone's copy out of iCloud
   }
-  if(b.dataset.shops){state.prefs.shop=b.dataset.shops;if(b.dataset.shops==='off'&&ui.filter===SHOP)ui.filter=null;render();}
-  if(b.dataset.parks){state.prefs.park=b.dataset.parks;if(b.dataset.parks==='off'&&ui.filter===PARK)ui.filter=null;render();}
+  if(b.dataset.shops){state.prefs.shop=b.dataset.shops;if(b.dataset.shops==='on')justOn[SHOP]=1;else delete justOn[SHOP];if(b.dataset.shops==='off'&&ui.filter===SHOP)ui.filter=null;render();}
+  if(b.dataset.parks){state.prefs.park=b.dataset.parks;if(b.dataset.parks==='on')justOn[PARK]=1;else delete justOn[PARK];if(b.dataset.parks==='off'&&ui.filter===PARK)ui.filter=null;render();}
   if(b.dataset.cel){state.prefs.cel=b.dataset.cel;if(b.dataset.cel!=='off'){closeSettings();setTimeout(()=>celebrate('preview'),250);}}
   applyPrefs();paintSettings();save();
 });
