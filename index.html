@@ -1489,7 +1489,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
         </div>
         <div class="rep-hint" id="due-hint"></div>
       </div>
-      <div class="field">
+      <div class="field" id="f-ownf">
         <span class="lbl">Assigned to</span>
         <div class="row" id="f-own"></div>
         <div class="newlist" id="own-add" hidden><input class="f-date" id="own-in" maxlength="24" placeholder="Their name, e.g. Grandma" autocomplete="off" enterkeyhint="done" aria-label="Their name"><button class="opt on" id="own-ok">Add</button></div>
@@ -3397,8 +3397,8 @@ function row(t,o){
   if(isRep(t))chips+=`<span class="chip c-ico" title="${esc(repLabel(t))}">${I.rep}<span class="ct">${esc(repLabel(t))}</span></span>`;
   if(t.checklist&&t.checklist.length)chips+=`<span class="chip">${I.checks}<span class="ct">${t.checklist.filter(x=>x.done).length}/${t.checklist.length}</span></span>`;
   if(t.proj&&!o.inProj){const p=projOf(t.proj);if(p)chips+=`<span class="chip c-proj" style="--pc:${hex(p.color)}"><i class="pdot"></i><span class="ct">${esc(p.name)}</span></span>`;}
+  if(t.due&&!done){const late=t.due<today();chips+=`<span class="chip c-due${late?' late':''}">${I.flag}<span class="ct">${late?'Overdue, ':'By '}${esc(dayLabel(t.due))}</span></span>`;}
   if(t.list===SHARED){
-    if(t.due&&!done){const late=t.due<today();chips+=`<span class="chip c-due${late?' late':''}">${I.flag}<span class="ct">${late?'Overdue, ':'By '}${esc(dayLabel(t.due))}</span></span>`;}
     if(t.own)chips+=`<span class="chip c-own">${I.person}<span class="ct">${esc(ownerName(t))}</span></span>`;
   }
   if((!ui.filter||ui.filter===STAR)&&t.list&&listName(t.list)&&!(t.list===SHARED&&t.own))chips+=`<span class="chip c-list">${t.list===SHARED?I.people:I.list}<span class="ct">${esc(listName(t.list))}</span></span>`;
@@ -3420,7 +3420,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.79.2';
+const APPV='1.80.0';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -4394,11 +4394,14 @@ function paint(){
 }
 const fShareF=document.getElementById('f-sharef'),fDue=document.getElementById('f-due'),fOwn=document.getElementById('f-own');
 function paintShareFields(){
-  const on=draft.list===SHARED&&!(evOn()&&draft.ev);fShareF.hidden=!on;if(!on)return;
+  // v1.80.0: a deadline can go on any job (tester feedback); Assigned to stays for shared jobs only
+  const ev=evOn()&&!!draft.ev,sh=draft.list===SHARED;fShareF.hidden=ev;if(ev)return;
+  document.getElementById('f-ownf').hidden=!sh;
   fDue.value=draft.due||'';fDue.parentNode.classList.toggle('unset',!draft.due);
   document.querySelector('[data-due="none"]').classList.toggle('on',!draft.due);
   document.getElementById('due-hint').textContent=draft.due
-    ?(NATIVE?'Whoever it’s assigned to gets a reminder the morning before.':'Shows on the job so everyone knows when it’s due.')
+    ?(sh?(NATIVE?'Whoever it’s assigned to gets a reminder the morning before.':'Shows on the job so everyone knows when it’s due.')
+        :(NATIVE?'You’ll get a reminder the morning before.':'Shows on the job so you know when it’s due.'))
     :'Optional. Handy for jobs with a cut-off, like a form or a payment.';
   const me=devId(),mine=ownIsMe(draft),opts=[['','Anyone'],[me,'Me']].concat(famMembers().map(x=>[x.d,x.n]));
   if(draft.own&&!mine&&!opts.some(o=>o[0]===draft.own))opts.push([draft.own,draft.ownN||'Someone']);
@@ -4408,7 +4411,7 @@ function paintShareFields(){
     ?'Add your name in Settings › Family sharing so your family can see who a job is with.'
     :opts.length<3?'Everyone in your family shows here once they open the app. Or choose Someone else to type a name now.':'';
 }
-fDue.addEventListener('change',()=>{draft.due=fDue.value||null;paintShareFields();});
+fDue.addEventListener('change',()=>{draft.due=fDue.value||null;paintShareFields();edSync();});
 function ownAdd(){
   const inp=document.getElementById('own-in'),v=inp.value.trim().slice(0,24);if(!v)return;
   const lv=v.toLowerCase(),m=famMembers().find(x=>!isTyped(x.d)&&x.n.toLowerCase()===lv);
@@ -5304,11 +5307,12 @@ function planNotifs(){
     }
     [...times].sort((a,b)=>a-b).slice(0,PARK_MAX).forEach((at,i)=>other.push({id:PARK_ID+i,title:'',body:'You asked for a nudge about a parked worry. Have a look when you’re ready.',sound:'default',schedule:{at:new Date(at),allowWhileIdle:true},extra:{kind:'park'}}));
   }
-  // shared jobs with a deadline: a reminder the morning before, for whoever is doing it (or everyone if it's anyone's)
-  if(SHARING){
+  // jobs with a deadline: a reminder the morning before. Own jobs: you. Shared jobs: whoever is doing it (or everyone if it's anyone's)
+  {
     const[h,m]=morningTime().split(':').map(Number);let k=0;
     for(const t of state.tasks){
-      if(t.list!==SHARED||!t.due||t.done||isRep(t)||(t.own&&!ownIsMe(t))||k>=DUE_MAX)continue;
+      if(!t.due||t.done||isRep(t)||k>=DUE_MAX)continue;
+      if(t.list===SHARED&&(!SHARING||(t.own&&!ownIsMe(t))))continue;
       const day=addDays(t.due,-1),at=parse(day);at.setHours(h,m,0,0);
       if(at.getTime()<=now+30000)continue;
       other.push({id:DUE_ID+k,title:t.title,body:'Deadline tomorrow, '+absDay(t.due),sound:'default',actionTypeId:'job',schedule:{at:new Date(at.getTime()+90000),allowWhileIdle:true},extra:{kind:'due',id:t.id,day:t.due}});k++;
@@ -5401,7 +5405,7 @@ if(LN){
     if(x.kind==='bdump'){ui.searching=false;ui.tab='dump';ui.proj=null;render();return;}
     if(x.kind==='keep'){ui.searching=false;ui.tab='today';ui.day=today();render();return;} // v1.46.0 top-up nudge: opening the app re-plans everything
     if(x.kind==='park'){ui.searching=false;ui.tab='dump';if(parkOn())goPark();else render();return;}
-    if(x.kind==='due'){ui.searching=false;ui.tab='dump';ui.proj=null;ui.filter=SHARED;window.scrollTo(0,0);render();return;}
+    if(x.kind==='due'){const dt=find(x.id);ui.searching=false;ui.tab='dump';ui.proj=null;ui.filter=(!dt||dt.list===SHARED)?SHARED:null;window.scrollTo(0,0);render();return;}
     if(x.day){ui.searching=false;ui.tab='today';ui.day=x.day;render();}
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNotifs(true);});
