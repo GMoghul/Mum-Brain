@@ -13,6 +13,9 @@ on:
     branches: [android]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -69,3 +72,13 @@ jobs:
           name: Mum-Brain-test-apk
           path: Mum-Brain-test.apk
           retention-days: 30
+
+      # A fixed download link for the test phone (no GitHub sign-in or unzipping needed):
+      # https://github.com/GMoghul/Mum-Brain/releases/download/android-test/Mum-Brain-test.apk
+      - name: Put the test app on a download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-test --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          V=$(grep -oE "const APPV='[0-9.]+'" index.html | grep -oE "[0-9.]+")
+          gh release create android-test Mum-Brain-test.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Android test app v$V" --notes "Test version for the Android test phone. Not for Google Play."
