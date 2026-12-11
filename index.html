@@ -197,6 +197,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.late{color:#93B6DE}}
 .todump{display:inline-flex;align-items:center;height:24px;flex:none;white-space:nowrap;padding:0 9px;border-radius:8px;font-size:12.5px!important;background:var(--accent-soft);color:var(--accent);font-weight:600}
 .sec-h .earlier-btn{font-size:14px;font-weight:600;color:var(--accent)}
+.sec-h .earlier-btn+.earlier-btn{margin-left:16px} /* v1.75.0: All to today · Hide */
 .earlier-line{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;margin:-6px 0 20px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);text-align:left}
 .earlier-line b{flex:1;min-width:0;font-size:15.5px;font-weight:600}
 .earlier-line span{flex:none;font-size:14px;font-weight:600;color:var(--accent)}
@@ -308,6 +309,9 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .kjump svg{transition:transform .22s ease}
 .kjump[data-dir="up"] svg{transform:rotate(180deg)}
 .kjump[data-mode="kb"],.kjump[data-mode="top"],.kjump[data-mode="end"]{opacity:1;pointer-events:auto}
+/* v1.78.1: Settings has its own arrow, sitting over the sheet near the bottom (no tab bar here) */
+#settings .sjump{z-index:30;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)))}
+#settings:not(.open) .sjump{display:none}
 :root.kbon .kjump{transform:translateY(calc(80px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)) - var(--kb,0px)))}
 .tabs,.wash{transition:opacity .25s,transform .42s cubic-bezier(.38,.7,.125,1)}
 :root.kbon .tabs,:root.kbon .wash{opacity:0;transform:translateY(24px);pointer-events:none}
@@ -491,6 +495,9 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .wday{margin-bottom:calc(14px * var(--sp));border-radius:18px;transition:background .15s,box-shadow .15s}
 .wday.wover{background:var(--accent-soft);box-shadow:0 0 0 6px var(--accent-soft)}
 .wday.wover .sec-h h2{color:var(--accent)}
+/* v1.77.0: where a held job will land within the day */
+.wday .task.wib{margin-top:var(--wgap)}
+.wday .task.wia{margin-bottom:var(--wgap)}
 .whint{margin:-4px 0 12px;font-size:calc(13px * var(--ts));color:var(--muted);text-align:right}
 .wearly{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 calc(14px * var(--sp));padding:10px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);color:var(--muted);font-size:14px;font-weight:600}
 .wearly svg{transition:transform .2s}
@@ -641,6 +648,39 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .help-col .fam-how{margin-top:0}
 .fam-how .chev{margin-left:2px;opacity:.75}
 .fm-list{background:var(--bg);border-radius:12px;overflow:hidden}
+/* v1.79.0: Family sharing in the grouped Settings layout */
+.pg-g .fam-intro{margin:8px 16px 12px;font-size:calc(14.5px * var(--ts,1));line-height:1.45}
+.pg-g .fam-card .fam-code{margin:12px 12px 0}
+.pg-g .fam-send{font-weight:600}
+.pg-g .fam-status{margin:10px 16px 0;align-items:flex-start;line-height:1.45}
+.pg-g .fam-status i{flex:none;margin-top:calc(.725em - 4px)}
+.pg-g .fm-list{background:var(--solid)}
+.pg-g .fm-row{min-height:var(--rowh,52px);padding:0 16px;font-size:var(--rfs,16px);border-top:0;position:relative}
+.pg-g .fm-row+.fm-row::before,.pg-g .fm-acts+.fm-row::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
+.pg-g .fm-tag{font-size:calc(14px * var(--ts,1))}
+.pg-g .fm-chev{width:10px;text-align:center}
+.pg-g .fm-nochev{visibility:hidden}
+.pg-g .fm-acts .opt{background:var(--bg)}
+.pg-g .fam-inrow{gap:10px}
+.pg-g .fam-in{flex:1;min-width:0;height:var(--rowh,52px);border:0;background:none;outline:none;padding:0;font:inherit;font-size:var(--rfs,16px);color:var(--ink)}
+.pg-g .fam-codein{text-transform:uppercase;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.pg-g .fam-codein::placeholder{text-transform:none;font-family:var(--font,inherit);letter-spacing:0}
+.pg-g .fam-joinbtn{flex:none;height:34px;padding:0 18px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:15px}
+.pg-g .fam-how{margin:22px 0 0}
+.pg-g .pg-card.fam-leavecard{margin-top:28px}
+.pg-g .pg-act.fam-leave{color:var(--warn)}
+/* v1.79.1: Lists and Feedback in the grouped layout */
+.pg-g .lst-card{padding:0}
+.pg-g .lst-card .lrow{min-height:var(--rowh,52px);padding:calc(8px * var(--sp,1)) 16px;border-bottom:0;position:relative}
+.pg-g .lst-card .lrow+.lrow::before{content:'';position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
+.pg-g .lst-card .lrow>span:not(.grip):not(.fixed){font-size:var(--rfs,16px)}
+.pg-g .lst-card .lrow .lhint{font-size:calc(13.5px * var(--ts,1))}
+.pg-g .fb-q{margin-left:4px}
+.pg-g .f-note{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);padding:14px 16px;margin-top:12px;font-size:var(--rfs,16px)}
+.pg-g .fb-namecard{margin-top:12px}
+.pg-g .fb-row .opt:not(.on){background:var(--solid);box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04)}
+.pg-g #fb-rest>.rep-hint{margin-top:10px}
+.pg-g #fb-status{margin:12px 16px 0}
 .fm-row{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 14px;font-size:15px;color:var(--ink);text-align:left;border-top:1px solid var(--line)}
 .fm-row:first-child{border-top:0}
 .fm-row:disabled{opacity:1;cursor:default}
@@ -703,6 +743,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .fb-q{font-size:15px;margin:0 0 8px}
 .fb-name{width:100%;margin-top:10px;height:42px;font-size:16px;padding:0 14px;border-radius:12px}
 .fb-send{margin-top:12px;width:100%;height:42px}
+/* v1.78.0: Feedback buttons share the Settings pill shape and size, like Yes / Maybe / No above them */
+.paging .fb-row .opt,.paging .fb-send{min-height:var(--rowh,52px);height:auto;border-radius:999px;font-size:var(--rfs,16px)}
 #fb-stuck,#fb-change,#fb-add{margin-top:10px;min-height:64px}
 .fam-status i{width:8px;height:8px;border-radius:50%;background:#9AA1AB}
 .fam-status.ok i{background:#3FA46A}
@@ -1082,13 +1124,19 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 
 /* welcome screens (first open only; replay from Settings › Help) */
 #welcome{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;
-  padding:calc(14px + max(env(safe-area-inset-top,0px),var(--sat0,0px))) 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)));opacity:0;transition:opacity .25s}
+  padding:calc(14px + max(env(safe-area-inset-top,0px),var(--sat0,0px))) 16px calc(18px + max(30px,env(safe-area-inset-bottom,0px),var(--sab0,0px)));opacity:0;transition:opacity .25s}
+/* v1.71.0: the guides match the tester video – watercolour strip along the bottom, spaced capital step label, one handwritten line at the end */
+.wl-wash{position:absolute;left:0;right:0;bottom:0;height:30px;background-size:100% 100%;background-repeat:no-repeat;opacity:var(--wash-op);pointer-events:none}
+.wl-note{font-family:'Caveat',cursive;font-weight:500;font-size:27px;line-height:1;color:#5E52B4;transform:rotate(-3deg);margin-top:22px}
+.wl-note svg{display:block;margin:3px auto 0;height:9px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wl-note{color:#C4B8F5}}
+:root[data-theme="dark"] .wl-note{color:#C4B8F5}
 #welcome[hidden]{display:none}
 #welcome.show{opacity:1}
 .wl-top{display:flex;justify-content:flex-end;max-width:460px;width:100%;margin:0 auto}
 .wl-skip{font-size:15px;font-weight:500;color:var(--muted);padding:8px 4px}
 .wl-body{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding-top:min(12vh,90px);max-width:460px;width:100%;margin:0 auto;text-align:center}
-.wl-step{font-size:14px;font-weight:600;color:var(--accent)}
+.wl-step{font-size:11px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
 .wl-body h2{font-family:var(--font-head);letter-spacing:var(--hls);font-weight:var(--hw);font-size:38px;line-height:1.1;margin:8px 0 12px}
 .wl-body p{margin:0 auto;max-width:340px;color:var(--muted);font-size:17px;line-height:1.5}
 .wl-eg{margin-top:10px;font-size:15px;color:var(--muted);font-family:var(--font-sub);font-style:var(--sub-style)}
@@ -1107,6 +1155,37 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .hd{font-size:13px;font-weight:600;color:var(--muted);margin:2px 2px 4px}
 .wl-art .db{margin-left:auto;display:flex;gap:6px}
 .wl-art .db i{font-style:normal;font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent)}
+.wl-art .srt li{flex-wrap:wrap;row-gap:6px;padding:8px 2px}
+.wl-art .srt .db{margin-left:0;width:100%}
+.wl-art .srt .db i{background:var(--bg);color:var(--ink)}
+.wl-art .srt .db i.on{background:var(--accent-soft);color:var(--accent)}
+.wl-art .dl{font-size:13px;font-weight:600;color:var(--muted);margin:12px 2px 0}
+.wl-art .dl+.opts{margin-top:8px}
+.wl-plan{display:inline-block;margin:-2px auto 10px;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.wl-plan.free{background:var(--bg);color:var(--muted)}
+.wl-art .pj{display:flex;align-items:center;gap:8px;padding:2px 2px 8px;font-size:16px}
+.wl-art .pj b{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.wl-art .pj svg{width:16px;height:16px;color:var(--accent)}
+.wl-art .pj span{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.wl-art .pb{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:0 2px 2px}
+.wl-art .pb i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.wl-art .pj .sw{width:34px;height:20px;border-radius:10px;background:var(--accent);position:relative}
+.wl-art .pj .sw i{position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--solid)}
+.wl-art .ag{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:8px 2px 0}
+.wl-art .ag+ul{margin-top:2px}
+.wl-art .qty{margin-left:auto;font-size:13px;color:var(--muted)}
+.wl-art .wy{margin:6px 0 4px;padding:12px 14px;border-radius:14px;background:var(--bg);font-size:15px;line-height:1.35}
+.wl-art .mj{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 2px;font-size:15px;font-weight:600;color:var(--accent)}
+.wl-art .mj svg{width:15px;height:15px}
+.wl-art .wy{font-size:14.5px}
+.wl-art .er{display:flex;align-items:center;padding:12px 2px 10px;font-size:15px}
+.wl-art .er b{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--accent)}
+.wl-art .er svg,.wl-art .ml svg{width:13px;height:13px}
+.wl-art .ml{margin-left:28px;border-radius:14px;background:var(--solid);box-shadow:0 8px 24px rgba(0,0,0,.14);overflow:hidden}
+.wl-art .ml i{font-style:normal;display:flex;align-items:center;gap:6px;padding:9px 14px;font-size:14.5px;border-top:1px solid var(--line)}
+.wl-art .ml i:first-child{border-top:0}
+.wl-art .ml i.on{color:var(--accent);font-weight:600}
+.wl-art .ml s{margin-left:auto;width:5px;height:10px;border:solid var(--accent);border-width:0 2.2px 2.2px 0;transform:rotate(45deg) translateY(-2px)}
 .wl-foot{max-width:460px;width:100%;margin:0 auto}
 .wl-dots{display:flex;justify-content:center;gap:8px;margin-bottom:18px}
 .wl-dots button{width:8px;height:8px;padding:0;border-radius:8px;background:var(--line);transition:width .2s,background .2s}
@@ -1120,7 +1199,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .sh{font-size:17px;font-weight:600;padding:4px 2px 12px;border-bottom:1px solid var(--line)}
 .wl-art .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .wl-art .opts i{font-style:normal;font-size:14px;font-weight:600;padding:9px 12px;border-radius:10px;background:var(--bg);color:var(--ink)}
-.wl-art .opts i.on{background:var(--accent);color:var(--solid)}
+.wl-art .opts i.on{background:var(--accent-soft);color:var(--accent)} /* v1.74.0: soft blue, like the real job page */
 .wl-art .sn{display:flex;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;background:#1B1E23;color:#fff;font-size:14px}
 .wl-art .sn b{margin-left:auto;color:#C9B8FF;font-weight:700}
 .wl-art li.lift{background:var(--solid);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.16);transform:scale(1.03) translateX(4px);border-top-color:transparent;padding-left:10px;padding-right:10px}
@@ -1137,7 +1216,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .fj{flex:2!important;text-align:left!important;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
 .wl-art .tags{display:flex;gap:6px;margin:0 0 6px}
 .wl-art .tags i{font-style:normal;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;gap:5px}
-.wl-art .tags i.on{background:var(--primary);color:var(--solid)}
+.wl-art .tags i.on{background:var(--accent-soft);color:var(--accent)} /* v1.71.0: soft blue like the app's other chips (was a solid dark pill) */
 .wl-art .tags svg{width:12px;height:12px}
 @keyframes wlblink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#welcome{transition:none}.wl-art .cur{animation:none}}
@@ -1234,8 +1313,17 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 #minibar::before,#minibar b,.head,.today-head,.mhead{transition:opacity .14s linear,transform .14s linear;will-change:opacity}
 
 /* v1.49.1: even spacing in the Today header: date, filters, 3-things bar, then the lists */
-.today-head+.fpicks{margin-bottom:16px}
 .fpicks+.nudge{margin-bottom:22px}
+/* v1.73.1: Today, Week and Month share one header layout (28px title, subtitle row, then the filters), so the
+   title, the date line and the Jobs/Events pills land on exactly the same line as you switch tabs */
+.today-head,.head.whd,.mhead{display:block;padding:0 4px 18px;min-height:0}
+.today-head .dow,.head.whd h1,.mhead h1{margin:0;font-size:calc(28px * var(--hs));line-height:1.1}
+.mhead h1{display:flex;padding-right:80px}
+.mtitle{line-height:inherit}
+.today-head .date-row,.head.whd .date-row,.mhead .date-row{margin-top:6px;min-height:25px}
+.today-head .date,.head.whd .whead-sub,.mhead .whead-sub{margin-top:0;font-size:17.5px;line-height:25px}
+.fpicks+.daycard{margin-top:0}
+.fpghost{visibility:hidden;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1298,7 +1386,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ed-h">
     <div class="grab"></div>
     <div class="sheet-top"><h2 id="ed-h">New job</h2><button class="x" data-act="close">Cancel</button></div>
-    <input class="f-title" id="f-title" placeholder="Type your job here, e.g. Book dentist" aria-label="Job" autocomplete="off" enterkeyhint="done">
+    <input class="f-title" id="f-title" placeholder="Type your job here, e.g. Book car MOT" aria-label="Job" autocomplete="off" enterkeyhint="done">
     <div class="sugg" id="f-sugg" hidden aria-label="Suggestions"></div>
     <textarea class="f-note" id="f-note" placeholder="Add details here (optional)" aria-label="Details"></textarea>
     <div class="f-who" id="f-who" hidden></div>
@@ -1401,7 +1489,18 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
         </div>
         <div class="rep-hint" id="due-hint"></div>
       </div>
-      <div class="field">
+      <div class="field" id="f-dremf" hidden>
+        <span class="lbl" id="drem-lbl">Reminder</span>
+        <div class="row" id="f-drem">
+          <button class="opt" data-drem="none">None</button>
+          <button class="opt" data-drem="0">Morning of</button>
+          <button class="opt" data-drem="1">Day before</button>
+          <button class="opt" data-drem="2">2 days before</button>
+          <button class="opt" data-drem="7">1 week before</button>
+        </div>
+        <div class="rep-hint" id="drem-hint"></div>
+      </div>
+      <div class="field" id="f-ownf">
         <span class="lbl">Assigned to</span>
         <div class="row" id="f-own"></div>
         <div class="newlist" id="own-add" hidden><input class="f-date" id="own-in" maxlength="24" placeholder="Their name, e.g. Grandma" autocomplete="off" enterkeyhint="done" aria-label="Their name"><button class="opt on" id="own-ok">Add</button></div>
@@ -1466,7 +1565,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ws-h">
     <div class="grab"></div>
     <div class="sheet-top"><h2 id="ws-h">Park a worry</h2><button class="x" data-wact="close">Cancel</button></div>
-    <textarea class="f-note" id="w-text" placeholder="Type it however it comes out. It doesn't need to be tidy." aria-label="Your worry"></textarea>
+    <textarea class="f-note" id="w-text" placeholder="Type it however it comes out. It doesn’t need to be tidy." aria-label="Your worry"></textarea>
     <!-- v1.62.0: laid out like the job card: icon rows in white cards, a switch for the nudge -->
     <div class="ecard" id="w-nf">
       <button class="etop" data-wact="ntog" role="switch" aria-checked="false" id="w-ntog"><span class="sic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span class="stx"><span class="sl">Nudge me</span><span class="ssub" id="w-nsub" hidden></span></span><span class="ssw" id="w-nsw"><i></i></span></button>
@@ -1523,7 +1622,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wl-h" hidden>
   <div class="wl-top"><button class="wl-skip" data-wl="skip">Skip</button></div>
   <div class="wl-body" id="wl-body" aria-live="polite"></div>
-  <div class="wl-foot"><div class="wl-dots" id="wl-dots"></div><button class="wl-next" id="wl-next" data-wl="next">Next</button><div class="wl-slogan" id="wl-slogan"></div></div>
+  <div class="wl-wash" aria-hidden="true"></div><div class="wl-foot"><div class="wl-dots" id="wl-dots"></div><button class="wl-next" id="wl-next" data-wl="next">Next</button><div class="wl-slogan" id="wl-slogan"></div></div>
 </div>
 
 <div id="settings" aria-hidden="true">
@@ -1536,7 +1635,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
       <div class="seg seg3" id="fb-rec"><button data-rec="yes">Yes</button><button data-rec="maybe">Maybe</button><button data-rec="no">No</button></div>
       <div class="fb-row" id="fb-row"><button class="opt" id="fb-more" aria-expanded="false" aria-controls="fb-rest">More questions</button><button class="opt on" id="fb-quick" disabled>Send feedback</button></div>
       <div id="fb-rest" hidden>
-      <textarea class="f-note" id="fb-stuck" placeholder="Was there anything you couldn't work out how to do?"></textarea>
+      <textarea class="f-note" id="fb-stuck" placeholder="Was there anything you couldn’t work out how to do?"></textarea>
       <textarea class="f-note" id="fb-change" placeholder="What would you change?"></textarea>
       <textarea class="f-note" id="fb-add" placeholder="What would you add?"></textarea>
       <input class="f-date fb-name" id="fb-name" placeholder="Your name (optional)" autocomplete="off" aria-label="Your name (optional)">
@@ -1555,7 +1654,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
     <div class="field"><span class="lbl">Font</span><div class="fonts" id="s-fonts"></div></div>
     <div class="field"><span class="lbl">Text size</span>
       <div class="seg" id="s-ts" style="grid-template-columns:repeat(4,1fr)"><button data-ts="s">Small</button><button data-ts="m">Standard</button><button data-ts="l">Large</button><button data-ts="xl">Largest</button></div>
-      <div class="rep-hint" id="ts-hint" hidden>Starts from your phone's own text size. Use this to go a little smaller or larger.</div>
+      <div class="rep-hint" id="ts-hint" hidden>Starts from your phone’s own text size. Use this to go a little smaller or larger.</div>
     </div>
     <div class="field"><span class="lbl">Spacing</span>
       <div class="seg seg3" id="s-sp"><button data-spc="compact">Compact</button><button data-spc="std">Standard</button><button data-spc="roomy">Roomy</button></div>
@@ -1593,7 +1692,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
     </div>
     <div class="field"><span class="lbl">Lighter day</span>
       <div class="seg" id="s-lite" style="grid-template-columns:repeat(2,1fr)"><button data-lite="on">On</button><button data-lite="off">Off</button></div>
-      <div class="rep-hint">Hard day? One tap on Today moves the jobs you haven't starred to tomorrow. Starred and repeating jobs stay.</div>
+      <div class="rep-hint">Hard day? One tap on Today moves the jobs you haven’t starred to tomorrow. Starred and repeating jobs stay.</div>
     </div>
     <div class="field" id="morn-field" hidden><span class="lbl">Morning summary</span>
       <div class="row" style="align-items:center;gap:8px"><div class="seg" id="s-morn" style="grid-template-columns:repeat(2,1fr);flex:1"><button data-morn="on">On</button><button data-morn="off">Off</button></div><input type="time" class="f-date" id="morn-at" aria-label="Morning summary time" style="width:124px"></div>
@@ -1604,7 +1703,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
         <div id="s-greets"></div>
         <span class="lbl lbl-sub">Jobs as separate notifications</span>
         <div class="seg" id="s-mjobs" style="grid-template-columns:repeat(2,1fr)"><button data-mjobs="on">On</button><button data-mjobs="off">Off</button></div>
-        <div class="rep-hint">Your good morning message sits on top, with today's jobs tucked underneath. Only the good morning message makes a sound.</div>
+        <div class="rep-hint">Your good morning message sits on top, with today’s jobs tucked underneath. Only the good morning message makes a sound.</div>
       </div>
     </div>
     <div class="field" id="bdr-field" hidden><span class="lbl">Brain dump reminder</span>
@@ -1641,9 +1740,10 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
       <div class="help-col"><button class="fam-how" id="ab-open"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg><span id="ab-open-t"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
     <div class="field"><span class="lbl">Help</span>
-      <div class="help-col"><button class="fam-how" id="wl-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show the welcome screens<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ht-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show me how it works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="sh-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>How sharing works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="help-col"><button class="fam-how" id="wl-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show the welcome screens<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ht-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Show me how it works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="sh-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>How sharing works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="fam-how" id="ex-replay"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>Projects, Shopping list &amp; Park it<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
   </div>
+  <button class="kjump sjump" id="sjump" data-mode="" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button> <!-- v1.78.1: the same up/down arrow as the main pages -->
 </div>
 
 <script>
@@ -1700,9 +1800,9 @@ const BRAND={
   topUp:'Pop into Mum Brain when you get a sec, so your reminders and morning messages keep coming', // v1.46.0: sent when the planned notifications are about to run out
   recommendQ:'Would you recommend Mum Brain to another mum?', // feedback question
   backupPrefix:'Mum-Brain-backup-',    // start of backup file names
-  egJob:'Book dentist',                // New job box example
-  egQuick:'Book the dentist',          // Brain dump add box example (v1.54.0: undated, as Brain dump is for jobs with no day yet)
-  egSiri:'Dentist Friday 3pm',         // v1.46.2 spoken example in Settings › Siri & Shortcuts
+  egJob:'Book car MOT',                // New job box example
+  egQuick:['Book dentist appt','Sort out car insurance','Email re annual leave'], // Brain dump add box examples, one picked each time the app opens (v1.76.1; undated, as Brain dump is for jobs with no day yet)
+  egSiri:'Dentist for Adam Friday 3pm',         // v1.46.2 spoken example in Settings › Siri & Shortcuts
   egEvent:'Swimming lesson',           // New event box example (v1.34.0 events)
   egGroup:'Kids',                      // New event group example (v1.37.0 Events calendar)
   egProject:'Camping trip',            // New project name example
@@ -1713,30 +1813,49 @@ const BRAND={
   palette:'mumbrain',                  // default theme for new users (v1.49.0: the logo's three colours)
   themeName:'Mum Brain',               // v1.49.0 name of the default three-colour watercolour theme
   welcome:[                            // first-open welcome screens: Dump it, Sort it, Do it
-    {h:'Dump it.',p:'Get every job out of your head, big or small. No dates, no sorting, just type it in.',eg:'e.g. “Nursery form”, “Book dentist Fri 3pm”',
-     art:{type:'Book dentist Fri 3pm',jobs:['Nursery form','Birthday present','Socks that fit']}},
-    {h:'Sort it.',p:'When you’ve got a minute, give jobs a day, or leave them in Brain dump until you’re ready. Each morning you’ll get 3 to sort, nothing more.',
-     art:{jobs:['Nursery form','Birthday present','Socks that fit']}},
+    {h:'Dump it.',p:'Get every job out of your head, big or small. No dates, no sorting, just type it in.',eg:'e.g. “Toy rotation”, “Dentist for Adam Fri 3pm”',
+     art:{type:'Dentist for Adam Fri 3pm',jobs:['Decide re nursery','Email re mat leave dates','Book car MOT']}},
+    {h:'Sort it.',p:'When you’ve got a minute, give jobs a day. Not ready yet? Choose No day and it stays in Brain dump. Each morning you’ll get 3 to sort, nothing more.',
+     art:{jobs:[['Email re mat leave dates',0],['Organise soft play with Marisa',1],['Toy rotation',2]]}},
     {h:'Do it.',p:'Today shows just today’s jobs, so you can get on with your day. Tick them off and enjoy the little celebration.',
-     art:{done:'Nursery form',jobs:['Book dentist','Birthday present']}}
+     art:{done:'Email re mat leave dates',jobs:['Book car MOT','Organise soft play with Marisa']}}
   ],
   howto:[                              // "Show me how" tour: 4 practical screens, after the welcome and from Settings › Help
-    {h:'Add a job',p:'Type in the box at the bottom of Brain dump and tap +. That’s it, it’s saved.',eg:'Add a day or time if you like, e.g. “Dentist Fri 3pm”',
-     art:{kind:'add',type:'Dentist Fri 3pm',jobs:[['Nursery form',''],['Dentist','Fri 3pm']]}},
-    {h:'Give it a day',p:'Tap a job to open it, then choose Today, Tomorrow or Pick a date and tap Save job. No rush, it can stay in Brain dump as long as you like.',
-     art:{kind:'day',job:'Birthday present'}},
+    {h:'Add a job',p:'Type in the box at the bottom of Brain dump and tap +. That’s it, it’s saved.',eg:'Add a day or time if you like, e.g. “Dentist for Adam Fri 3pm”',
+     art:{kind:'add',type:'Dentist for Adam Fri 3pm',jobs:[['Toy rotation',''],['Dentist for Adam','Fri 3pm']]}},
+    {h:'Give it a day',p:'Tap a job to open it, choose Today, Tomorrow or Pick a date, then tap Save job.',eg:'Changed your mind? Choose No day and it goes back to Brain dump.',
+     art:{kind:'day',job:'Decide re nursery'}},
     {h:'Tick it off',p:'Tap the circle when a job’s done. Ticked the wrong one? Tap Undo at the bottom of the screen.',
-     art:{kind:'tick',done:'Nursery form',jobs:['Book dentist','Socks that fit']}},
-    {h:'Move things around',p:'Hold a job, then drag it up or down. On the Week tab you can drag it to another day.',eg:'Hard day? Tap Lighter day on Today to move the less important jobs to tomorrow.',
-     art:{kind:'move',jobs:['Book dentist','Birthday present','Socks that fit']}}
+     art:{kind:'tick',done:'Email re mat leave dates',jobs:['Book car MOT','Toy rotation']}},
+    {h:'Move things around',p:'Hold a job, then drag it up or down. On the Week tab you can also drag it to another day.',eg:'Hard day? Tap Lighter day on Today to move the less important jobs to tomorrow.',
+     art:{kind:'move',jobs:['Book dentist for Adam','Organise soft play with Marisa','Toy rotation']}}
   ],
+  howtoNote:'That’s it, really.',     // v1.71.0 handwritten line on the last How it works screen (matches the tester video)
+  shareNote:'Thanks, love x',          // v1.71.0 handwritten line on the last How sharing works screen
   sharehow:[                           // "How sharing works" guide: opened from Settings › Family sharing and Settings › Help
-    {h:'Create your family',p:'Open Settings, go to Family sharing and tap Create a family. You’ll get your own family code.',eg:'You’re the family’s admin, so you can make others admin or remove people, like a WhatsApp group.',
+    {plan:'family',h:'Create your family',p:'Open Settings, go to Family sharing and tap Create a family. You’ll get your own family code.',eg:'You’re the family’s admin, so you can make others admin or remove people, like a WhatsApp group.',
      art:{kind:'create',code:'K7QM-42XP'}},
     {h:'Invite your family',p:'Tap Send code and message it to them. On their phone, they open Settings › Family sharing, type in the code and tap Join.',
      art:{kind:'join',code:'K7QM-42XP'}},
-    {h:'Share jobs',p:'Tap the Shared tag at the top, then add jobs as normal. Or open any job and choose Shared under List. Ticks show up for everyone.',eg:'Shared jobs are scrambled on your phone first, so only your family can read them.',
-     art:{kind:'shared',done:'Bin day',jobs:['Nursery pick-up','Book dentist']}}
+    {h:'Share a job',p:'Open any job, tap List and choose Shared, then tap Save job. It’s on everyone’s phone straight away.',
+     art:{kind:'list',job:'Book car MOT'}},
+    {h:'Hand it over',p:'Once a job is shared, choose who’s doing it under Assigned to. Their name shows on the job, so everyone knows who it’s with.',eg:'Add a Deadline too and they’ll get a reminder the morning before.',
+     art:{kind:'own',job:'Book car MOT',who:'Omar'}},
+    {h:'Your Shared list',p:'Tap the Shared tag on Brain dump to see everything you share, or add jobs to it there. Ticks show up for everyone.',eg:'Shared jobs are encrypted on your phone first, so only your family can read them.',
+     art:{kind:'shared',done:'Book car MOT',jobs:['Decide re nursery','Book dentist for Adam']}}
+  ],
+  // v1.76.0 "The extras" guide (Settings › Help, and one page the first time Projects or Shopping list is opened).
+  // plan: which paid plan a feature needs after launch. Hidden while showPlans is false (tester trial: everything unlocked).
+  showPlans:false,
+  plans:{plus:'Mum Brain Plus',family:'Family plan or Mum Brain Plus',free:'Free for everyone'},
+  extrasNote:'Take care of yourself x',
+  extras:[
+    {h:'Projects',p:'Break a big job into small steps and watch it come together, like a birthday party, a house move or a camping trip.',how:'Switch it on in Settings › Lists, then tap the Projects tag on Brain dump.',plan:'plus',
+     art:{kind:'proj',name:'Camping trip',done:'Book campsite',steps:['Pack the kids’ wellies','Buy firelighters'],of:'1 of 3'}},
+    {h:'Shopping list',p:'Add things as you think of them, with quantities. Items are grouped by aisle, and you can share the list with your family whenever you like.',how:'Switch it on in Settings › Lists, then tap Shopping list at the top of Brain dump.',plan:'plus',
+     art:{kind:'shop',groups:[['Fruit & veg',[['Avocados','2']]],['Dairy',[['Milk','2']]]]}},
+    {h:'Park it',p:'Some thoughts aren’t jobs yet. Park a worry here, private to you, and get a gentle nudge to look again. If it needs doing, make it a job.',how:'Switch it on in Settings › Lists, then tap Park it at the top of Brain dump.',plan:'free',
+     art:{kind:'park',worry:'Mariam’s behaviour at nursery 😞 She just seems so angry all the time. I need to sit down with her.',nudge:'Sunday'}}
   ],
   // Park it: a private place to park worries (wording agreed 11 Nov 2026). The support text is section 5 of About & support.
   park:{
@@ -1754,8 +1873,8 @@ const BRAND={
 <ul>
 <li><b>Your GP, midwife or health visitor:</b> NHS guidance suggests speaking to your GP if you’ve felt low most of the day, most days, for more than 2 weeks, but you can contact them at any point if you’re worried about your mood. You can also call <a href="tel:111">111</a>.</li>
 <li><b>NHS Talking Therapies:</b> in England, you can contact your local service yourself; you don’t need a GP referral. Just pop “NHS Talking Therapies near me” into Google and you’ll find a self-referral link for your local service.</li>
-<li><b>PANDAS Foundation:</b> support for postnatal depression, anxiety and other perinatal mental health problems. You don’t need a diagnosis. Free helpline: <a href="tel:08081961776">0808 1961 776</a>. Free WhatsApp support: 07903 508334.</li>
-<li><b>Action on Postpartum Psychosis:</b> information and peer support for women and families affected by postpartum psychosis.</li>
+<li><b>PANDAS Foundation:</b> support for postnatal depression, anxiety and other perinatal mental health problems. You don’t need a diagnosis. Free helpline: <a href="tel:08081961776">0808 1961 776</a>. Free WhatsApp support: <a href="https://wa.me/447903508334" target="_blank" rel="noopener">07903 508334</a>. <a href="https://pandasfoundation.org.uk/" target="_blank" rel="noopener">pandasfoundation.org.uk</a></li>
+<li><b>Action on Postpartum Psychosis:</b> information and peer support for women and families affected by postpartum psychosis. <a href="https://www.app-network.org/" target="_blank" rel="noopener">app-network.org</a></li>
 </ul>
 <p>Mum Brain is a to-do app, not a medical or mental health service. It can’t give advice or respond in an emergency.</p>
 <p>If you feel you are at risk of harming yourself or someone else, please call <a href="tel:999">999</a> or go to A&amp;E. For urgent help that isn’t life-threatening, call <a href="tel:111">111</a> (in England, choose the mental health option), any time of day or night.</p>
@@ -1770,7 +1889,7 @@ const BRAND={
            'This is where Mum Brain can help, where brain dumping comes first, letting you breathe a little before you even need to think about organising it all.',
            'From one tired mum to another, let me tell you why this works.'],
     sections:[
-      {h:'What’s a Brain Dump?',body:`<p>A Brain Dump means getting everything out of your head and into one place, as it comes. The dentist, the nursery form, the worry that keeps you up at night, the job you remembered in the shower. No dates, no order, and it only has to make sense to you.</p>
+      {h:'What’s a brain dump?',body:`<p>A brain dump means getting everything out of your head and into one place, as it comes. The dentist, the nursery form, the worry that keeps you up at night, the job you remembered in the shower. No dates, no order, and it only has to make sense to you.</p>
 <p>Think of it as the messy first step. Get it all down first, and sort it out a day (or week) later, when you’ve got a minute. Ta-da! You now have a to-do list!</p>
 <p>And if you’re not sure where to start, have a quick think through the usual suspects: the kids, the house, work, family and friends, and you (yes, you count too).</p>`},
       {h:'Why it helps',body:`<p>Your brain can only juggle a handful of things at once - psychologists put it at around four. Everything else either slips, or keeps nagging at you so you don’t forget it.</p>
@@ -1782,14 +1901,14 @@ const BRAND={
 </ul>`},
       {h:'The invisible mental load',body:`<p>Behind every job is the thinking nobody sees: noticing it needs doing, working out how, deciding when to do it, then checking it actually got done. That’s the mental load, and research shows it mostly falls on mums, often around 7 in every 10 of these tasks.</p>
 <p>Carrying more of it is linked to more stress, low mood and burnout. When mums were asked what makes managing this load so overwhelming, the top answers were constantly thinking about everyday jobs, and jobs that never felt finished. Sound familiar?</p>`},
-      {h:'How Mum Brain helps',body:`<p>Mum Brain is built on this research. The Brain Dump is the main feature of this app, because getting it out of your head helps ease the mental load.</p>
+      {h:'How Mum Brain helps',body:`<p>Mum Brain is built on this research. Brain dump is the main feature of this app, because getting it out of your head helps ease the mental load.</p>
 <p><b>Dump it.</b> Get it out of your head the moment you think of it. Making breakfast? Sat in the car? At soft play? No problem. Dump it and leave it. That’s one less thing to hold in your head.</p>
-<p><b>Sort it.</b> Pick a day when you’re ready, or leave it in the Brain Dump for sorting later.</p>
+<p><b>Sort it.</b> Pick a day when you’re ready, or leave it in Brain dump for sorting later.</p>
 <p><b>Do it.</b> See just what’s on Today, and tick it off.</p>
 <p><b>Hand it over.</b> Writing things down eases the load, but sharing it lightens it. Pass a shared job to your partner so the thinking goes with it, not just the doing. They’ll get a notification on their phone, so you don’t have to remind them.</p>
 <p><b>Park it.</b> Based on the NHS Every Mind Matters advice on tackling worries. Write a worry down and set it aside, without turning it into a job straight away. Come back to it when you’re ready, or let it go. Some worries may feel a little smaller by the time you look at them again.</p>
 <p>Park it is private. It isn’t shared with your family, and nobody at Mum Brain can read it. That also means nobody is checking on what you write. If a worry feels too big to park, please don’t carry it alone. Talk to someone you trust, or to your GP, midwife or health visitor.</p>
-<p>💡 <b>Mum Brain tip:</b> Try a five-minute dump before bed. You can set a Brain Dump reminder in Settings to nudge you. It might help you sleep better and wake up knowing you’ve not forgotten something important.</p>`},
+<p>💡 <b>Mum Brain tip:</b> Try a five-minute dump before bed. You can set a Brain dump reminder in Settings to nudge you. It might help you sleep better and wake up knowing you’ve not forgotten something important.</p>`},
       {h:'When it’s more than a full head',support:true},
       {h:'References',body:`<ul class="ab-refs">
 <li>Risko &amp; Gilbert (2016). Cognitive offloading. <i>Trends in Cognitive Sciences</i></li>
@@ -1928,6 +2047,18 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
 const today=()=>ymd(new Date());
+/* v1.73.0 tester round: a quiet count of the different days the app was used (opened, or a job ticked from the
+   widget, or added with Siri or the Share sheet). It stays on this phone only (never sent, never in backups) and
+   shows as one small line under Feedback in Settings, e.g. "Trial · 9 days so far". No target, dots or missed days
+   on purpose (no streaks). Neutral wording, as partners test too. Goes when Feedback moves for the App Store version. */
+const TRIAL_KEY=KEY+'-trialdays';
+function trialDays(){try{const L=JSON.parse(localStorage.getItem(TRIAL_KEY)||'[]');return Array.isArray(L)?L:[];}catch(e){return [];}}
+function trialMark(d){try{const L=trialDays();if(d&&L.indexOf(d)<0){L.push(d);L.sort();localStorage.setItem(TRIAL_KEY,JSON.stringify(L.slice(-90)));}}catch(e){}}
+/* v1.78.5: the tester trial runs 11 to 24 Dec 2026, so only days in that window count (installing early on 10 Dec,
+   or any earlier testing, doesn't add a day). Most it can show is 14. */
+const TRIAL_FROM='2026-12-11',TRIAL_TO='2026-12-27'; // v1.79.2: 12 days any time from 11 to 27 Dec (3 spare days for setup and Christmas)
+function trialLine(){const n=trialDays().filter(d=>d>=TRIAL_FROM&&d<=TRIAL_TO).length;if(!n)return '';return n>=12?`Trial · ${n} days, thank you! 🤗`:`Trial · ${n} day${n===1?'':'s'} so far`;}
+trialMark(today());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')trialMark(today());});
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const dim=(y,m)=>new Date(y,m+1,0).getDate();
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1952,6 +2083,8 @@ const I={
   checks:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12l3 3 5-6"/></svg>',
   search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
   cloud:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18.5h9.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 10.2a4.2 4.2 0 0 0 .5 8.3z"/></svg>', // v1.55.0 Park it
+  // v1.78.4: Park it - the app icon's outline (three bumps, speech tail) with three brain curls growing out of it; the cloud stays for backup
+  mind:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 11.5C2.6 10.2 3.3 9.3 4.2 8.9C4.2 6.3 5.8 4.4 7.8 4.4C8.5 4.4 9.1 4.6 9.5 4.9C10.2 3.6 11.4 3 12.6 3C13.9 3 15 3.7 15.5 4.7C17.8 4.4 19.8 6.2 19.8 8.9C20.8 9.3 21.4 10.3 21.4 11.5C21.4 12.7 20.9 13.5 20.2 13.9C19.8 15.9 18.6 17.4 17 17.6C16.8 18.6 17.1 19.6 17.7 20.4C16 20.2 14.6 19.1 14 17.8C12.4 18 10.6 18 9 17.7C7.6 17.9 5.9 17.7 4.9 16.9C4 16.2 3.6 15 3.8 14C3 13.5 2.6 12.6 2.6 11.5Z"/><path d="M4.2 8.9C5.4 8.4 7 8.5 7.6 9.7c.4.8.3 1.8-.1 2.6"/><path d="M15.6 4.8C14.4 5.8 13.9 7 14 8.4"/><path d="M19.8 8.9c-.3 2-2.7 3.3-5.5 3"/><path d="M9 17.7c1.3.1 2.1-.7 2.3-2.1"/></svg>',
   basket:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5h17l-1.7 9a2 2 0 0 1-2 1.6H7.2a2 2 0 0 1-2-1.6z"/><path d="M8.2 9.5l2.8-5.5M15.8 9.5L13 4"/></svg>',
   plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
@@ -2079,13 +2212,13 @@ ui.tab=startTab();ui.showSched=true;ui.showRep=true;ui.mview='plan';try{ui.mview
 let remote=null,timer=null;
 function save(){
   state.updatedAt=Date.now();
-  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){warn('Couldn\'t save on this phone – its storage may be full. Save a backup in Settings to keep your jobs safe.');}
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){warn('Couldn’t save on this phone – its storage may be full. Save a backup in Settings to keep your jobs safe.');}
   if(remote){clearTimeout(timer);timer=setTimeout(()=>push(true),500);}
   syncShared();
   widgetQueue();
   icbQueue();
 }
-function cache(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){warn('Couldn\'t save on this phone – its storage may be full. Save a backup in Settings to keep your jobs safe.');}}
+function cache(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){warn('Couldn’t save on this phone – its storage may be full. Save a backup in Settings to keep your jobs safe.');}}
 function push(retry){
   if(!remote)return;
   remote.set({payload:JSON.stringify(state.tasks.filter(t=>t.list!==SHARED)),prefs:JSON.stringify(state.prefs||{}),lists:JSON.stringify(state.lists||[]),projects:JSON.stringify(state.projects||[]),updatedAt:state.updatedAt}).catch(e=>{
@@ -2171,7 +2304,7 @@ function syncShared(){
   if(!changed)return;
   savePend();saveSeen();
   if(sharedCol)flushPending();
-  else if(Date.now()-offlineWarned>30000){offlineWarned=Date.now();warn('Your family list isn\'t connected right now. This change is saved on your phone and will be shared as soon as you\'re back online.','share');}
+  else if(Date.now()-offlineWarned>30000){offlineWarned=Date.now();warn('Your family list isn’t connected right now. This change is saved on your phone and will be shared as soon as you’re back online.','share');}
 }
 function flushPending(){
   if(!sharedCol)return;
@@ -2182,9 +2315,9 @@ function flushPending(){
     Promise.resolve(p).then(()=>{done=true;inflight.delete(id);if(shPend[id]===job){delete shPend[id];savePend();}else if(shPend[id])flushPending();
         if(warnKind==='share'&&!Object.keys(shPend).length){hideWarn();snack('All shared changes sent ✓');}},
       ()=>{done=true;inflight.delete(id);
-        warn(job.op==='del'?`Couldn't remove “${job.title||'a job'}” from the family list. It will keep trying.`:`Couldn't share “${job.title||'a job'}” with your family. It will keep trying – check your internet.`,'share');
+        warn(job.op==='del'?`Couldn’t remove “${job.title||'a job'}” from the family list. It will keep trying.`:`Couldn’t share “${job.title||'a job'}” with your family. It will keep trying – check your internet.`,'share');
         setTimeout(flushPending,15000);});
-    setTimeout(()=>{if(!done&&Date.now()-offlineWarned>30000){offlineWarned=Date.now();warn('You seem to be offline. Shared changes will reach your family when you\'re back online.','share');}},8000);
+    setTimeout(()=>{if(!done&&Date.now()-offlineWarned>30000){offlineWarned=Date.now();warn('You seem to be offline. Shared changes will reach your family when you’re back online.','share');}},8000);
   }
 }
 window.addEventListener('online',()=>flushPending());
@@ -2276,19 +2409,19 @@ async function connectFamily(){
       state.tasks=state.tasks.filter(t=>t.list!==SHARED).concat(rem,localOnly);cache();
       if(localOnly.length)syncShared();
       flushPending();
-      setFamStatus('ok','Connected. Shared jobs are scrambled before they leave your phone.');
+      setFamStatus('ok','Connected. Shared jobs are encrypted before they leave your phone.');
       if(!draft)render();
       noteFlush();pushSetup();
-    },err=>{sharedCol=null;sharedReady=false;setFamStatus('err','Can\'t reach the family list right now. Check your internet connection.');});
+    },err=>{sharedCol=null;sharedReady=false;setFamStatus('err','Can’t reach the family list right now. Check your internet connection.');});
     memStart(fs,db,code,fid,key);
-  }catch(e){setFamStatus('err',e&&e.message==='nocrypto'?'This browser can\'t scramble shared jobs. Open the app from your home screen.':'Can\'t reach the family list right now. Check your internet connection.');}
+  }catch(e){setFamStatus('err',e&&e.message==='nocrypto'?'This browser can’t encrypt shared jobs. Open the app from your home screen.':'Can’t reach the family list right now. Check your internet connection.');}
 }
 function saveFamily(){try{localStorage.setItem(KEY+'-family',JSON.stringify(family));}catch(e){}SHARING=!!(family&&family.code);}
 async function createFamily(){
   const code=newCode();
   setFamStatus('wait','Creating your family…');
   try{const [{fs,db},{fid}]=await Promise.all([fbLoad(),famKeys(code)]);await fs.setDoc(fs.doc(db,'families',fid,'meta','info'),{v:2,created:Date.now()});}
-  catch(e){setFamStatus('err','Couldn\'t create a family. Check your internet connection and try again.');return;}
+  catch(e){setFamStatus('err','Couldn’t create a family. Check your internet connection and try again.');return;}
   family={code};saveFamily();clearPend();sharedSeen={};saveSeen();noteMute=true;syncShared();noteMute=false;// your existing shared jobs go up to the new family (no notifications: nobody else has joined yet)
   paintFamily();render();connectFamily();
 }
@@ -2299,8 +2432,8 @@ async function joinFamily(raw){
   try{const [{fs,db},{fid}]=await Promise.all([fbLoad(),famKeys(code)]);
     let ok=(await fs.getDoc(fs.doc(db,'families',fid,'meta','info'))).exists();
     if(!ok)ok=(await fs.getDoc(fs.doc(db,'families',code,'meta','info'))).exists();
-    if(!ok){setFamStatus('err','That code wasn\'t found. Check it with whoever sent it.');return;}}
-  catch(e){setFamStatus('err','Couldn\'t check the code. Check your internet connection and try again.');return;}
+    if(!ok){setFamStatus('err','That code wasn’t found. Check it with whoever sent it.');return;}}
+  catch(e){setFamStatus('err','Couldn’t check the code. Check your internet connection and try again.');return;}
   state.tasks=state.tasks.filter(t=>t.list!==SHARED);cache();clearPend();
   family={code};saveFamily();sharedSeen={};saveSeen();paintFamily();render();connectFamily();
 }
@@ -2476,10 +2609,10 @@ function paintMembers(){
   if(!L.length){el.innerHTML='';return;}
   const me=famMem[myUid],iAdmin=!!(me&&me.role==='admin');
   L.sort((a,b)=>(b.uid===myUid)-(a.uid===myUid)||(b.creator-a.creator)||((b.role==='admin')-(a.role==='admin'))||a.at-b.at);
-  el.innerHTML=`<span class="lbl lbl-sub">In this family (${L.length})</span><div class="fm-list">`+L.map(x=>{
+  el.innerHTML=`<span class="pg-h">In this family</span><div class="pg-card fm-list">`+L.map(x=>{
     const can=iAdmin&&x.uid!==myUid&&!x.creator,open=can&&memOpen===x.uid;
     const nm=x.uid===myUid?(x.name?esc(x.name)+' <span class="fm-you">(you)</span>':'You'):(x.name?esc(x.name):'<span class="fm-you">No name yet</span>');
-    return `<button class="fm-row${open?' open':''}" data-mem="${esc(x.uid)}"${can?'':' disabled'}><span class="fm-n">${nm}</span>${x.role==='admin'?'<span class="fm-tag">Admin</span>':''}${can?'<span class="fm-chev" aria-hidden="true">›</span>':''}</button>`
+    return `<button class="fm-row${open?' open':''}" data-mem="${esc(x.uid)}"${can?'':' disabled'}><span class="fm-n">${nm}</span>${x.role==='admin'?'<span class="fm-tag">Admin</span>':''}<span class="fm-chev${can?'':' fm-nochev'}" aria-hidden="true">›</span></button>`
       +(open?`<div class="row fm-acts"><button class="opt" data-mact="role">${x.role==='admin'?'Dismiss as admin':'Make admin'}</button><button class="opt fm-rm" data-mact="rm">Remove</button></div>`:'');
   }).join('')+'</div>'
     +`<div class="rep-hint">${iAdmin?'Tap someone to make them an admin or remove them from the family.':'Admins can remove people from the family.'}</div>`;
@@ -2666,28 +2799,30 @@ const FAM_HOW='<button class="fam-how" data-fam="how"><svg width="17" height="17
 function paintFamily(){
   const el=document.getElementById('s-family');if(!el)return;
   if(family&&family.code){
-    el.innerHTML=`<p class="fam-p">Anything in the <b>Shared</b> list is shared with everyone who joins using this code. It's scrambled on your phone first, so only people with the code can read it.</p>
-      <div class="fam-code">${fmtCode(family.code)}</div>
-      <div class="row"><button class="opt on" data-fam="share">Send code</button><button class="opt" data-fam="leave">Leave family</button></div>
+    // v1.79.0: the same grouped layout as the other Settings pages (white cards, bold headings, notes underneath)
+    el.innerHTML=`<p class="fam-p fam-intro">Everyone who joins with this code shares your <b>Shared</b> list.</p>
+      <div class="pg-card fam-card"><div class="fam-code">${fmtCode(family.code)}</div><button class="pg-act fam-send" data-fam="share">Send code</button></div>
       <div class="fam-status" id="fam-status"><i></i>Connecting…</div>
       <div id="fam-mem"></div>
-      <span class="lbl lbl-sub">Your name</span>
-      <input class="f-date" id="fam-name" maxlength="24" placeholder="e.g. Sam" autocomplete="given-name" enterkeyhint="done" aria-label="Your name" value="${esc(myName())}">
+      <span class="pg-h">Your name</span>
+      <div class="pg-card"><div class="setrow fam-inrow"><input class="fam-in" id="fam-name" maxlength="24" placeholder="e.g. Sam" autocomplete="given-name" enterkeyhint="done" aria-label="Your name" value="${esc(myName())}"></div></div>
       <div class="rep-hint">Shown to your family when you add, change or tick off a shared job, so they know who it came from.</div>
-      ${NATIVE?`<span class="lbl lbl-sub">Tell me when my family changes something</span>
-      <div class="seg" id="s-shn" style="grid-template-columns:repeat(3,1fr)"><button data-shn="sound"${shareNotif()==='sound'?' class="on"':''}>Sound</button><button data-shn="quiet"${shareNotif()==='quiet'?' class="on"':''}>Quiet</button><button data-shn="off"${shareNotif()==='off'?' class="on"':''}>Off</button></div>
-      <div class="rep-hint" id="shn-hint"></div>`:''}${FAM_HOW}`;
+      ${NATIVE?`<span class="pg-h">When your family changes something</span>
+      <div class="seg vlist pills" id="s-shn" style="--pc:3"><button data-shn="sound"${shareNotif()==='sound'?' class="on"':''}>Sound</button><button data-shn="quiet"${shareNotif()==='quiet'?' class="on"':''}>Quiet</button><button data-shn="off"${shareNotif()==='off'?' class="on"':''}>Off</button></div>
+      <div class="rep-hint" id="shn-hint"></div>`:''}${FAM_HOW}
+      <div class="pg-card fam-leavecard"><button class="pg-act fam-leave" data-fam="leave">Leave family</button></div>`;
     paintShareHint();paintMembers();
     const fn=el.querySelector('#fam-name');
     const keepName=()=>{const v=fn.value.trim().slice(0,24);if(v!==myName()){state.prefs.myName=v;save();memName();}};
     fn.addEventListener('change',keepName);fn.addEventListener('blur',keepName);
     fn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn.blur();}});
-    if(famStatus==='ok')setFamStatus('ok','Connected. Shared jobs are scrambled before they leave your phone.');
-    else if(famStatus==='err')setFamStatus('err','Can\'t reach the family list right now. Check your internet connection.');
+    if(famStatus==='ok')setFamStatus('ok','Connected. Shared jobs are encrypted before they leave your phone.');
+    else if(famStatus==='err')setFamStatus('err','Can’t reach the family list right now. Check your internet connection.');
   }else{
-    el.innerHTML=`<p class="fam-p">Share a list with your family. Everyone sees the same jobs, and ticks show up for all.</p>
-      <div class="row"><button class="opt on" data-fam="create">Create a family</button></div>
-      <div class="fam-join"><input class="f-date" id="fam-in" placeholder="Or enter a family code" autocomplete="off" autocapitalize="characters" enterkeyhint="go" aria-label="Family code"><button class="opt" data-fam="join">Join</button></div>
+    el.innerHTML=`<p class="fam-p fam-intro">Share a list with your family. Everyone sees the same jobs, and ticks show up for all.</p>
+      <div class="pg-card"><button class="pg-act" data-fam="create">Create a family</button></div>
+      <span class="pg-h">Join a family</span>
+      <div class="pg-card"><div class="setrow fam-inrow"><input class="fam-in fam-codein" id="fam-in" placeholder="Enter a family code" autocomplete="off" autocapitalize="characters" enterkeyhint="go" aria-label="Family code"><button class="fam-joinbtn" data-fam="join">Join</button></div></div>
       <div class="fam-status" id="fam-status" hidden><i></i></div>${FAM_HOW}`;
     const inp=el.querySelector('#fam-in');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();joinFamily(inp.value);}});
   }
@@ -2879,7 +3014,7 @@ function celebrate(why,name){
   if(why!=='preview')buzz('cele');
   const kind=state.prefs.cel==='off'?'rabbit':(state.prefs.cel||'rabbit');
   const el=document.getElementById('cele'),st=document.getElementById('cele-stage');
-  const msg=why==='proj'?[esc(name)+' done!','Every job ticked off. Archive it whenever you\'re ready.']:why==='dump'?['Brain dump cleared!','Every job ticked off. Enjoy the quiet.']:why==='preview'?['All done for today!','This is how your celebration looks.']:['All done for today!','Everything ticked off. Well done, you.'];
+  const msg=why==='proj'?[esc(name)+' done!','Every job ticked off. Archive it whenever you’re ready.']:why==='dump'?['Brain dump cleared!','Every job ticked off. Enjoy the quiet.']:why==='preview'?['All done for today!','This is how your celebration looks.']:['All done for today!','Everything ticked off. Well done, you.'];
   // when the sparkles burst and the words appear, timed to each animal
   const T={rabbit:{sp:2.74,md:2.9,sy:'58%',end:5600},bird:{sp:1.5,md:1.9,sy:'44%',end:5000},stars:{sp:.2,md:.7,sy:'44%',end:4000}}[kind]||{sp:2.74,md:2.9,sy:'58%',end:5600};
   let h=`<div class="splash" style="--c:var(--w1);width:240px;height:200px;left:6%;top:4%"></div><div class="splash" style="--c:var(--w2);width:220px;height:190px;right:4%;top:14%;transition-delay:.15s"></div><div class="splash" style="--c:var(--w3);width:200px;height:170px;left:26%;top:34%;transition-delay:.3s"></div>`;
@@ -2988,7 +3123,7 @@ function parkClean(p){
 let park=parkClean(null);
 try{const p=JSON.parse(localStorage.getItem(KEY+'-park')||'null');if(p)park=parkClean(p);}catch(e){}
 function savePark(){
-  try{localStorage.setItem(KEY+'-park',JSON.stringify(park));}catch(e){warn('Couldn\'t save on this phone – its storage may be full.');}
+  try{localStorage.setItem(KEY+'-park',JSON.stringify(park));}catch(e){warn('Couldn’t save on this phone – its storage may be full.');}
   queueNotifs();
 }
 const worry=id=>park.items.find(w=>w.id===id);
@@ -3021,7 +3156,7 @@ const dueNow=()=>parkOn()?parkedNow().filter(w=>w.nudge&&nLast(w.nudge)>(w.nDone
 // Shared and Projects are built-in tags: each remembers its own spot in the row.
 // Shared starts at the end; Projects starts first among your lists so it isn't scrolled off-screen.
 // Park it starts last in the row, where it's discreet; Shopping sits just before it.
-const SPECIAL=[[SHARED,'sharedAt',()=>SHARING,'Shared',null],[PROJ,'projAt',projOn,'Projects',0],[SHOP,'shopAt',shopOn,'Shopping',null],[PARK,'parkAt',parkOn,'Park it',null]];
+const SPECIAL=[[SHARED,'sharedAt',()=>SHARING,'Shared',null],[PROJ,'projAt',projOn,'Projects',0],[SHOP,'shopAt',shopOn,'Shopping list',null],[PARK,'parkAt',parkOn,'Park it',null]];
 const isSpecial=id=>id===SHARED||id===PROJ||id===PARK||id===SHOP;
 function listOrder(all){
   const L=state.lists.map(l=>[l.id,l.name]),P=state.prefs||{};
@@ -3052,7 +3187,7 @@ function filterBar(){
 function doorPill(){
   const on=listOrder().map(x=>x[0]),d=[];
   if(on.includes(SHOP))d.push([SHOP,'Shopping list',I.basket]);
-  if(on.includes(PARK))d.push([PARK,'Park it',I.cloud]);
+  if(on.includes(PARK))d.push([PARK,'Park it',I.mind]);
   if(!d.length)return'';
   const pdue=dueNow().length; // a quiet dot on Park it when a nudge has come round
   return `<span class="doors">${d.map(([id,n,ic])=>{const cur=ui.filter===id;
@@ -3237,9 +3372,11 @@ function calNav(){
   const c=calMode(),mid=evOn()?`<div class="mvseg" role="group" aria-label="Show on the calendar"><button data-act="mview" data-v="plan" class="${c?'':'on'}" aria-pressed="${!c}">Jobs</button><button data-act="mview" data-v="cal" class="${c?'on':''}" aria-pressed="${c}">Events</button></div>`:'';
   return `<div class="calnav"><button class="navbtn" data-act="prev" aria-label="Previous month">${I.left}</button>${mid}<button class="navbtn" data-act="next" aria-label="Next month">${I.right}</button></div>`;
 }
-function renderEvCal(head,y,m){
+function renderEvCal(head,y,m,pk){
   // v1.37.2: no list underneath any more; tapping a day opens its day card
-  view.innerHTML=head+pickBar('events')+`<div class="cal ecal"${ui.mpick?' hidden':''}>${calNav()}<div class="wk">${['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')}</div>${evCalWeeks(y,m)}</div>`;
+  // v1.73.1: no family or groups = no Events pill; an invisible stand-in keeps the calendar where the Jobs view has it
+  const pb=pickBar('events')||`<div class="fpicks fpghost" aria-hidden="true"><span class="fchip fpill">${I.cal}<span class="fl">Events</span>${CHEV}</span></div>`;
+  view.innerHTML=head+pb+(pk||'')+`<div class="cal ecal"${ui.mpick?' hidden':''}>${calNav()}<div class="wk">${['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')}</div>${evCalWeeks(y,m)}</div>`;
 }
 /* v1.37.2: the day card, slides up when a day on the Events calendar is tapped */
 function evDayList(s){
@@ -3272,15 +3409,15 @@ function row(t,o){
   if(isRep(t))chips+=`<span class="chip c-ico" title="${esc(repLabel(t))}">${I.rep}<span class="ct">${esc(repLabel(t))}</span></span>`;
   if(t.checklist&&t.checklist.length)chips+=`<span class="chip">${I.checks}<span class="ct">${t.checklist.filter(x=>x.done).length}/${t.checklist.length}</span></span>`;
   if(t.proj&&!o.inProj){const p=projOf(t.proj);if(p)chips+=`<span class="chip c-proj" style="--pc:${hex(p.color)}"><i class="pdot"></i><span class="ct">${esc(p.name)}</span></span>`;}
+  if(t.due&&!done){const late=t.due<today();chips+=`<span class="chip c-due${late?' late':''}">${I.flag}<span class="ct">${late?'Overdue, ':'By '}${esc(dayLabel(t.due))}</span></span>`;}
   if(t.list===SHARED){
-    if(t.due&&!done){const late=t.due<today();chips+=`<span class="chip c-due${late?' late':''}">${I.flag}<span class="ct">${late?'Overdue, ':'By '}${esc(dayLabel(t.due))}</span></span>`;}
     if(t.own)chips+=`<span class="chip c-own">${I.person}<span class="ct">${esc(ownerName(t))}</span></span>`;
   }
   if((!ui.filter||ui.filter===STAR)&&t.list&&listName(t.list)&&!(t.list===SHARED&&t.own))chips+=`<span class="chip c-list">${t.list===SHARED?I.people:I.list}<span class="ct">${esc(listName(t.list))}</span></span>`;
   const tail=`<button class="star${t.starred?' on':''}" data-act="star" data-id="${t.id}" aria-label="${t.starred?'Unmark as important':'Mark as important'}">${I.star}</button>`;
   return `<li class="task${done?' done':''}" data-open="${t.id}"${o.ctx&&isRep(t)?` data-occ="${o.ctx}"`:''}${o.wdrag?` data-wdrag="${t.id}"`:''}${o.drag?` data-drag="${t.id}" data-g="${o.dg?o.dg(t):(t.starred?1:0)}"`:''}>
     ${check}
-    <div class="body"><div class="title">${esc(t.title)}</div>${t.note?`<div class="note">${esc(t.note.split('\n')[0])}</div>`:''}<div class="chips">${chips}${o.back?`<button class="todump" data-act="todump" data-id="${t.id}">Back to brain dump</button>`:''}</div></div>
+    <div class="body"><div class="title">${esc(t.title)}</div>${t.note?`<div class="note">${esc(t.note.split('\n')[0])}</div>`:''}<div class="chips">${chips}${o.back?`<button class="todump" data-act="totoday" data-id="${t.id}" aria-label="Move to today">Today</button><button class="todump" data-act="todump" data-id="${t.id}" aria-label="${t.proj?'Back to the project':'Back to brain dump'}">${t.proj?'Project':'Brain dump'}</button>`:''}</div></div>
     ${tail}
   </li>`;
 }
@@ -3295,7 +3432,8 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.70.2';
+const APPV='1.80.2';
+const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
   if((state.prefs&&state.prefs.nudge)==='off')return null;
@@ -3348,6 +3486,15 @@ function fbCard(){
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 function homeMark(){try{localStorage.setItem(KEY+'-home',String(Date.now()));}catch(e){}}
+/* v1.80.2: one-off Siri tip on Brain dump (app only). A tester looked for a Siri switch in iPhone Settings, so say up front
+   there's nothing to set up. Goes for good with "Got it", or once a job has been added with Siri. */
+function siriCard(){
+  if(!(NATIVE||location.hash==='#nativeui')||ui.filter||ui.who)return'';
+  try{if(localStorage.getItem(KEY+'-siritip'))return'';}catch(e){return'';}
+  return `<section class="nudge" aria-label="Add jobs with Siri"><div class="nudge-h"><b>Add jobs hands-free</b><button class="nh-hide" data-act="siritip">Got it</button></div>
+    <p>Just say <b>“Hey Siri, add to ${esc(BRAND.short)}”</b>, then tell Siri the job. Nothing to set up. It’ll be here next time you open the app.</p></section>`;
+}
+function siriTipDone(){try{localStorage.setItem(KEY+'-siritip',String(Date.now()));}catch(e){}}
 function homeCard(){
   if(!IOS||NATIVE)return''; // the phone app keeps its own copy, so no Home Screen advice needed
   if(STANDALONE){
@@ -3361,7 +3508,7 @@ function homeCard(){
   if(m&&Date.now()-m<3*864e5)return''; // "Later" hides it for 3 days
   const n=state.tasks.length;
   return `<section class="nudge" aria-label="Add to Home Screen"><div class="nudge-h"><b>Keep your jobs safe</b><button data-act="homehide">Later</button></div>
-    <p>iPhones clear websites that aren't opened for 7 days. Add ${BRAND.short} to your Home Screen and it won't be cleared.</p>
+    <p>iPhones clear websites that aren’t opened for 7 days. Add ${BRAND.short} to your Home Screen and it won’t be cleared.</p>
     <p>${n?`<b>1.</b> Save a backup first, as the Home Screen app starts with its own empty list.<br><b>2.</b> `:'<b>1.</b> '}Tap Share <span aria-hidden="true">⎙</span>, then <b>Add to Home Screen</b>.<br><b>${n?3:2}.</b> Open ${BRAND.short} from its new icon${n?' and restore your backup':''}.</p>
     ${n?'<button class="go" data-act="homesave">Save a backup</button>':''}</section>`;
 }
@@ -3379,12 +3526,13 @@ function renderDump(){
   if(ui.filter===PARK)return renderPark();
   if(ui.filter===SHOP)return renderShop();
   const wb=whoBar();
-  const T=state.tasks.filter(t=>vis(t)&&!t.proj&&!isEv(t)&&(!ui.who||whoKey(t)===ui.who)),t0=today(); // events live on Today, Week and Month
+  const T=state.tasks.filter(t=>vis(t)&&!(t.proj&&t.done&&!isRep(t))&&!isEv(t)&&(!ui.who||whoKey(t)===ui.who)),t0=today(); // events live on Today, Week and Month
+  /* v1.72.0: project jobs show on Brain dump too (with the project's name chip), so All really is everything; finished ones stay inside their project */
   const undated=T.filter(t=>!isRep(t)&&!t.date&&!t.done).sort(byStar);
   const sched=T.filter(t=>!isRep(t)&&t.date&&!t.done&&!(t.ev&&(t.end||t.date)<t0)).sort((a,b)=>a.date.localeCompare(b.date)||byStar(a,b));
   const reps=T.filter(isRep).sort(byStar);
   const done=T.filter(t=>!isRep(t)&&t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  let h=`<header class="head"><h1>Brain dump</h1>${subLine(BRAND.slogan)}</header>${filterBar()}${wb}${icloudCard()}${homeCard()}`; /* v1.53.0: Morning sort shows on Today only, so Brain dump doesn't show the same jobs twice */
+  let h=`<header class="head"><h1>Brain dump</h1>${subLine(BRAND.slogan)}</header>${filterBar()}${wb}${icloudCard()}${homeCard()}${siriCard()}`; /* v1.53.0: Morning sort shows on Today only, so Brain dump doesn't show the same jobs twice */
   if(!undated.length&&!sched.length&&!reps.length&&!done.length){
     h+=`<div class="empty"><strong>Nothing here yet${ui.filter===STAR?' starred':ui.filter?' in '+esc(listName(ui.filter)):''}</strong>Type anything on your mind below. You can give it a day, a colour or a repeat whenever you like.</div>`;
   }
@@ -3525,7 +3673,7 @@ function renderShop(){
   const L=shopList(),buy=L.filter(t=>!t.done),got=L.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const famHas=SHARING&&state.prefs.shopShare==null&&state.tasks.some(t=>t.shop&&t.list===SHARED);
   let h=`<header class="head"><h1>Shopping list</h1>${subLine(sharePill())}${!SHARING&&ui.shareNote?`<p class="sharenote">Set up Family sharing in Settings first.</p>`:''}</header>
-  <div class="shop-sug" id="shop-sug" aria-label="Items you've bought before" hidden></div>`;
+  <div class="shop-sug" id="shop-sug" aria-label="Items you’ve bought before" hidden></div>`;
   if(famHas)h+=`<section class="nudge sfam" aria-label="Family shopping list"><div class="nudge-h"><b>Your family is sharing a shopping list</b></div>
     <p>Join it to see, add and tick the same items.${buy.length?' The items on your own list will be added to it.':''}</p>
     <div class="row"><button class="go" data-act="sjoin">Join the shared list</button><button class="go" data-act="skeep">Keep mine private</button></div></section>`;
@@ -3588,7 +3736,7 @@ function askCard(){
 function lookCard(){
   const D=dueNow(),k=D.length;if(!k)return'';
   return `<section class="nudge plook" aria-label="Ready for another look"><div class="nudge-h"><b>Ready for another look</b><span class="nudge-btns"><button data-act="plookskip">Not now</button></span></div>
-    <p>You asked for a nudge about ${k===1?'this one':'these'}. There's no rush.</p>
+    <p>You asked for a nudge about ${k===1?'this one':'these'}. There’s no rush.</p>
     <ul>${D.map(w=>`<li><button class="t" data-act="wopen" data-id="${w.id}">${esc(wFirst(w))}</button><button class="d" data-act="wjob" data-id="${w.id}">Make it a job</button><button class="d" data-act="wkeep" data-id="${w.id}">Keep parked</button><button class="d" data-act="wgo" data-id="${w.id}">Let it go</button></li>`).join('')}</ul></section>`;
 }
 function worryRow(w){
@@ -3602,7 +3750,7 @@ function renderPark(){
   if(ui.parkNew&&!worry(ui.parkNew))ui.parkNew=null;
   let h=`<header class="head"><h1>Park it</h1>${subLine(B.sub)}</header>${askCard()}${lookCard()}`;
   if(P.length)h+=`<section class="sec"><div class="sec-h"><h2>Parked</h2></div><ul class="list">${P.map(worryRow).join('')}</ul></section>`;
-  else h+=`<div class="empty" style="margin-bottom:26px"><strong>Nothing parked</strong>Some thoughts aren't jobs. Type a worry below, however it comes out, and set it aside until you're ready.</div>`;
+  else h+=`<div class="empty" style="margin-bottom:26px"><strong>Nothing parked</strong>Some thoughts aren’t jobs. Type a worry below, however it comes out, and set it aside until you’re ready.</div>`;
   if(G.length){
     h+=`<section class="sec"><div class="sec-h"><h2>Let go (${G.length})</h2><button data-act="pgone" aria-expanded="${!!ui.showGone}">${ui.showGone?'Hide':'Show'}</button></div>${ui.showGone?`<ul class="list">${G.map(w=>`<li class="worry gone"><div class="title">${esc(wFirst(w))}</div><div class="row wacts"><button class="opt" data-act="wback" data-id="${w.id}">Park again</button><button class="opt warnopt" data-act="wdel" data-id="${w.id}">Delete</button></div></li>`).join('')}</ul>`:''}</section>`;
   }
@@ -3683,7 +3831,7 @@ function saveWorry(){
   else{const w=worry(id);if(w){w.text=v;
     const n=wdraft.n;
     if(n&&n.on){const c=nudgeClean(n);
-      const bad=!n.date?'Pick a date first.':!n.time?'Pick a time first.':!c?'Check the date and time.':c.rep==='once'&&nStep(c,0)<=Date.now()?'Choose a time that\'s still to come.':'';
+      const bad=!n.date?'Pick a date first.':!n.time?'Pick a time first.':!c?'Check the date and time.':c.rep==='once'&&nStep(c,0)<=Date.now()?'Choose a time that’s still to come.':'';
       if(bad){paintWN(bad);return null;}
       const was=JSON.stringify(w.nudge||null);w.nudge=c;if(was!==JSON.stringify(c))w.nDone=Date.now();}
     else if(n&&w.nudge)w.nudge=null;
@@ -3756,12 +3904,12 @@ function openNudge(id){
   const w=worry(id);if(!w||w.gone)return;
   const n=w.nudge;nd={id,rep:n?n.rep:'once'};
   openInfo({h:'Nudge me',x:n?'Close':'Skip',
-    body:`<p class="pq">${esc(wFirst(w))}</p><p>Choose when you'd like a nudge to look at this worry again. It's up to you: you can open Park it any time.</p>
+    body:`<p class="pq">${esc(wFirst(w))}</p><p>Choose when you’d like a nudge to look at this worry again. It’s up to you: you can open Park it any time.</p>
       <div class="nrow"><div><span class="lbl">Day</span><label class="pick${n?'':' unset'}"><input type="date" class="f-date" id="n-date" aria-label="Nudge day" value="${n?n.date:''}"><span>Pick a date</span></label></div>
       <div><span class="lbl">Time</span><label class="pick${n?'':' unset'}"><input type="time" class="f-date" id="n-time" aria-label="Nudge time" value="${n?n.time:''}"><span>Pick a time</span></label></div></div>
       <span class="lbl">Repeat</span><div class="seg" id="n-rep" style="grid-template-columns:repeat(5,1fr)">${NREPS.map(r=>`<button data-iact="nrep" data-r="${r[0]}"${nd.rep===r[0]?' class="on"':''}>${r[1]}</button>`).join('')}</div>
       <div class="rep-hint" id="n-rhint">${NREP_HINT[nd.rep]}</div>
-      <div class="rep-hint" id="n-hint">${NATIVE?'You\'ll get a quiet notification that doesn\'t show the worry, and it will be waiting at the top of Park it.':'It will be waiting at the top of Park it when it\'s time.'}</div>`,
+      <div class="rep-hint" id="n-hint">${NATIVE?'You’ll get a quiet notification that doesn’t show the worry, and it will be waiting at the top of Park it.':'It will be waiting at the top of Park it when it’s time.'}</div>`,
     acts:(n?[['No nudge','nnone','ghost']]:[]).concat([['Save','nsave','save']]),
     onClose:()=>{nd=null;if(ui.parkNew===id){ui.parkNew=null;render();}}});
 }
@@ -3787,7 +3935,7 @@ is.addEventListener('click',e=>{
   else if(a==='nsave'&&nd){
     const w=worry(nd.id),d=document.getElementById('n-date').value,t=document.getElementById('n-time').value.slice(0,5),hint=document.getElementById('n-hint');
     const n=nudgeClean({date:d,time:t,rep:nd.rep});
-    const bad=!d?'Pick a date first.':!t?'Pick a time first.':!n?'Check the date and time.':n.rep==='once'&&nStep(n,0)<=Date.now()?'Choose a time that\'s still to come.':'';
+    const bad=!d?'Pick a date first.':!t?'Pick a time first.':!n?'Check the date and time.':n.rep==='once'&&nStep(n,0)<=Date.now()?'Choose a time that’s still to come.':'';
     if(bad||!w){hint.textContent=bad;hint.style.color='var(--warn)';return;}
     w.nudge=n;w.nDone=Date.now();
     closeInfo();savePark();if(LN)syncNotifs(true);render();snack('Nudge set: '+nudgeText(n));
@@ -3826,7 +3974,7 @@ function renderProject(p){
   <header class="phead" style="--pc:${c}"><h1><i></i><span>${esc(p.name)}</span><button class="pedit" data-act="pedit" aria-label="Edit project: name, colour, finish date or archive">${DOTS}</button></h1></header>
   <div class="pprog" style="--pc:${c}"><div class="pprog-t"><span>${st.total?`${st.done} of ${st.total} done`:'No jobs yet'}</span>${p.due?`<span class="pdue${late?' late':''}">By ${esc(dayLabel(p.due))}</span>`:''}</div>${st.total?`<div class="pbar"><i style="width:${st.pct}%"></i></div>`:''}</div>`;
   if(st.total&&st.done===st.total)h+=`<div class="pfin"><span><b>All done!</b>Archive it now – you can use it again any time.</span><button data-act="parchive" data-id="${p.id}">Archive</button></div>`;
-  if(!J.length)h+=`<div class="empty"><strong>Nothing in here yet</strong>Add every job this needs below. Give each one a day when you're ready and it'll show on Today and Week with this project's tag.</div>`;
+  if(!J.length)h+=`<div class="empty"><strong>Nothing in here yet</strong>Add every job this needs below. Give each one a day when you’re ready and it’ll show on Today and Week with this project’s tag.</div>`;
   h+=section('No day yet',undated,{showDay:false,inProj:true,drag:undated.length>1,split:t=>t.starred?'imp':'rest'},undated.length>1&&hintsOn()?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
   if(sched.length||reps.length)h+=`<section class="sec"><div class="sec-h"><h2>Scheduled</h2><button data-act="togsched" aria-expanded="${ui.showSched}">${ui.showSched?'Hide':'Show'}</button></div>${ui.showSched?`<ul class="list">${schedRows(sched,reps,t0,{inProj:true})}</ul>`:''}</section>`;
   if(done.length)h+=`<section class="sec"><div class="sec-h"><h2>Done (${done.length})</h2><button data-act="showdone">${ui.showDone?'Hide':'Show'}</button></div>${ui.showDone?`<ul class="list">${done.map(t=>row(t,{showDay:true,inProj:true})).join('')}</ul>`:''}</section>`;
@@ -3932,6 +4080,7 @@ function lightJobs(){const t0=today();return state.tasks.filter(t=>vis(t)&&!isRe
 function renderToday(){
   const t0=today(),dayS=ui.day,d=parse(dayS),T=state.tasks.filter(vis),isT=dayS===t0;
   const overdue=isT?T.filter(t=>!isRep(t)&&!t.ev&&t.date&&t.date<t0&&!t.done).sort((a,b)=>a.date.localeCompare(b.date)||byStar(a,b)):[];
+  ui.odIds=overdue.map(t=>t.id); // v1.75.0: what 'All to today' moves (just the jobs on screen, so filters are respected)
   const list=T.filter(t=>!isEv(t)&&occurs(t,dayS)).sort((a,b)=>(isDone(a,dayS)-isDone(b,dayS))||byTime(a,b));
   const evs=dayEvents(dayS);
   const n=list.filter(t=>isDone(t,dayS)).length,pct=list.length?Math.round(n/list.length*100):0;
@@ -3949,9 +4098,10 @@ function renderToday(){
   h+=evSection(dayS);
   // more than 3 old jobs fold to one line, so today's jobs come first
   if(overdue.length>3&&!ui.showEarlier)h+=`<button class="earlier-line" data-act="togearlier" aria-expanded="false"><b>${overdue.length} still to do from earlier</b><span>Show</span></button>`;
-  else h+=section('Still to do from earlier',overdue,{showDay:true,back:true},overdue.length>3?`<button class="earlier-btn" data-act="togearlier" aria-expanded="true">Hide</button>`:'');
+  // v1.75.0: each old job has a Today button, and 'All to today' moves them all in one go (isT only: on other days it'd be confusing)
+  else h+=section('Still to do from earlier',overdue,{showDay:true,back:true},(isT&&overdue.length>1?`<button class="earlier-btn" data-act="alltoday">All to today</button>`:'')+(overdue.length>3?`<button class="earlier-btn" data-act="togearlier" aria-expanded="true">Hide</button>`:''));
   const canMove=list.some(t=>!isRep(t)&&!isEv(t)&&!isDone(t,dayS));
-  if(list.length)h+=section(isT?'Today':'Jobs',list,{ctx:dayS,drag:true,dg:t=>`${isDone(t,dayS)?1:0}${t.starred?1:0}${t.time||''}`,split:t=>isDone(t,dayS)?null:t.time?'time':t.starred?'imp':'rest'},canMove&&hintsOn()?`<span class="count"><span class="hint">Hold a job and swipe to move to another day</span></span>`:'');
+  if(list.length)h+=section(isT?'Today':'Jobs',list,{ctx:dayS,drag:true,dg:t=>`${isDone(t,dayS)?1:0}${t.starred?1:0}${t.time||''}`,split:t=>isDone(t,dayS)?null:t.time?'time':t.starred?'imp':'rest'},canMove&&hintsOn()?`<span class="count"><span class="hint">Hold a job to move it</span></span>`:'');
   const left=isT?overdue.length+list.filter(t=>!isRep(t)&&!t.done).length:0;
   /* v1.44.7: Lighter day all day; 'Move all jobs to tomorrow' joins it from 3pm (school pickup), no box so the add bar stays the focus */
   const lite=isT&&list.length&&state.prefs.lite!=='off'&&lightJobs().length,late=left&&new Date().getHours()>=15;
@@ -3984,13 +4134,17 @@ function renderMonth(){
   const sd=parse(ui.sel);
   const list=state.tasks.filter(t=>vis(t)&&!isEv(t)&&occurs(t,ui.sel)).sort((a,b)=>(isDone(a,ui.sel)-isDone(b,ui.sel))||byTime(a,b));
   const chev='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  // v1.73.1: a subtitle row like Today and Week, so the filters sit at the same height on all three pages;
+  // 'This month' sits in that row instead of its own line, so nothing jumps when you leave this month
+  const nw=new Date(),gap=(y-nw.getFullYear())*12+m-nw.getMonth();
+  const mrel=gap===0?'This month':gap===1?'Next month':gap===-1?'Last month':gap>0?'In '+gap+' months':Math.abs(gap)+' months ago';
   const head=`<header class="mhead"><h1><button class="mtitle" data-act="mpick" aria-expanded="${ui.mpick}">${MONTHS[m]} <span>${y}</span>${chev}</button></h1>
-</header>
-  ${(y===new Date().getFullYear()&&m===new Date().getMonth())||ui.mpick?'':'<div class="backm"><button class="pill sm" data-act="thismonth">Back to this month</button></div>'}
-  ${ui.mpick?picker(y,m):''}`;
-  if(calMode())return renderEvCal(head,y,m);
+  <div class="date-row"><div class="date whead-sub">${mrel}</div>${gap===0||ui.mpick?'':'<button class="pill sm" data-act="thismonth">This month</button>'}</div>
+</header>`;
+  const pk=ui.mpick?picker(y,m):''; // v1.73.1: the picker opens under the filters, so they stay put
+  if(calMode())return renderEvCal(head,y,m,pk);
   let h=head+`
-  ${pickBar('jobs')}
+  ${pickBar('jobs')}${pk}
   <div class="cal"${ui.mpick?' hidden':''}>${calNav()}<div class="wk">${['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')}</div><div class="grid">${cells}</div></div>`;
   const title=`${DAYS[sd.getDay()]} ${sd.getDate()} ${MONTHS[sd.getMonth()]}`;
   const od=`<button class="open-day" data-act="openday">Open day</button>`;
@@ -4013,7 +4167,7 @@ function renderWeek(){
     ${thisW?'':`<button class="pill sm" data-act="wtoday">${weekRoll()?'Today':'This week'}</button>`}
     <button class="navbtn" data-act="wprev" aria-label="Previous week">${I.left}</button>
     <button class="navbtn" data-act="wnext" aria-label="Next week">${I.right}</button></div></header>${pickBar('both')}`;
-  if(hintsOn()&&state.tasks.some(t=>vis(t)&&!isEv(t)&&!isRep(t)&&t.date&&t.date>=w0&&t.date<=w6))h+=`<p class="whint">Hold a job and swipe to move to another day or week</p>`;
+  if(hintsOn()&&state.tasks.some(t=>vis(t)&&!isEv(t)&&!isRep(t)&&t.date&&t.date>=w0&&t.date<=w6))h+=`<p class="whint">Hold a job to move it up or down, or to another day or week</p>`;
   if(weekRoll()&&thisW){
     // the 6 days before today, so the full 7-day stretch (and what got ticked off) is still in reach
     const past=[];let nd=0;
@@ -4062,7 +4216,7 @@ function render(){
   {const on=ui.tab==='today'||ui.tab==='dump',k=document.getElementById('kin'); // v1.54.0: Shopping and Park it use the bottom bar too; v1.56.0: Projects too
    document.documentElement.toggleAttribute('data-kbar',on);
    const pk=ui.tab==='dump'&&ui.filter===PARK,sh=ui.tab==='dump'&&ui.filter===SHOP,pj=ui.tab==='dump'&&ui.filter===PROJ,po=pj&&ui.proj&&projOf(ui.proj);
-   if(on){k.placeholder=po?'Add a job to '+po.name+'…':pj?'New project… e.g. '+BRAND.egProject:pk?'Park a worry…':sh?'Add items… e.g. '+BRAND.shop.eg:ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+BRAND.egQuick;
+   if(on){k.placeholder=po?'Add a job to '+po.name+'…':pj?'New project… e.g. '+BRAND.egProject:pk?'Park a worry…':sh?'Add items… e.g. '+BRAND.shop.eg:ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+EG_QUICK;
      kfit();k.setAttribute('aria-label',po?'Add a job to '+po.name:pj?'New project':pk?'Park a worry':sh?'Add to your shopping list':'Add a job');}
    else if(document.activeElement===k)k.blur();}
   document.documentElement.dataset.view=ui.searching?'search':ui.tab; // v1.43.4: empty stars only where you sort (Brain dump, search)
@@ -4214,7 +4368,7 @@ function paintProjs(){
   const opts=[[null,'None','']].concat(L.map(p=>[p.id,p.name,p.color]));
   if(draft.proj&&!L.some(p=>p.id===draft.proj)){const p=projOf(draft.proj);if(p)opts.push([p.id,p.name,p.color]);}
   fProjs.innerHTML=opts.map(([id,n,c])=>`<button class="opt${(draft.proj||null)===id?' on':''}" data-proj="${id||''}" style="display:inline-flex;align-items:center;gap:7px">${id?`<i style="width:9px;height:9px;border-radius:3px;background:${hex(c)}"></i>`:''}${esc(n)}</button>`).join('');
-  projHint.textContent=draft.proj?'Choose None to move it back to your brain dump.':'Putting a job in a project moves it out of your brain dump.';
+  projHint.textContent=draft.proj?'Choose None to take it out of the project.':'It stays on your brain dump too, with the project\u2019s name on it.';
 }
 function paintCl(){
   const cl=draft.checklist||[];
@@ -4254,18 +4408,27 @@ function paint(){
   fDate.parentNode.classList.toggle('unset',!fDate.value);fTime.parentNode.classList.toggle('unset',!fTime.value);
   document.querySelector('[data-time="none"]').classList.toggle('on',!draft.time);
   document.querySelectorAll('[data-alarm]').forEach(b=>{b.disabled=!draft.time;b.classList.toggle('on',!!draft.time&&b.dataset.alarm===(draft.alarm||'none'));});
-  document.getElementById('alarm-hint').textContent=(!draft.time?'Set a time to add an alarm. ':'')+(NATIVE?'Alarms arrive as a notification, even when '+BRAND.short+' is closed. If your phone is on silent, it won\'t make a sound.':'Alarms only sound while '+BRAND.short+' is open on your screen.');
+  document.getElementById('alarm-hint').textContent=(!draft.time?'Set a time to add an alarm. ':'')+(NATIVE?'Alarms arrive as a notification, even when '+BRAND.short+' is closed. If your phone is on silent, it won’t make a sound.':'Alarms only sound while '+BRAND.short+' is open on your screen.');
   paintShareFields();paintEvent();
   fStar.classList.toggle('on',!!draft.starred);
   edSync();
 }
+const DREM={none:'None','0':'Morning of','1':'Day before','2':'2 days before','7':'1 week before'};
+const dremOf=t=>(t.dueRem!=null&&DREM[t.dueRem])?String(t.dueRem):'1'; // no choice made = the morning before, as before
 const fShareF=document.getElementById('f-sharef'),fDue=document.getElementById('f-due'),fOwn=document.getElementById('f-own');
 function paintShareFields(){
-  const on=draft.list===SHARED&&!(evOn()&&draft.ev);fShareF.hidden=!on;if(!on)return;
+  // v1.80.0: a deadline can go on any job (tester feedback); Assigned to stays for shared jobs only
+  const ev=evOn()&&!!draft.ev,sh=draft.list===SHARED;fShareF.hidden=ev;if(ev)return;
+  document.getElementById('f-ownf').hidden=!sh;
+  // v1.80.1: when the deadline reminder comes (default: the morning before)
+  const dr=dremOf(draft);document.getElementById('f-dremf').hidden=!draft.due;
+  document.querySelectorAll('[data-drem]').forEach(b=>b.classList.toggle('on',b.dataset.drem===dr));
+  document.getElementById('drem-hint').textContent=!NATIVE?'Reminders only arrive in the iPhone app.'
+    :'Arrives at your morning summary time'+(sh?', for whoever it’s assigned to.':'.');
   fDue.value=draft.due||'';fDue.parentNode.classList.toggle('unset',!draft.due);
   document.querySelector('[data-due="none"]').classList.toggle('on',!draft.due);
   document.getElementById('due-hint').textContent=draft.due
-    ?(NATIVE?'Whoever it’s assigned to gets a reminder the morning before.':'Shows on the job so everyone knows when it’s due.')
+    ?(sh?'Shows on the job so everyone knows when it’s due.':'Shows on the job so you know when it’s due.')
     :'Optional. Handy for jobs with a cut-off, like a form or a payment.';
   const me=devId(),mine=ownIsMe(draft),opts=[['','Anyone'],[me,'Me']].concat(famMembers().map(x=>[x.d,x.n]));
   if(draft.own&&!mine&&!opts.some(o=>o[0]===draft.own))opts.push([draft.own,draft.ownN||'Someone']);
@@ -4275,7 +4438,7 @@ function paintShareFields(){
     ?'Add your name in Settings › Family sharing so your family can see who a job is with.'
     :opts.length<3?'Everyone in your family shows here once they open the app. Or choose Someone else to type a name now.':'';
 }
-fDue.addEventListener('change',()=>{draft.due=fDue.value||null;paintShareFields();});
+fDue.addEventListener('change',()=>{draft.due=fDue.value||null;paintShareFields();edSync();});
 function ownAdd(){
   const inp=document.getElementById('own-in'),v=inp.value.trim().slice(0,24);if(!v)return;
   const lv=v.toLowerCase(),m=famMembers().find(x=>!isTyped(x.d)&&x.n.toLowerCase()===lv);
@@ -4382,7 +4545,9 @@ ed.addEventListener('click',e=>{
   if(e.target.closest('[data-end]')){draft.end=null;paint();return;}
   if(e.target.closest('[data-until]')){delete draft.until;paint();return;}
   const db=e.target.closest('[data-due]');
-  if(db){draft.due=null;paintShareFields();return;}
+  if(db){draft.due=null;delete draft.dueRem;paintShareFields();return;}
+  const drb=e.target.closest('button[data-drem]');
+  if(drb){if(drb.dataset.drem==='1')delete draft.dueRem;else draft.dueRem=drb.dataset.drem;paintShareFields();edSync();return;}
   if(e.target.closest('[data-grpadd]')){const a=document.getElementById('grp-add');a.hidden=!a.hidden;if(!a.hidden)grpIn.focus();return;}
   const gb=e.target.closest('button[data-grp]');
   if(gb){const g=gb.dataset.grp;if(g)draft.grp=g;else delete draft.grp;paintGroups();return;}
@@ -4495,6 +4660,7 @@ function edSync(){if(ER&&draft)ER.sync();}
   const shF=$('f-sharef');
   const duF=fieldOf('f-due'),duT=top(duF,'due',$('due-lbl'),{clr:true});duF.dataset.ek='due';
   overlay(duT,fDue);stash(duF.querySelector(':scope>.row'),$('due-hint'));
+  const drF=$('f-dremf'),drT=top(drF,'bell',$('drem-lbl'),{menu:'drem'});stash($('f-drem'),$('drem-hint'));
   const owF=fieldOf('f-own'),owT=top(owF,'who',lblOf(owF),{menu:'own'});stash($('f-own'),$('own-hint'));
   const prF=$('f-projf'),prT=top(prF,'proj',lblOf(prF),{menu:'proj'});stash($('f-projs'),$('proj-hint'));
   const coF=fieldOf('f-colors'),coT=top(coF,'col',lblOf(coF),{sv:false});coT.appendChild(moreBtn);
@@ -4530,6 +4696,7 @@ function edSync(){if(ER&&draft)ER.sync();}
     setV(liT,draft.list?onTxt('f-lists','Shared'):'None',false);
     setV(grT,draft.grp?onTxt('f-grps',draft.grp):'None',false);
     setV(duT,draft.due?dayLabel(draft.due):'No deadline',!!draft.due,$('due-hint').textContent);
+    setV(drT,DREM[dremOf(draft)],dremOf(draft)!=='none');
     setV(owT,onTxt('f-own','Anyone'),false);
     setV(prT,draft.proj?onTxt('f-projs',''):'None',false,$('f-projs').children.length?'':$('proj-hint').textContent);
     fStar.querySelector('.ssw').classList.toggle('on',!!draft.starred);fStar.setAttribute('aria-checked',String(!!draft.starred));
@@ -4543,7 +4710,7 @@ function edSync(){if(ER&&draft)ER.sync();}
 
   /* --- clearing a date or time --- */
   const CLR={time:()=>{draft.time=null;draft.alarm='none';draft.etime=null;},fin:()=>{draft.etime=null;},end:()=>{draft.end=null;},
-    until:()=>{delete draft.until;},due:()=>{draft.due=null;}};
+    until:()=>{delete draft.until;},due:()=>{draft.due=null;delete draft.dueRem;}};
 
   /* --- pop-up menus --- */
   let menuW=null,menuY=0;
@@ -4554,6 +4721,7 @@ function edSync(){if(ER&&draft)ER.sync();}
     list:()=>({btns:$('f-lists').querySelectorAll('button')}),
     grp:()=>({btns:$('f-grps').querySelectorAll('button'),foot:grHint.textContent}),
     own:()=>({btns:$('f-own').querySelectorAll('button'),foot:$('own-hint').textContent}),
+    drem:()=>({btns:$('f-drem').querySelectorAll('button'),foot:$('drem-hint').textContent}),
     proj:()=>({btns:$('f-projs').querySelectorAll('button'),foot:$('proj-hint').textContent})};
   function openMenu(t){
     closeMenu();menuY=sheet.scrollTop;const k=t.dataset.emenu,m=MENU[k]();
@@ -4642,6 +4810,8 @@ document.querySelector('.tabs').addEventListener('click',e=>{
   const b=e.target.closest('.tab');if(!b)return;if(b.dataset.tab==='dump'&&ui.tab==='dump')ui.proj=null;
   // v1.59.0: the Brain dump tab always brings Brain dump itself back from Shopping list or Park it
   if(b.dataset.tab==='dump'&&(ui.filter===SHOP||ui.filter===PARK)){ui.filter=null;ui.shareNote=false;try{localStorage.setItem(KEY+'-filter','');}catch(err){}}
+  // v1.73.2: Projects is its own page on Brain dump, so it doesn't follow you to another tab (Week would look empty)
+  if(b.dataset.tab!==ui.tab&&ui.filter===PROJ){ui.filter=null;ui.proj=null;try{localStorage.setItem(KEY+'-filter','');}catch(err){}}
   ui.searching=false;ui.tab=b.dataset.tab;if(ui.tab==='today')ui.day=today();if(ui.tab==='week')ui.week=weekHome();
   try{localStorage.setItem(KEY+'-tab',ui.tab);}catch(err){}
   window.scrollTo(0,0);render();
@@ -4677,8 +4847,11 @@ view.addEventListener('click',e=>{
     if(act==='nudgeclose'){closeNudge();return;}
     if(act==='nudgetog'){ui.nudgeOpen=!ui.nudgeOpen;render();return;}
     if(act==='togearlier'){ui.showEarlier=!ui.showEarlier;render();return;}
+    if(act==='totoday'){const t=find(a.dataset.id);if(!t)return;undoable('Moved to today',()=>{t.date=today();return 1;});return;}
+    if(act==='alltoday'){const t0=today(),L=(ui.odIds||[]).map(find).filter(Boolean);undoable(n=>`${n} moved to today`,()=>{L.forEach(t=>{t.date=t0;});return L.length;});return;}
     if(act==='todump'){const t=find(a.dataset.id);if(!t)return;undoable(t.proj?'Moved back to the project':'Moved back to your brain dump',()=>{t.date=null;t.time=null;t.alarm='none';return 1;});return;}
     if(act==='homehide'){homeMark();render();return;}
+    if(act==='siritip'){siriTipDone();render();return;}
     if(act==='homesave'){document.getElementById('bk-save').click();a.textContent='Backup saved ✓';a.disabled=true;return;}
     if(act==='homerestore'){document.getElementById('bk-load').click();return;}
     if(act==='nudgeskip'){skipNudge(a.dataset.id);return;}
@@ -4703,7 +4876,7 @@ view.addEventListener('click',e=>{
     if(act==='dtoday'){const f=ui.day>today();ui.day=today();render();anim(f?'in-r':'in-l');return;}
     if(act==='openday'){ui.day=a.dataset.date||ui.sel;ui.tab='today';window.scrollTo(0,0);render();return;}
     if(act==='who'){ui.who=a.dataset.w||null;render();return;}
-    if(act==='filter'){ui.filter=a.dataset.f||null;ui.proj=null;ui.who=null;try{localStorage.setItem(KEY+'-filter',ui.filter===PARK?'':ui.filter||'');}catch(err){}render();if(ui.filter===PARK&&!park.seen)openIntro();return;}
+    if(act==='filter'){ui.filter=a.dataset.f||null;ui.proj=null;ui.who=null;try{localStorage.setItem(KEY+'-filter',ui.filter===PARK?'':ui.filter||'');}catch(err){}render();if(ui.filter===PARK&&!park.seen)openIntro();else if(ui.filter===PROJ&&window.openExtra)openExtra('proj');else if(ui.filter===SHOP&&window.openExtra)openExtra('shop');return;}
     if(act==='parkadd'){parkAdd();return;}
     if(act==='icyes'){const f=icb.found;if(f){a.disabled=true;a.textContent='Bringing them back…';icbRestore(f.slot).then(ok=>{if(!ok)render();});}return;}
     if(act==='icno'){try{localStorage.setItem(KEY+'-icask','1');}catch(err){}render();return;}
@@ -4722,15 +4895,15 @@ view.addEventListener('click',e=>{
     if(act==='wopen'){openWorry(a.dataset.id);return;}
     if(act==='wjob'||act==='wkeep'||act==='wgo'||act==='wback'){parkAct(a.dataset.id,act.slice(1));return;}
     if(act==='wdel'){const w=worry(a.dataset.id);if(!w)return;ui.delWorry=w.id;
-      openInfo({h:'Delete this worry?',body:`<p class="pq">${esc(wFirst(w))}</p><p>Once it's deleted it's gone for good and can't be brought back.</p>`,acts:[['Cancel','close','ghost'],['Delete','wdelgo','save warn']]});return;}
-    if(act==='plookskip'){const now=Date.now();dueNow().forEach(w=>{w.nDone=now;if(w.nudge.rep==='once')w.nudge=null;});ui.parkAsk=null;savePark();render();snack('No problem. They\'ll stay parked');return;}
+      openInfo({h:'Delete this worry?',body:`<p class="pq">${esc(wFirst(w))}</p><p>Once it’s deleted it’s gone for good and can’t be brought back.</p>`,acts:[['Cancel','close','ghost'],['Delete','wdelgo','save warn']]});return;}
+    if(act==='plookskip'){const now=Date.now();dueNow().forEach(w=>{w.nDone=now;if(w.nudge.rep==='once')w.nudge=null;});ui.parkAsk=null;savePark();render();snack('No problem. They’ll stay parked');return;}
     if(act==='pgone'){ui.showGone=!ui.showGone;render();return;}
     if(act==='psupport'){openSupport();return;}
     if(act==='paskno'){ui.parkAsk=null;render();return;}
     if(act==='roll'){const t0=today(),tm=addDays(t0,1);
       undoable(n=>`Moved ${n} to tomorrow`,()=>{let n=0;state.tasks.forEach(t=>{if(vis(t)&&!isRep(t)&&!t.done&&!t.ev&&t.date&&t.date<=t0){t.date=tm;n++;}});return n;});return;}
     if(act==='fmenu'){ui.fmenu=ui.fmenu===a.dataset.m?null:a.dataset.m;render();return;}
-    if(act==='fgo'){ui.filter=a.dataset.f;ui.proj=null;ui.who=null;ui.tab='dump';window.scrollTo(0,0);render();if(ui.filter===PARK&&!park.seen)openIntro();return;}
+    if(act==='fgo'){ui.filter=a.dataset.f;ui.proj=null;ui.who=null;ui.tab='dump';window.scrollTo(0,0);render();if(ui.filter===PARK&&!park.seen)openIntro();else if(ui.filter===PROJ&&window.openExtra)openExtra('proj');else if(ui.filter===SHOP&&window.openExtra)openExtra('shop');return;}
     if(act==='lighter'){const tm=addDays(today(),1),L=lightJobs();
       undoable(n=>`Lighter day: ${n} moved to tomorrow`,()=>{L.forEach(t=>{t.date=tm;});return L.length;});return;}
     if(act==='wprev'||act==='wnext'){shiftWeek(act==='wnext'?1:-1);return;}
@@ -4908,6 +5081,32 @@ function wdMove(){
   s.g.style.transform=`translate(${s.cx-s.ox}px,${s.cy-s.oy}px)`;
   const hit=document.elementFromPoint(Math.min(Math.max(s.cx,40),window.innerWidth-40),s.cy),sec=hit&&hit.closest('.wday[data-wdate]');
   if(sec!==s.over){if(s.over)s.over.classList.remove('wover');s.over=sec||null;if(sec)sec.classList.add('wover');}
+  wdSpot(s);
+}
+/* v1.77.0: where in the day the job would land - a thin line between jobs, so you can reorder within a day as well as move to another */
+function wdSpot(s){
+  const R=s.over?[...s.over.querySelectorAll('ul.list:not(.evlist) > .task')].filter(x=>x!==s.el&&!x.classList.contains('wsrc')):[];
+  // rows below an open gap sit lower by the gap, so measure them as if it were closed (stops the gap jumping about)
+  const m=s.mark&&s.mark.classList.contains('wib')?R.indexOf(s.mark):-1,G=s.gap||0;
+  let k=R.findIndex((x,i)=>{const r=x.getBoundingClientRect();return s.cy<r.top+r.height/2-(m>=0&&i>=m?G:0);});if(k<0)k=R.length;
+  s.at=s.over?{k,ids:R.map(x=>x.dataset.wdrag||x.dataset.open)}:null;
+  const nm=R.length?(k<R.length?R[k]:R[R.length-1]):null,nc=k<R.length?'wib':'wia';
+  if(nm===s.mark&&nm&&nm.classList.contains(nc))return;
+  if(s.mark){s.mark.classList.remove('wib','wia');s.mark.style.removeProperty('--wgap');}
+  s.mark=nm;if(!nm)return;
+  s.gap=s.gap||Math.round(s.el.getBoundingClientRect().height)||52;
+  nm.style.setProperty('--wgap',s.gap+'px');nm.classList.add(nc);
+}
+// the same groups as on Today (done, starred, time), so the new spot sticks after the list is sorted again
+function wdPlace(t,d,at){
+  if(!at)return false;
+  const L=at.ids.map(find).filter(Boolean),g=x=>`${isDone(x,d)?1:0}${x.starred?1:0}${x.time||''}`,gt=g(t);
+  const k=Math.min(at.k,L.length),p=L[k-1]&&g(L[k-1])===gt?L[k-1]:null,n=L[k]&&g(L[k])===gt?L[k]:null;
+  const was=t.ord;
+  if(p&&n){if(ko(p)<ko(n))t.ord=(ko(p)+ko(n))/2;else{const G=L.filter(x=>g(x)===gt);G.splice(G.indexOf(n),0,t);const b=Math.min(...G.map(ko));G.forEach((x,i)=>x.ord=b+i);}}
+  else if(p)t.ord=ko(p)+1;
+  else if(n)t.ord=ko(n)-1;
+  return t.ord!==was;
 }
 function wdTick(){
   const s=wd;if(!s||!s.on)return;
@@ -4931,12 +5130,13 @@ function wdTick(){
 }
 function wdEnd(commit){
   const s=wd;if(!s)return;clearTimeout(s.timer);wd=null;if(!s.on)return;
-  s.g.remove();s.edges.forEach(e=>e.remove());if(s.held)s.el.remove();if(s.over)s.over.classList.remove('wover');
+  s.g.remove();s.edges.forEach(e=>e.remove());if(s.held)s.el.remove();if(s.over)s.over.classList.remove('wover');if(s.mark){s.mark.classList.remove('wib','wia');s.mark.style.removeProperty('--wgap');}
   document.body.classList.remove('is-dragging');
   const eat=ev=>{ev.stopPropagation();ev.preventDefault();};
   window.addEventListener('click',eat,true);setTimeout(()=>window.removeEventListener('click',eat,true),350);
   const d=commit&&s.over?s.over.dataset.wdate:null,t=find(s.id);
-  if(d&&t&&t.date!==d){undoable('Moved to '+dayLabel(d),()=>{t.date=d;return 1;});return;}
+  if(d&&t&&t.date!==d){undoable('Moved to '+dayLabel(d),()=>{t.date=d;wdPlace(t,d,s.at);return 1;});return;}
+  if(d&&t&&wdPlace(t,d,s.at)){save();render();return;} // v1.77.0: same day, new spot
   render();
 }
 window.addEventListener('pointermove',e=>{
@@ -5036,19 +5236,19 @@ const GREETS={
   // v1.51.1: rewritten in a gently witty, very British voice (understatement, tea, cracking on), each style kept to its own tone
   gentle:{name:'Gentle',
     pick:[(n,j)=>`Good morning. ${n} ${j} today, but no rush. The kettle comes first, as is tradition ☕`,
-          (n,j)=>`Morning! ${n} ${j} on the list. Have a look when you're ready, no pressure whatsoever 😊`,
+          (n,j)=>`Morning! ${n} ${j} on the list. Have a look when you’re ready, no pressure whatsoever 😊`,
           (n,j)=>`Good morning. ${n} ${j} today. One at a time is perfectly respectable 🙂`,
-          (n,j,one)=>`Morning! ${n} ${j} ${one?'is':'are'} waiting very patiently. ${one?"It'll":"They'll"} keep until you've had your tea 🫖`,
+          (n,j,one)=>`Morning! ${n} ${j} ${one?'is':'are'} waiting very patiently. ${one?"It’ll":"They’ll"} keep until you’ve had your tea 🫖`,
           (n,j)=>`Good morning. ${n} ${j} today. Start with whichever looks least bothersome 🙂`,
           (n,j)=>`Morning! ${n} ${j} today. Whatever you get through is more than enough 💛`,
-          (n,j)=>`Good morning. ${n} ${j} on the list. Deep breath first, then we'll see how we go 😊`],
+          (n,j)=>`Good morning. ${n} ${j} on the list. Deep breath first, then we’ll see how we go 😊`],
     none:'Good morning. Nothing on the list today. Quite right too ☺️'},
   cheerful:{name:'Cheerful',
-    pick:[(n,j)=>`Morning! ${n} ${j} today. Tick off one and we'll call it a cracking start 💪🏻`,
-          (n,j)=>`Rise and shine (or at least rise)! ${n} ${j} lined up. Let's crack on 🤗`,
-          (n,j)=>`Morning! ${n} ${j} today. Mustn't grumble, you've absolutely got this 💪🏻`,
-          (n,j,one)=>`Good morning! ${n} ${j} lined up. ${one?'Shall we tick it off before the tea goes cold?':"Which one's getting ticked before the tea goes cold?"} ✅`,
-          (n,j)=>`Hello, new day! ${n} ${j} on the list. Let's make a thoroughly respectable dent 🤗`,
+    pick:[(n,j)=>`Morning! ${n} ${j} today. Tick off one and we’ll call it a cracking start 💪🏻`,
+          (n,j)=>`Rise and shine (or at least rise)! ${n} ${j} lined up. Let’s crack on 🤗`,
+          (n,j)=>`Morning! ${n} ${j} today. Mustn’t grumble, you’ve absolutely got this 💪🏻`,
+          (n,j,one)=>`Good morning! ${n} ${j} lined up. ${one?'Shall we tick it off before the tea goes cold?':"Which one’s getting ticked before the tea goes cold?"} ✅`,
+          (n,j)=>`Hello, new day! ${n} ${j} on the list. Let’s make a thoroughly respectable dent 🤗`,
           (n,j)=>`Morning! ${n} ${j} today. Cuppa first, obviously. Then off we go ☕`,
           (n,j)=>`Good morning! ${n} ${j} waiting. Future you will be terribly pleased 🥳`],
     none:'Morning! A clear list today. Absolutely smashing 🎉'},
@@ -5057,8 +5257,8 @@ const GREETS={
           (n,j)=>`Good morning. ${n} ${j}. You know the drill 😎`,
           (n,j)=>`Morning. ${n} ${j}. Best get on 👍`,
           (n,j,one)=>`Good morning. ${n} ${j} today. ${one?'Just the one. Lovely':'Start with one'} 👊`,
-          (n,j,one)=>`Morning. ${n} ${j} on the list. Won't do ${one?'itself':'themselves'}, sadly ✅`,
-          (n,j)=>`${n} ${j} today. You've handled worse, and in the rain 😎`,
+          (n,j,one)=>`Morning. ${n} ${j} on the list. Won’t do ${one?'itself':'themselves'}, sadly ✅`,
+          (n,j)=>`${n} ${j} today. You’ve handled worse, and in the rain 😎`,
           (n,j)=>`Morning. ${n} ${j}. Sooner started, sooner the kettle 👍`],
     none:'Morning. No jobs today. Carry on 👍'}
 };
@@ -5138,16 +5338,18 @@ function planNotifs(){
       const k=nIdx(w.nudge,now);
       for(let j=k<0?0:1;j<(w.nudge.rep==='once'?1:PARK_MAX+1);j++){const at=nStep(w.nudge,Math.max(k,0)+j);if(at>now+30000)times.add(Math.floor(at/60000)*60000);}
     }
-    [...times].sort((a,b)=>a-b).slice(0,PARK_MAX).forEach((at,i)=>other.push({id:PARK_ID+i,title:'',body:'You asked for a nudge about a parked worry. Have a look when you\'re ready.',sound:'default',schedule:{at:new Date(at),allowWhileIdle:true},extra:{kind:'park'}}));
+    [...times].sort((a,b)=>a-b).slice(0,PARK_MAX).forEach((at,i)=>other.push({id:PARK_ID+i,title:'',body:'You asked for a nudge about a parked worry. Have a look when you’re ready.',sound:'default',schedule:{at:new Date(at),allowWhileIdle:true},extra:{kind:'park'}}));
   }
-  // shared jobs with a deadline: a reminder the morning before, for whoever is doing it (or everyone if it's anyone's)
-  if(SHARING){
+  // jobs with a deadline: a reminder on the morning chosen (default the day before). Own jobs: you. Shared jobs: whoever is doing it (or everyone if it's anyone's)
+  {
     const[h,m]=morningTime().split(':').map(Number);let k=0;
     for(const t of state.tasks){
-      if(t.list!==SHARED||!t.due||t.done||isRep(t)||(t.own&&!ownIsMe(t))||k>=DUE_MAX)continue;
-      const day=addDays(t.due,-1),at=parse(day);at.setHours(h,m,0,0);
+      if(!t.due||t.done||isRep(t)||k>=DUE_MAX)continue;
+      if(t.list===SHARED&&(!SHARING||(t.own&&!ownIsMe(t))))continue;
+      const dr=dremOf(t);if(dr==='none')continue;const n=+dr;
+      const day=addDays(t.due,-n),at=parse(day);at.setHours(h,m,0,0);
       if(at.getTime()<=now+30000)continue;
-      other.push({id:DUE_ID+k,title:t.title,body:'Deadline tomorrow, '+absDay(t.due),sound:'default',actionTypeId:'job',schedule:{at:new Date(at.getTime()+90000),allowWhileIdle:true},extra:{kind:'due',id:t.id,day:t.due}});k++;
+      other.push({id:DUE_ID+k,title:t.title,body:(n===0?'Deadline today, ':n===1?'Deadline tomorrow, ':n===7?'Deadline in a week, ':'Deadline in '+n+' days, ')+absDay(t.due),sound:'default',actionTypeId:'job',schedule:{at:new Date(at.getTime()+90000),allowWhileIdle:true},extra:{kind:'due',id:t.id,day:t.due}});k++;
     }
   }
   // job and event reminders, up to ALARM_DAYS ahead
@@ -5237,7 +5439,7 @@ if(LN){
     if(x.kind==='bdump'){ui.searching=false;ui.tab='dump';ui.proj=null;render();return;}
     if(x.kind==='keep'){ui.searching=false;ui.tab='today';ui.day=today();render();return;} // v1.46.0 top-up nudge: opening the app re-plans everything
     if(x.kind==='park'){ui.searching=false;ui.tab='dump';if(parkOn())goPark();else render();return;}
-    if(x.kind==='due'){ui.searching=false;ui.tab='dump';ui.proj=null;ui.filter=SHARED;window.scrollTo(0,0);render();return;}
+    if(x.kind==='due'){const dt=find(x.id);ui.searching=false;ui.tab='dump';ui.proj=null;ui.filter=(!dt||dt.list===SHARED)?SHARED:null;window.scrollTo(0,0);render();return;}
     if(x.day){ui.searching=false;ui.tab='today';ui.day=x.day;render();}
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNotifs(true);});
@@ -5255,6 +5457,7 @@ async function takeWidgetTicks(){
   try{
     const r=await WB.takeTicks(),L=JSON.parse((r&&r.ticks)||'[]');let n=0;
     L.sort((a,b)=>(a.at||0)-(b.at||0)).forEach(k=>{
+      if(k.at)trialMark(ymd(new Date(k.at*1000)));
       const t=find(k.id);if(!t||!k.d||isDone(t,k.d)===!!k.done)return;
       if(isRep(t)){t.completions=t.completions||{};if(k.done)t.completions[k.d]=true;else delete t.completions[k.d];}
       else{t.done=!!k.done;t.doneAt=t.done?Date.now():null;}
@@ -5271,6 +5474,8 @@ async function takeSiriAdds(){
   if(!WB||!WB.takeAdds)return;
   try{
     const r=await WB.takeAdds(),L=JSON.parse((r&&r.adds)||'[]');
+    L.forEach(k=>{if(k.at)trialMark(ymd(new Date(k.at*1000)));});
+    if(L.some(k=>k.src!=='share'))siriTipDone();
     if(L.length)addSpoken(L.sort((a,b)=>(a.at||0)-(b.at||0)),L.every(k=>k.src==='share')?'':'Siri');
   }catch(e){}
 }
@@ -5340,7 +5545,7 @@ function widgetData(){
     dump:live.filter(undatedJob).length,
     late:live.filter(t=>!isRep(t)&&!t.ev&&t.date&&t.date<t0&&!t.done).length,
     shop:shopOn(), // v1.47.0: the Share sheet only offers Shopping when it's switched on
-    theme:{accent:pal.accent,bg:pal.bg,ink:pal.ink||'',muted:pal.muted||'',line:pal.line||'',w:pal.w,wash:pal.wash,mode:P.mode||'auto',font:P.font||'sfround'}};
+    theme:{accent:pal.accent,bg:pal.bg,ink:pal.ink||'',muted:pal.muted||'',line:pal.line||'',w:pal.w,wash:pal.wash,mode:P.mode||'light',font:P.font||'sfround'}};
 }
 async function widgetSync(){
   if(!WB)return;
@@ -5417,7 +5622,7 @@ Object.assign(SI,{bulb:SICO('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0
   book:SICO('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>')});
 const segV=id=>{const b=document.querySelector('#'+id+' button.on');return b?b.textContent.trim():'';};
 const SROWS=[
-  ['Feedback',[{k:'fb',l:'Tell us what you think',f:'Feedback',ic:'chat'}]],
+  ['Feedback',[{k:'fb',l:'Tell us what you think',f:'Feedback',ic:'chat',subf:trialLine}]],
   ['General',[
     {k:'start',l:'Open app on',f:'Open app on',ic:'home',v:()=>segV('s-start'),quiet:1},
     {k:'wk',l:'Week view',f:'Week view',ic:'week',v:()=>segV('s-wk'),quiet:1},
@@ -5443,10 +5648,11 @@ const SROWS=[
     {k:'morn',l:'Morning summary',f:'Morning summary',ic:'bell',v:()=>morningOn()?fmtTime(morningTime()):'Off'},
     {k:'bdr',l:'Brain dump reminder',f:'Brain dump reminder',ic:'brain',v:()=>bdrMode()==='off'?'Off':fmtTime(bdrTime()||'21:00')}]],
   ['Help & about',[
-    {k:'about',l:'About '+BRAND.short+' & support',ic:'heart',click:'ab-open'},
+    {k:'wl',l:'Show the welcome screens',ic:'hello',click:'wl-replay'}, // v1.77.3: tutorials in the order a new user meets them
     {k:'how',l:'Show me how it works',ic:'play',click:'ht-replay'},
     {k:'shhow',l:'How sharing works',ic:'people',click:'sh-replay'},
-    {k:'wl',l:'Show the welcome screens',ic:'hello',click:'wl-replay'}]]];
+    {k:'exhow',l:'Projects, Shopping list & Park it',ic:'list',click:'ex-replay'},
+    {k:'about',l:'About '+BRAND.short+' & support',ic:'heart',click:'ab-open'}]]]; // v1.77.5: About last, after the tutorials
 const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
 (function(){
   const sh=st.querySelector('.sheet'),F=[...sh.children].filter(x=>x.classList.contains('field'));
@@ -5458,7 +5664,7 @@ const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
     if(r.quiet&&r.el)r.el.querySelectorAll(':scope>.rep-hint').forEach(h=>h.classList.add('pg-dup'));}));
   const main=document.createElement('div');main.id='st-main';
   main.innerHTML=`<p class="st-lead">Make ${esc(BRAND.short)} work for you.</p>`+SROWS.map(([g,R])=>`<section class="sgp" data-sg="${esc(g)}"><h3>${esc(g)}</h3><div class="scard">`+R.map(r=>
-    `<div class="setrow${r.click?' link':''}" data-srow="${r.k}"${r.sw?'':' role="button" tabindex="0"'}><span class="sic">${SI[r.ic]}</span><span class="stx"><span class="sl">${esc(r.l)}</span>${r.sub?`<span class="ssub">${esc(r.sub)}</span>`:''}</span>`
+    `<div class="setrow${r.click?' link':''}" data-srow="${r.k}"${r.sw?'':' role="button" tabindex="0"'}><span class="sic">${SI[r.ic]}</span><span class="stx"><span class="sl">${esc(r.l)}</span>${r.sub?`<span class="ssub">${esc(r.sub)}</span>`:r.subf?'<span class="ssub" hidden></span>':''}</span>`
     +(r.sw?`<button class="ssw" role="switch" aria-checked="false" aria-label="${esc(r.l)}" data-ssw="${r.sw}"><i></i></button>`:`${r.v?'<span class="sv"></span>':''}<i class="schev" aria-hidden="true"></i>`)+`</div>`).join('')+`</div></section>`).join('');
   const top=sh.querySelector('.sheet-top');
   top.insertAdjacentHTML('afterend','<button class="st-back" id="st-back" hidden><i aria-hidden="true"></i>Settings</button>');
@@ -5479,7 +5685,15 @@ const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
     seg.classList.add('pg-src');sync();row._sync=sync;return row;};
   const timeRow=(input,label)=>{const r=mk(`<div class="setrow pg-time"><span class="stx"><span class="sl">${esc(label)}</span></span></div>`);r.appendChild(input);return r;};
   const grouped=k=>{const r=SROW[k];if(r&&r.el)r.el.classList.add('pg-g');return r&&r.el;};
-  ['start','wk','tidy','cel','mode','ts','sp','bh','morn','bdr','bk','siri','theme'].forEach(grouped);
+  ['start','wk','tidy','cel','mode','ts','sp','bh','morn','bdr','bk','siri','theme','fam','lists','fb'].forEach(grouped);
+  /* v1.79.1: Lists - the lists in one white card, then 'Add a list' as its own row with a round Add button */
+  const sl=$('s-lists');
+  if(sl){sl.classList.add('pg-card','lst-card');const nl=$('sl-in').parentElement;
+    nl.classList.remove('newlist');nl.classList.add('setrow','fam-inrow');$('sl-in').className='fam-in';$('sl-add').className='fam-joinbtn';$('sl-add').textContent='Add';
+    const c=card(nl);sl.after(mk('<span class="pg-h">Add a list</span>'));sl.nextElementSibling.after(c);}
+  /* v1.79.1: Feedback - the question as a heading, then pills; the extra questions as white boxes */
+  const fq=$('fb-recommend');if(fq){fq.classList.add('pg-h','pg-first');}
+  const fn=$('fb-name');if(fn){const c=card();fn.before(c);c.appendChild(fn);fn.className='fam-in fb-namein';c.classList.add('fb-namecard');const r=mk('<div class="setrow fam-inrow"></div>');c.appendChild(r);r.appendChild(fn);}
 
   /* Morning summary */
   const mf=$('morn-field');
@@ -5536,7 +5750,7 @@ function stPage(k){
   document.getElementById('st-back').hidden=!r;h.textContent=r?r.l:'Settings';
   if(r){if(r.intro)r.el.insertAdjacentHTML('beforebegin',`<p class="pg-intro">${esc(r.intro)}</p>`);
     // a simple choice becomes an iPhone-style list with a tick
-    r.el.querySelectorAll(':scope>.seg,:scope>div>.seg').forEach(x=>{if(x.id==='fb-rec')return;x.classList.add('vlist');
+    r.el.querySelectorAll(':scope>.seg,:scope>div>.seg').forEach(x=>{x.classList.add('vlist');
       // v1.52.1: pills for pick-one choices (not the Theme list, which holds the colour choices); two or three to a row, one if any name is long
       if(!x.classList.contains('pg-src')){const B=[...x.querySelectorAll(':scope>button')],long=B.some(b=>b.textContent.trim().length>12);
         x.classList.add('pills');x.style.gridTemplateColumns='repeat('+(long?1:(B.length===3&&B.every(b=>b.textContent.trim().length<=11))?3:2)+',minmax(0,1fr))';}});}
@@ -5555,6 +5769,7 @@ function sgSync(){placeOpts();
   SROWS.forEach(([,R])=>R.forEach(r=>{const row=st.querySelector(`[data-srow="${r.k}"]`);if(!row)return;
     row.hidden=r.show?!r.show():!!(r.el&&r.el.hidden);
     if(r.v){const v=row.querySelector('.sv');if(v)v.textContent=r.v()||'';}
+    if(r.subf){const x=row.querySelector('.ssub'),t=r.subf()||'';if(x){x.textContent=t;x.hidden=!t;}}
     if(r.sw){const on=segV(r.sw==='nudge'?'s-nudge':'s-lite')==='On',b=row.querySelector('.ssw');b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));}}));
   st.querySelectorAll('.sgp').forEach(g=>{g.hidden=[...g.querySelectorAll('.setrow')].every(x=>x.hidden);});
 }
@@ -5582,11 +5797,11 @@ function renderOpts(){
 document.getElementById('s-fonts').innerHTML=FONTS.map(f=>`<button class="font" data-font="${f.id}"><span class="aa" style="font-family:${(f.head||f.body).replace(/"/g,'&quot;')};font-size:${Math.round(26*f.hs)}px">Aa</span><span class="nm" style="font-family:${f.body.replace(/"/g,'&quot;')}">${f.name}<small>${f.desc}</small></span></button>`).join('');
 function paintSLists(){
   const L=listOrder(true),on=projOn(),pk=parkOn(),so=shopOn();
-  const end=id=>id===SHOP?`<button class="pswitch${so?' on':''}" role="switch" aria-checked="${so}" aria-label="Show Shopping tag" data-shops="${so?'off':'on'}"><i></i></button>`
+  const end=id=>id===SHOP?`<button class="pswitch${so?' on':''}" role="switch" aria-checked="${so}" aria-label="Show Shopping list" data-shops="${so?'off':'on'}"><i></i></button>`
     :id===PARK?`<button class="pswitch${pk?' on':''}" role="switch" aria-checked="${pk}" aria-label="Show Park it tag" data-parks="${pk?'off':'on'}"><i></i></button>`
     :id===PROJ?`<button class="pswitch${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Show Projects tag" data-projs="${on?'off':'on'}"><i></i></button>`
     :isSpecial(id)?'<span class="fixed">Built in</span>':`<button data-dellist="${id}">Delete</button>`;
-  const hint={[PROJ]:'Lists with dates, subtasks and progress bars. Ideal for bigger jobs, e.g. prepping for a trip or a renovation project.',[SHARED]:'Invite or manage family in Family sharing.',[PARK]:BRAND.park.listHint,[SHOP]:BRAND.shop.hint};
+  const hint={[PROJ]:'Break a big job into small steps, with dates and a progress bar, e.g. a birthday party, a house move or a camping trip.',[SHARED]:'Invite or manage family in Family sharing.',[PARK]:BRAND.park.listHint,[SHOP]:BRAND.shop.hint};
   document.getElementById('s-lists').innerHTML=L.map(([id,n])=>`<div class="lrow${(id===PROJ&&!on)||(id===PARK&&!pk)||(id===SHOP&&!so)?' off':''}" data-lid="${id}">${L.length>1?`<span class="grip" aria-hidden="true">${GRIP}</span>`:''}<span>${esc(n)}${hint[id]?`<small class="lhint">${hint[id]}</small>`:''}</span>${end(id)}</div>`).join('')
     +(SHARING?'':`<div class="lrow off"><span>Shared<small class="lhint">Shows here once you create or join a family in Family sharing. Moving from another phone? Enter the same family code.</small></span><span class="fixed">Built in</span></div>`);
 }
@@ -5629,7 +5844,7 @@ function paintSettings(){
   document.querySelectorAll('[data-pal]').forEach(b=>b.classList.toggle('on',b.dataset.pal===P.palette));
   document.querySelectorAll('[data-sharp]').forEach(b=>b.classList.toggle('on',b.dataset.sharp===P.sharp));
   document.querySelectorAll('[data-font]').forEach(b=>b.classList.toggle('on',b.dataset.font===P.font));
-  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===P.mode));
+  document.querySelectorAll('#s-mode [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===(P.mode||'light'))); // v1.77.6: no choice saved = Light, same as the app and widget
   document.querySelectorAll('[data-ts]').forEach(b=>b.classList.toggle('on',b.dataset.ts===(P.ts||'m')));
   {const h=document.getElementById('ts-hint');if(h)h.hidden=!NATIVE;}
   document.querySelectorAll('[data-tidy]').forEach(b=>b.classList.toggle('on',b.dataset.tidy===(P.tidy||'off')));
@@ -5678,9 +5893,25 @@ document.getElementById('fb-send').addEventListener('click',async()=>{
   try{const {fs,db}=await fbLoad();await fs.addDoc(fs.collection(db,'feedback'),data);
     fbRec='';fbQuick();sk.value='';ch.value='';ad.value='';document.querySelectorAll('[data-rec]').forEach(x=>x.classList.remove('on'));
     fbMark('sent');fbStatus('ok','Thank you! Your feedback has been sent.');render();}
-  catch(e){fbStatus('err','Couldn\'t send right now. Check your internet connection and try again.');}
+  catch(e){fbStatus('err','Couldn’t send right now. Check your internet connection and try again.');}
   btn.disabled=false;
 });
+/* v1.78.1: the Settings arrow works like the main pages' one: scroll down a little for a down arrow (tap: the end),
+   scroll up for an up arrow (tap: back to the top); it fades a couple of seconds after you stop */
+(function(){
+  const J=document.getElementById('sjump'),sh=st.querySelector('.sheet');if(!J||!sh)return;
+  let last=0,acc=0,dir='',idle=null,jumping=false;
+  const sync=()=>{const y=sh.scrollTop,max=sh.scrollHeight-sh.clientHeight;let m='';
+    if(max>80&&dir){if(dir==='up'&&y>30)m='top';else if(dir==='down'&&max-y>30)m='end';}
+    if(m)J.dataset.dir=m==='top'?'up':'down';J.dataset.mode=m;J.setAttribute('aria-label',m==='end'?'Go to the end':'Back to top');};
+  sh.addEventListener('scroll',()=>{const y=sh.scrollTop,dy=y-last;last=y;if(jumping)return;
+    if(dy&&Math.sign(dy)!==Math.sign(acc))acc=0;acc+=dy;if(Math.abs(acc)>8)dir=acc>0?'down':'up';
+    sync();clearTimeout(idle);idle=setTimeout(()=>{dir='';sync();},2200);},{passive:true});
+  J.addEventListener('pointerdown',e=>e.preventDefault());
+  J.addEventListener('click',()=>{const m=J.dataset.mode;if(!m)return;jumping=true;
+    sh.scrollTo({top:m==='top'?0:sh.scrollHeight,behavior:'smooth'});dir='';sync();
+    setTimeout(()=>{jumping=false;last=sh.scrollTop;},700);});
+})();
 function closeSettings(){st.classList.remove('open');st.setAttribute('aria-hidden','true');}
 st.addEventListener('click',e=>{
   const b=e.target.closest('[data-sact],button[data-pal],button[data-washv],button[data-sharp],button[data-sty],button[data-font],button[data-mode],button[data-ts],button[data-spc],button[data-tidy],button[data-cel],button[data-nudge],button[data-lite],button[data-bkpark],button[data-evon],button[data-morn],button[data-mstyle],button[data-mjobs],button[data-bdr],button[data-projs],button[data-parks],button[data-shops],button[data-icb],button[data-wkv],button[data-start]');if(!b)return;
@@ -5724,32 +5955,47 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!=
    Shown once on first open for new users; wording lives in BRAND.welcome. Replay from Settings › Help. */
 {
 const wl=document.getElementById('welcome'),WK=KEY+'-welcomed',HK=KEY+'-howto';
-const SETS={welcome:BRAND.welcome,howto:BRAND.howto||[],share:BRAND.sharehow||[]};
-let set='welcome',W=SETS.welcome,wi=0,chain=false;
+const SETS={welcome:BRAND.welcome,howto:BRAND.howto||[],share:BRAND.sharehow||[],extras:BRAND.extras||[]};
+let set='welcome',W=SETS.welcome,wi=0,chain=false,single=false;
 const art=i=>{const a=W[i].art;
   if(set==='share'){
     if(a.kind==='create')return `<div class="wl-art"><div class="hd">Family sharing</div><div class="fc">${esc(a.code)}</div><div class="fb"><i class="on">Send code</i><i>Leave family</i></div></div>`;
+    // v1.74.0: the job page's List menu with Shared picked
+    if(a.kind==='list')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="er"><span>List</span><b>${I.people}Shared</b></div><div class="ml"><i>None</i><i class="on">${I.people}Shared<s></s></i></div></div>`;
+    // v1.74.1: Assigned to, picked from the same kind of menu
+    if(a.kind==='own')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="er"><span>Assigned to</span><b>${esc(a.who)}</b></div><div class="ml"><i>Me</i><i class="on">${esc(a.who)}<s></s></i></div></div>`;
     if(a.kind==='join')return `<div class="wl-art"><div class="hd">On their phone</div><div class="fp">Settings › Family sharing</div><div class="fb"><i class="fj">${esc(a.code)}</i><i class="on">Join</i></div></div>`;
     return `<div class="wl-art"><div class="tags"><i>All</i><i class="on">${I.people}Shared</i><i>Home</i></div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;}
+  if(set==='extras'){ // v1.76.0
+    if(a.kind==='proj')return `<div class="wl-art"><div class="pj"><b>${I.folder}${esc(a.name)}</b><span>${esc(a.of)}</span></div><div class="pb"><i style="width:33%"></i></div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.steps.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;
+    if(a.kind==='shop')return `<div class="wl-art"><div class="pj"><b>${I.basket}Shopping list</b><span class="sw"><i></i></span></div>${a.groups.map(([g,L])=>`<div class="ag">${esc(g)}</div><ul>${L.map(([n,q])=>`<li><span class="ck"></span>${esc(n)}${q?`<span class="qty">×${esc(q)}</span>`:''}</li>`).join('')}</ul>`).join('')}</div>`;
+    return `<div class="wl-art"><div class="pj"><b>${I.mind}Park it</b></div><div class="wy">${esc(a.worry)}</div><div class="er"><span>Nudge me</span><b>${esc(a.nudge)}</b></div><div class="mj">Make it a job${I.right}</div></div>`;}
   if(set==='howto'){
     if(a.kind==='add')return `<div class="wl-art"><div class="q"><span>${esc(a.type)}</span><span class="cur"></span><b>+</b></div><ul>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j[0])}${j[1]?`<span class="tm">${esc(j[1])}</span>`:'<span class="tag">No day yet</span>'}</li>`).join('')}</ul></div>`;
-    if(a.kind==='day')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="opts"><i>Today</i><i class="on">Tomorrow</i><i>Pick a date</i></div></div>`;
+    if(a.kind==='day')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="dl">Day</div><div class="opts"><i>Today</i><i class="on">Tomorrow</i><i>Pick a date</i><i>No day</i></div></div>`;
     if(a.kind==='tick')return `<div class="wl-art"><div class="hd">Today</div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul><div class="sn">Done ✓<b>Undo</b></div></div>`;
     return `<div class="wl-art"><div class="hd">Today</div><ul>${a.jobs.map((j,k)=>`<li class="${k===1?'lift':''}"><span class="ck"></span>${esc(j)}${k===1?`<span class="gp">${GRIP}</span>`:''}</li>`).join('')}</ul><span class="lt">${I.leaf}Lighter day</span></div>`;}
   if(i===0)return `<div class="wl-art"><div class="q"><span>${esc(a.type)}</span><span class="cur"></span><b>+</b></div><ul>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}<span class="tag">No day yet</span></li>`).join('')}</ul></div>`;
-  if(i===1)return `<div class="wl-art"><div class="hd">Sort 3 jobs</div><ul>${a.jobs.map(j=>`<li>${esc(j)}<span class="db"><i>Today</i><i>Tomorrow</i></span></li>`).join('')}</ul></div>`;
+  // v1.74.0: each job shows Today / Tomorrow / No day, one picked on each, so No day is seen as a real choice
+  if(i===1)return `<div class="wl-art"><div class="hd">Sort 3 jobs</div><ul class="srt">${a.jobs.map(([j,k])=>`<li>${esc(j)}<span class="db">${['Today','Tomorrow','No day'].map((d,n)=>`<i${n===k?' class="on"':''}>${d}</i>`).join('')}</span></li>`).join('')}</ul></div>`;
   return `<div class="wl-art"><div class="hd">Today</div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.jobs.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;};
+const wlNote=t=>t?`<div class="wl-note">${esc(t)}<svg viewBox="0 0 200 14" preserveAspectRatio="none" style="width:${Math.round(t.length*11)}px" aria-hidden="true"><path d="M6 9c40-6 90-7 150-4 14 1 26 2 38 3" fill="none" stroke="#B9AEF0" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg></div>`:'';
 function paintWl(){
-  const w=W[wi],last=wi===W.length-1,ht=set==='howto',sh=set==='share';
-  document.getElementById('wl-body').innerHTML=`${art(wi)}${ht||sh?`<div class="wl-step">${ht?'How it works':'Sharing'}</div>`:''}<h2 id="wl-h">${esc(w.h)}</h2><p>${esc(w.p)}</p>${w.eg?`<div class="wl-eg">${esc(w.eg)}</div>`:''}`;
+  const w=W[wi],last=wi===W.length-1,ht=set==='howto',sh=set==='share',ex=set==='extras';
+  // v1.76.0: after launch, a small tag says which plan a feature needs (hidden during the tester trial)
+  const plan=BRAND.showPlans&&w.plan&&BRAND.plans?BRAND.plans[w.plan]:'';
+  const eg=w.eg||(ex&&!single?w.how:'');
+  document.getElementById('wl-body').innerHTML=`${art(wi)}${ht||sh||ex?`<div class="wl-step">${ht?'How it works':sh?'Sharing':'The extras'}</div>`:''}<h2 id="wl-h">${esc(w.h)}</h2>${plan?`<div class="wl-plan${w.plan==='free'?' free':''}">${esc(plan)}</div>`:''}<p>${esc(w.p)}</p>${eg?`<div class="wl-eg">${esc(eg)}</div>`:''}${last&&!single&&!plan&&(ht||sh||ex)?wlNote(ht?BRAND.howtoNote:sh?BRAND.shareNote:BRAND.extrasNote):''}`;
+  document.getElementById('wl-dots').style.visibility=W.length>1?'':'hidden';
   document.getElementById('wl-dots').innerHTML=W.map((x,j)=>`<button class="${j===wi?'on':''}" data-wl="go" data-i="${j}" aria-label="Step ${j+1}: ${esc(x.h)}"${j===wi?' aria-current="step"':''}></button>`).join('');
   // first open: the welcome leads straight into the how-to
-  document.getElementById('wl-next').textContent=last?(sh?'Got it':chain&&!ht?'Show me how':'Let’s start'):'Next';
+  document.getElementById('wl-next').textContent=last?(sh||ex?'Got it':chain&&!ht?'Show me how':'Let’s start'):'Next';
   document.querySelector('.wl-skip').style.visibility=last&&!(chain&&!ht)?'hidden':'';
-  document.getElementById('wl-slogan').textContent=last&&!sh&&ht===chain?BRAND.slogan:'';}
-function openWl(which,first){set=which;W=SETS[which];wi=0;chain=!!first&&which==='welcome'&&SETS.howto.length>0;paintWl();
+  document.getElementById('wl-slogan').textContent=last&&!sh&&!ex&&ht===chain?BRAND.slogan:'';}
+// v1.76.0: only=a page number shows just that one page (the first time Projects or Shopping list is opened)
+function openWl(which,first,only){set=which;single=only!=null;W=single?[SETS[which][only]]:SETS[which];wi=0;{const sw=document.querySelector('.wash'),ww=wl.querySelector('.wl-wash');if(sw&&ww)ww.style.backgroundImage=sw.style.backgroundImage;}chain=!!first&&which==='welcome'&&SETS.howto.length>0;paintWl();
   wl.hidden=false;requestAnimationFrame(()=>wl.classList.add('show'));document.getElementById('wl-next').focus();}
-function seenIt(){if(set==='share')return;try{localStorage.setItem(WK,'1');if(set==='howto'||chain)localStorage.setItem(HK,'1');}catch(e){}}
+function seenIt(){if(set==='share'||set==='extras')return;try{localStorage.setItem(WK,'1');if(set==='howto'||chain)localStorage.setItem(HK,'1');}catch(e){}}
 function closeWl(){seenIt();chain=false;wl.classList.remove('show');setTimeout(()=>{wl.hidden=true;},250);}
 function nextWl(){if(wi<W.length-1){wi++;paintWl();return;}
   if(chain&&set==='welcome'){set='howto';W=SETS.howto;wi=0;paintWl();return;}
@@ -5769,6 +6015,9 @@ document.getElementById('ab-open-t').textContent=BRAND.about.btn;
 document.getElementById('ab-open').addEventListener('click',()=>openAbout()); // v1.52.8: Done brings you back to Settings // v1.52.3: About slides up over Settings, then Settings closes underneath
 document.getElementById('ht-replay').addEventListener('click',()=>openWl('howto'));
 document.getElementById('sh-replay').addEventListener('click',()=>openWl('share'));
+document.getElementById('ex-replay').addEventListener('click',()=>openWl('extras'));
+window.openExtra=k=>{const i=(SETS.extras||[]).findIndex(x=>x.art&&x.art.kind===k);if(i<0)return;
+  const f=KEY+'-seen-'+k;try{if(localStorage.getItem(f))return;localStorage.setItem(f,'1');}catch(e){return;}setTimeout(()=>openWl('extras',false,i),250);};
 document.getElementById('s-family').addEventListener('click',e=>{if(e.target.closest('[data-fam="how"]')){closeSettings();setTimeout(()=>openWl('share'),300);}});
 document.getElementById('wl-replay').addEventListener('click',()=>openWl('welcome'));
 let seen=null;try{seen=localStorage.getItem(WK);}catch(e){}
@@ -5791,8 +6040,8 @@ document.getElementById('bk-save').addEventListener('click',async()=>{
   if(IOS||/Android/i.test(navigator.userAgent)){
     try{const f=new File([json],name,{type:'application/json'});
       if(navigator.canShare&&navigator.canShare({files:[f]})){
-        try{await navigator.share({files:[f],title:BRAND.short+' backup'});done('Backup saved. Keep it somewhere you\'ll find it, like a '+BRAND.short+' folder in Files.');}
-        catch(err){hint.textContent=err&&err.name==='AbortError'?'Backup not saved. Tap Save a backup, then choose Save to Files.':'Couldn\'t open the share sheet. Try again.';}
+        try{await navigator.share({files:[f],title:BRAND.short+' backup'});done('Backup saved. Keep it somewhere you’ll find it, like a '+BRAND.short+' folder in Files.');}
+        catch(err){hint.textContent=err&&err.name==='AbortError'?'Backup not saved. Tap Save a backup, then choose Save to Files.':'Couldn’t open the share sheet. Try again.';}
         return;}
     }catch(err){}
   }
@@ -5814,7 +6063,7 @@ function paintBk(){
   const ph=document.getElementById('bk-park-hint');
   if(ph)ph.textContent=inc
     ?'Your worries are in the file too, so keep it somewhere private.'
-    :'Your worries stay on this phone only, and aren\'t in the file.';
+    :'Your worries stay on this phone only, and aren’t in the file.';
 }
 const n1=n=>n+' job'+(n===1?'':'s');
 let pendingBk=null,pendingPark=null;
@@ -5830,18 +6079,18 @@ document.getElementById('bk-load').addEventListener('change',e=>{
       // an empty backup would only wipe the list, so say so and don't offer to restore it
       if(!(SHARING?own(st.tasks):st.tasks.length)){pendingBk=null;
         box.innerHTML=`<b>Backup from ${fmtStamp(d.savedAt)}</b><span class="bk-empty">This backup is empty – it has no jobs in it.</span>
-        <p>It was probably saved before any jobs were added, so there's nothing to restore. Nothing on this phone has been changed. If you have a newer backup in your Files app, try that one.</p>
+        <p>It was probably saved before any jobs were added, so there’s nothing to restore. Nothing on this phone has been changed. If you have a newer backup in your Files app, try that one.</p>
 <div class="row"><button class="opt" data-bk="pick">Choose another backup</button><button class="opt" data-bk="cancel">Close</button></div>`;
         box.hidden=false;box.scrollIntoView({block:'nearest',behavior:'smooth'});return;}
       box.innerHTML=SHARING
         ?`<b>Backup from ${fmtStamp(d.savedAt)}</b><span>${jobs(own(st.tasks))} of your own in this backup.</span>
-        <p>Restoring <b>replaces your own jobs</b>, lists and settings on this phone (you have ${jobs(own(state.tasks))} now). <b>Your family's shared list won't be touched</b> – it stays exactly as everyone sees it. You might want to save your current list first.</p>`
+        <p>Restoring <b>replaces your own jobs</b>, lists and settings on this phone (you have ${jobs(own(state.tasks))} now). <b>Your family’s shared list won’t be touched</b> – it stays exactly as everyone sees it. You might want to save your current list first.</p>`
         :`<b>Backup from ${fmtStamp(d.savedAt)}</b><span>${jobs(st.tasks.length)} in this backup.</span>
         <p>Restoring <b>replaces everything</b> on this phone – your current ${jobs(state.tasks.length)}, lists and settings. You might want to save your current list first.</p>`;
       box.innerHTML+=`
 <div class="row"><button class="opt" data-bk="save">Save current list first</button><button class="opt bk-go" data-bk="go">Restore backup</button><button class="opt" data-bk="cancel">Cancel</button></div>`;
       box.hidden=false;box.scrollIntoView({block:'nearest',behavior:'smooth'});
-    }catch(err){pendingBk=null;box.hidden=true;document.getElementById('bk-hint').textContent='That file isn\'t a backup from this app. Choose a file named '+BRAND.backupPrefix+'….json (older ones are named todo-backup-….json).';}};
+    }catch(err){pendingBk=null;box.hidden=true;document.getElementById('bk-hint').textContent='That file isn’t a backup from this app. Choose a file named '+BRAND.backupPrefix+'….json (older ones are named todo-backup-….json).';}};
   r.readAsText(f);
 });
 document.getElementById('bk-confirm').addEventListener('click',e=>{
@@ -5927,7 +6176,7 @@ async function icbRestore(slot){
     if(d.hadFamily&&!SHARING)warn('Restored '+n+' job'+(n===1?'':'s')+' from iCloud. To see your Shared list too, enter your family code in Settings › Family sharing.');
     else snack('Restored '+n+' job'+(n===1?'':'s')+' from iCloud');
     return true;
-  }catch(e){warn('Couldn\'t restore from iCloud. Check your internet connection and try again.');return false;}
+  }catch(e){warn('Couldn’t restore from iCloud. Check your internet connection and try again.');return false;}
 }
 function paintIcb(){
   const box=document.getElementById('icb-box');if(!box)return;
@@ -5936,10 +6185,10 @@ function paintIcb(){
   last.hidden=true; // v1.36.5: "Last saved" sits on its own line, like "Last backup file"
   document.querySelectorAll('[data-icb]').forEach(b=>b.classList.toggle('on',b.dataset.icb===(on?'on':'off')));
   document.getElementById('icb-restore').hidden=!icb.all.length;
-  const leftOut=' Shared lists and worries aren\'t included.';
+  const leftOut=' Shared lists and worries aren’t included.';
   hint.classList.remove('due');
   if(!on)hint.textContent='Off. Save a backup file now and then to keep your jobs safe.';
-  else if(icb.avail===false||(info&&info.err==='noaccount')){hint.classList.add('due');hint.textContent='iCloud isn\'t switched on for this phone. Sign in to iCloud in your phone\'s Settings and the backup will start automatically.';}
+  else if(icb.avail===false||(info&&info.err==='noaccount')){hint.classList.add('due');hint.textContent='iCloud isn’t switched on for this phone. Sign in to iCloud in your phone’s Settings and the backup will start automatically.';}
   else if(info&&info.err==='toobig'){hint.classList.add('due');hint.textContent='Your list is too big for iCloud backup. Save a backup file instead.';}
   else if(info&&info.ok){last.hidden=false;last.innerHTML='<b>Last saved to your iCloud:</b> '+esc(fmtStamp(info.at))+' · '+info.n+' job'+(info.n===1?'':'s');
     hint.textContent='Only you can see it.'+leftOut;}
@@ -5954,7 +6203,7 @@ if(ICB){
     if(!L.length){document.getElementById('icb-hint').textContent='No backup found in your iCloud yet.';return;}
     const mine=state.tasks.filter(t=>t.list!==SHARED&&!t.shop).length;
     box.innerHTML=`<b>Restore from iCloud</b>
-      <p>Restoring <b>replaces your own jobs</b>, lists and settings on this phone (you have ${mine} job${mine===1?'':'s'} now).${SHARING?' <b>Your family\'s shared list won\'t be touched.</b>':''} Park it worries on this phone stay as they are.</p>
+      <p>Restoring <b>replaces your own jobs</b>, lists and settings on this phone (you have ${mine} job${mine===1?'':'s'} now).${SHARING?' <b>Your family’s shared list won’t be touched.</b>':''} Park it worries on this phone stay as they are.</p>
       ${L.map(b=>`<div class="row" style="justify-content:space-between;margin-top:8px"><span>${b.slot===devId()?'This phone':'Another device'} · ${esc(fmtStamp(b.at))} · ${b.n} job${b.n===1?'':'s'}</span><button class="opt bk-go" data-icr="${esc(b.slot)}">Restore</button></div>`).join('')}
       <div class="row" style="margin-top:12px"><button class="opt" data-bk="save">Save current list first</button><button class="opt" data-bk="cancel">Cancel</button></div>`;
     box.hidden=false;box.scrollIntoView({block:'nearest',behavior:'smooth'});

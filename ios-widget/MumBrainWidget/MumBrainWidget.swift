@@ -95,10 +95,10 @@ enum Store {
     static func sample() -> WData {
         let k = Fmt.ymd.string(from: Date())
         let jobs = [
-            WJob(id: "1", t: "Book dentist", tm: "3 pm", c: "#5B9FE0", done: false, star: true),
-            WJob(id: "2", t: "Pay the bills", tm: "", c: "#62B07D", done: false, star: false),
-            WJob(id: "3", t: "Pick up parcel", tm: "", c: "#F29A4A", done: false, star: false),
-            WJob(id: "4", t: "Call back", tm: "", c: "#9483DB", done: true, star: false)
+            WJob(id: "1", t: "Dentist for Adam", tm: "3 pm", c: "#5B9FE0", done: false, star: true),
+            WJob(id: "2", t: "Book car MOT", tm: "", c: "#62B07D", done: false, star: false),
+            WJob(id: "3", t: "Toy rotation", tm: "", c: "#F29A4A", done: false, star: false),
+            WJob(id: "4", t: "Organise soft play", tm: "", c: "#9483DB", done: true, star: false)
         ]
         return WData(v: 1, days: [WDay(d: k, jobs: jobs)], marks: [k: 3], dump: 4, late: 0, theme: defaultTheme)
     }
@@ -1199,15 +1199,25 @@ struct WeekDayHead: View {
 }
 
 // v1.41.2: one event as a bar, as wide as the days it covers
+// v1.72.0: the bars the Week widget actually draws now get the Month calendar's look too (v1.70 only reached
+// the older WeekPill) - a soft watercolour wash of the event colour, a fine outline and deeper-tinted words
 struct WeekBar: View {
     let bar: WBar
+    let p: Palette
     var body: some View {
+        let c = Color(hex: bar.c)
+        let inkHex = p.dark ? "#ECEEF1" : "#23201C"
         RoundedRectangle(cornerRadius: 3.5)
-            .fill(Color(hex: bar.c))
+            .fill(LinearGradient(colors: [c.opacity(p.dark ? 0.55 : 0.46), c.opacity(p.dark ? 0.40 : 0.32), c.opacity(p.dark ? 0.48 : 0.40)],
+                                 startPoint: .leading, endPoint: .trailing))
+            .overlay(
+                RoundedRectangle(cornerRadius: 3.5)
+                    .strokeBorder(c.opacity(0.85), lineWidth: 0.75)
+            )
             .overlay(
                 Text(bar.t)
                     .font(.system(size: 8.5, weight: .semibold))
-                    .foregroundColor(lightHex(bar.c) ? Color(hex: "#23201C") : .white)
+                    .foregroundColor(mixed(bar.c, inkHex, 0.58))
                     .lineLimit(1)
                     .fixedSize()
                     .padding(.leading, 2.5),
@@ -1248,7 +1258,7 @@ struct WeekLaneCalendar: View {
                 ZStack(alignment: .topLeading) {
                     ForEach(0..<shown.count, id: \.self) { i in
                         let b = shown[i]
-                        WeekBar(bar: b)
+                        WeekBar(bar: b, p: p)
                             .frame(width: CGFloat(b.e - b.s + 1) * colW + CGFloat(b.e - b.s) * sp, height: rowH)
                             .offset(x: CGFloat(b.s) * (colW + sp), y: CGFloat(b.r) * (rowH + gap))
                     }

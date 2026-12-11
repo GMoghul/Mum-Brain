@@ -82,7 +82,7 @@ enum SiriStore {
 @available(iOS 16.0, *)
 struct AddJobIntent: AppIntent {
     static var title: LocalizedStringResource = "Add a job"
-    static var description = IntentDescription("Adds a job to your brain dump. Say a day or time to put it straight on that day, like “Dentist Friday 3pm”.")
+    static var description = IntentDescription("Adds a job to your brain dump. Say a day or time to put it straight on that day, like “Dentist for Adam Friday 3pm”.")
     static var openAppWhenRun: Bool = false
 
     @Parameter(title: "Job", requestValueDialog: IntentDialog("What's the job?"))
