@@ -1489,6 +1489,17 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
         </div>
         <div class="rep-hint" id="due-hint"></div>
       </div>
+      <div class="field" id="f-dremf" hidden>
+        <span class="lbl" id="drem-lbl">Reminder</span>
+        <div class="row" id="f-drem">
+          <button class="opt" data-drem="none">None</button>
+          <button class="opt" data-drem="0">Morning of</button>
+          <button class="opt" data-drem="1">Day before</button>
+          <button class="opt" data-drem="2">2 days before</button>
+          <button class="opt" data-drem="7">1 week before</button>
+        </div>
+        <div class="rep-hint" id="drem-hint"></div>
+      </div>
       <div class="field" id="f-ownf">
         <span class="lbl">Assigned to</span>
         <div class="row" id="f-own"></div>
@@ -3420,7 +3431,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.80.0';
+const APPV='1.80.1';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -4392,16 +4403,22 @@ function paint(){
   fStar.classList.toggle('on',!!draft.starred);
   edSync();
 }
+const DREM={none:'None','0':'Morning of','1':'Day before','2':'2 days before','7':'1 week before'};
+const dremOf=t=>(t.dueRem!=null&&DREM[t.dueRem])?String(t.dueRem):'1'; // no choice made = the morning before, as before
 const fShareF=document.getElementById('f-sharef'),fDue=document.getElementById('f-due'),fOwn=document.getElementById('f-own');
 function paintShareFields(){
   // v1.80.0: a deadline can go on any job (tester feedback); Assigned to stays for shared jobs only
   const ev=evOn()&&!!draft.ev,sh=draft.list===SHARED;fShareF.hidden=ev;if(ev)return;
   document.getElementById('f-ownf').hidden=!sh;
+  // v1.80.1: when the deadline reminder comes (default: the morning before)
+  const dr=dremOf(draft);document.getElementById('f-dremf').hidden=!draft.due;
+  document.querySelectorAll('[data-drem]').forEach(b=>b.classList.toggle('on',b.dataset.drem===dr));
+  document.getElementById('drem-hint').textContent=!NATIVE?'Reminders only arrive in the iPhone app.'
+    :'Arrives at your morning summary time'+(sh?', for whoever it’s assigned to.':'.');
   fDue.value=draft.due||'';fDue.parentNode.classList.toggle('unset',!draft.due);
   document.querySelector('[data-due="none"]').classList.toggle('on',!draft.due);
   document.getElementById('due-hint').textContent=draft.due
-    ?(sh?(NATIVE?'Whoever it’s assigned to gets a reminder the morning before.':'Shows on the job so everyone knows when it’s due.')
-        :(NATIVE?'You’ll get a reminder the morning before.':'Shows on the job so you know when it’s due.'))
+    ?(sh?'Shows on the job so everyone knows when it’s due.':'Shows on the job so you know when it’s due.')
     :'Optional. Handy for jobs with a cut-off, like a form or a payment.';
   const me=devId(),mine=ownIsMe(draft),opts=[['','Anyone'],[me,'Me']].concat(famMembers().map(x=>[x.d,x.n]));
   if(draft.own&&!mine&&!opts.some(o=>o[0]===draft.own))opts.push([draft.own,draft.ownN||'Someone']);
@@ -4518,7 +4535,9 @@ ed.addEventListener('click',e=>{
   if(e.target.closest('[data-end]')){draft.end=null;paint();return;}
   if(e.target.closest('[data-until]')){delete draft.until;paint();return;}
   const db=e.target.closest('[data-due]');
-  if(db){draft.due=null;paintShareFields();return;}
+  if(db){draft.due=null;delete draft.dueRem;paintShareFields();return;}
+  const drb=e.target.closest('button[data-drem]');
+  if(drb){if(drb.dataset.drem==='1')delete draft.dueRem;else draft.dueRem=drb.dataset.drem;paintShareFields();edSync();return;}
   if(e.target.closest('[data-grpadd]')){const a=document.getElementById('grp-add');a.hidden=!a.hidden;if(!a.hidden)grpIn.focus();return;}
   const gb=e.target.closest('button[data-grp]');
   if(gb){const g=gb.dataset.grp;if(g)draft.grp=g;else delete draft.grp;paintGroups();return;}
@@ -4631,6 +4650,7 @@ function edSync(){if(ER&&draft)ER.sync();}
   const shF=$('f-sharef');
   const duF=fieldOf('f-due'),duT=top(duF,'due',$('due-lbl'),{clr:true});duF.dataset.ek='due';
   overlay(duT,fDue);stash(duF.querySelector(':scope>.row'),$('due-hint'));
+  const drF=$('f-dremf'),drT=top(drF,'bell',$('drem-lbl'),{menu:'drem'});stash($('f-drem'),$('drem-hint'));
   const owF=fieldOf('f-own'),owT=top(owF,'who',lblOf(owF),{menu:'own'});stash($('f-own'),$('own-hint'));
   const prF=$('f-projf'),prT=top(prF,'proj',lblOf(prF),{menu:'proj'});stash($('f-projs'),$('proj-hint'));
   const coF=fieldOf('f-colors'),coT=top(coF,'col',lblOf(coF),{sv:false});coT.appendChild(moreBtn);
@@ -4666,6 +4686,7 @@ function edSync(){if(ER&&draft)ER.sync();}
     setV(liT,draft.list?onTxt('f-lists','Shared'):'None',false);
     setV(grT,draft.grp?onTxt('f-grps',draft.grp):'None',false);
     setV(duT,draft.due?dayLabel(draft.due):'No deadline',!!draft.due,$('due-hint').textContent);
+    setV(drT,DREM[dremOf(draft)],dremOf(draft)!=='none');
     setV(owT,onTxt('f-own','Anyone'),false);
     setV(prT,draft.proj?onTxt('f-projs',''):'None',false,$('f-projs').children.length?'':$('proj-hint').textContent);
     fStar.querySelector('.ssw').classList.toggle('on',!!draft.starred);fStar.setAttribute('aria-checked',String(!!draft.starred));
@@ -4679,7 +4700,7 @@ function edSync(){if(ER&&draft)ER.sync();}
 
   /* --- clearing a date or time --- */
   const CLR={time:()=>{draft.time=null;draft.alarm='none';draft.etime=null;},fin:()=>{draft.etime=null;},end:()=>{draft.end=null;},
-    until:()=>{delete draft.until;},due:()=>{draft.due=null;}};
+    until:()=>{delete draft.until;},due:()=>{draft.due=null;delete draft.dueRem;}};
 
   /* --- pop-up menus --- */
   let menuW=null,menuY=0;
@@ -4690,6 +4711,7 @@ function edSync(){if(ER&&draft)ER.sync();}
     list:()=>({btns:$('f-lists').querySelectorAll('button')}),
     grp:()=>({btns:$('f-grps').querySelectorAll('button'),foot:grHint.textContent}),
     own:()=>({btns:$('f-own').querySelectorAll('button'),foot:$('own-hint').textContent}),
+    drem:()=>({btns:$('f-drem').querySelectorAll('button'),foot:$('drem-hint').textContent}),
     proj:()=>({btns:$('f-projs').querySelectorAll('button'),foot:$('proj-hint').textContent})};
   function openMenu(t){
     closeMenu();menuY=sheet.scrollTop;const k=t.dataset.emenu,m=MENU[k]();
@@ -5307,15 +5329,16 @@ function planNotifs(){
     }
     [...times].sort((a,b)=>a-b).slice(0,PARK_MAX).forEach((at,i)=>other.push({id:PARK_ID+i,title:'',body:'You asked for a nudge about a parked worry. Have a look when you’re ready.',sound:'default',schedule:{at:new Date(at),allowWhileIdle:true},extra:{kind:'park'}}));
   }
-  // jobs with a deadline: a reminder the morning before. Own jobs: you. Shared jobs: whoever is doing it (or everyone if it's anyone's)
+  // jobs with a deadline: a reminder on the morning chosen (default the day before). Own jobs: you. Shared jobs: whoever is doing it (or everyone if it's anyone's)
   {
     const[h,m]=morningTime().split(':').map(Number);let k=0;
     for(const t of state.tasks){
       if(!t.due||t.done||isRep(t)||k>=DUE_MAX)continue;
       if(t.list===SHARED&&(!SHARING||(t.own&&!ownIsMe(t))))continue;
-      const day=addDays(t.due,-1),at=parse(day);at.setHours(h,m,0,0);
+      const dr=dremOf(t);if(dr==='none')continue;const n=+dr;
+      const day=addDays(t.due,-n),at=parse(day);at.setHours(h,m,0,0);
       if(at.getTime()<=now+30000)continue;
-      other.push({id:DUE_ID+k,title:t.title,body:'Deadline tomorrow, '+absDay(t.due),sound:'default',actionTypeId:'job',schedule:{at:new Date(at.getTime()+90000),allowWhileIdle:true},extra:{kind:'due',id:t.id,day:t.due}});k++;
+      other.push({id:DUE_ID+k,title:t.title,body:(n===0?'Deadline today, ':n===1?'Deadline tomorrow, ':n===7?'Deadline in a week, ':'Deadline in '+n+' days, ')+absDay(t.due),sound:'default',actionTypeId:'job',schedule:{at:new Date(at.getTime()+90000),allowWhileIdle:true},extra:{kind:'due',id:t.id,day:t.due}});k++;
     }
   }
   // job and event reminders, up to ALARM_DAYS ahead
