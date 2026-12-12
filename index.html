@@ -1069,6 +1069,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wid-tip{margin:4px 0 10px;padding:12px 15px;border-radius:16px;background:var(--accent-soft);font-size:calc(13.5px * var(--ts));color:var(--ink);line-height:1.45}
 .wid-tip>b:first-child{display:block;margin-bottom:3px;font-size:calc(14.5px * var(--ts));font-weight:600}
 .wid-tip b{font-weight:600}
+.rem-card{margin:0 0 10px}#rem-st:empty{display:none}.siri-tip.rem-or{margin:18px 4px 8px} /* v1.82.0 */
 .siri-tip{margin:14px 4px 0;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.45}
 .pg-intro{margin:4px 4px 14px;font-size:15px;color:var(--muted);line-height:1.45}
 .paging .seg.vlist{display:flex;flex-direction:column;background:none;padding:0;gap:0;margin:-8px -16px}
@@ -1817,7 +1818,8 @@ const BRAND={
   backupPrefix:'Mum-Brain-backup-',    // start of backup file names
   egJob:'Book car MOT',                // New job box example
   egQuick:['Book dentist appt','Sort out car insurance','Email re annual leave'], // Brain dump add box examples, one picked each time the app opens (v1.76.1; undated, as Brain dump is for jobs with no day yet)
-  egSiri:'Dentist for Adam Friday 3pm',         // v1.46.2 spoken example in Settings › Siri & Shortcuts
+  egSiri:'Dentist for Adam Friday 3pm',
+  egRem:'buy nappies',                  // v1.82.0 spoken example for Siri's "remind me to…" (Settings › Siri & Shortcuts)         // v1.46.2 spoken example in Settings › Siri & Shortcuts
   egEvent:'Swimming lesson',           // New event box example (v1.34.0 events)
   egGroup:'Kids',                      // New event group example (v1.37.0 Events calendar)
   egProject:'Camping trip',            // New project name example
@@ -3451,7 +3453,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.81.6';
+const APPV='1.82.0';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5519,6 +5521,39 @@ async function takeSiriAdds(){
   }catch(e){}
   finally{siriBusy=false;}
 }
+/* v1.82.0 Reminders inbox - the Things / OmniFocus way of using Siri. "Hey Siri, remind me to buy nappies" saves to iPhone's
+   default Reminders list; when that's the app's own list (named BRAND.short) the app collects what's in it on opening, adds it to
+   the Brain dump (a day or time said to Siri comes too, and "remind me at 5pm" keeps an at-time alarm), then deletes it from
+   Reminders. No app name to say, so Siri can't mix it up with a contact called "Mum". Off until switched on in Settings › Siri.
+   Read, save, then delete (like Siri adds); ids already saved are remembered so nothing is added twice if deleting fails. */
+var RMI=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.RemindersInbox)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('RemindersInbox'))):null;
+function remOn(){return !!RMI&&(state.prefs&&state.prefs.rem)==='on';}
+var remBusy=false,remSt=null;
+async function takeReminders(){
+  if(!remOn()||remBusy)return;
+  remBusy=true;
+  try{
+    const r=await RMI.peek({name:BRAND.short}),all=JSON.parse((r&&r.items)||'[]');
+    if(!all.length)return;
+    let seen=[];try{seen=JSON.parse(localStorage.getItem(KEY+'-remSeen')||'[]');}catch(e){}
+    const L=all.filter(k=>k.id&&!seen.includes(k.id)).sort((a,b)=>(a.at||0)-(b.at||0));
+    if(L.length){
+      L.forEach(k=>{if(k.at)trialMark(ymd(new Date(k.at*1000)));});
+      addSpoken(L,'Siri'); // saves straight away
+      if(typeof queueNotifs==='function')queueNotifs();
+    }
+    seen=seen.concat(L.map(k=>k.id)).slice(-300);
+    try{localStorage.setItem(KEY+'-remSeen',JSON.stringify(seen));}catch(e){}
+    await RMI.remove({ids:all.map(k=>k.id)});
+  }catch(e){}
+  finally{remBusy=false;}
+}
+async function remCheck(make){ // status for Settings; makes the list again if it was deleted
+  if(!RMI)return null;
+  try{remSt=await (make?RMI.setup({name:BRAND.short}):RMI.status({name:BRAND.short}));
+    if(!make&&remSt&&remSt.access==='full'&&!remSt.hasList)remSt=await RMI.setup({name:BRAND.short});}catch(e){remSt=null;}
+  return remSt;
+}
 function addSpoken(items,from){
   let n=0,s=0,last=null;const t0=today();
   for(const k of items){
@@ -5529,7 +5564,7 @@ function addSpoken(items,from){
     const note=[String(it.n||'').trim(),String(it.u||'').trim()].filter(Boolean).join('\n').slice(0,4000);
     if(it.w==='shop'){if(state.prefs.shop!=='on')state.prefs.shop='on';s+=shopAdd([v,String(it.n||'')].filter(Boolean).join('\n'))?1:0;continue;}
     const o={title:v,note},ok=x=>/^\d{4}-\d{2}-\d{2}$/.test(x);
-    if(ok(String(it.d||''))){o.date=it.d;if(/^\d{2}:\d{2}$/.test(String(it.tm||'')))o.time=it.tm;} // v1.69.0: a date read from a shared letter/screenshot, already checked on the Share card
+    if(ok(String(it.d||''))){o.date=it.d;if(/^\d{2}:\d{2}$/.test(String(it.tm||''))){o.time=it.tm;if(it.al)o.alarm='0';}} // v1.69.0: a date read from a shared letter/screenshot, already checked on the Share card
     else{const p=nlParse(v);if(p){o.title=p.title;o.date=p.date;o.time=p.time;}}
     if(it.w==='today'||it.w==='tomorrow')o.date=it.w==='today'?t0:addDays(t0,1); // the day picked on the Share card wins; a time said in the job is kept
     last=blank(o);state.tasks.push(last);n++;
@@ -5614,8 +5649,8 @@ if(CAPP){
 if(WB){
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(widgetTimer);widgetSync();}});
   // Jobs ticked off on the widget (iOS 17+) are waiting in the shared space: apply them when the app opens
-  takeWidgetTicks();takeSiriAdds();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){takeWidgetTicks();takeSiriAdds();}});
+  takeWidgetTicks();takeSiriAdds();takeReminders();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){takeWidgetTicks();takeSiriAdds();takeReminders();if(remOn())remPaint();}});
   setTimeout(widgetSync,2000);
 }
 
@@ -5877,6 +5912,23 @@ document.getElementById('s-lists').addEventListener('click',e=>{
   state.tasks.forEach(t=>{if(t.list===id)t.list=null;});if(ui.filter===id)ui.filter=null;
   save();paintSLists();render();
 });
+/* v1.82.0 Settings › Siri & Shortcuts: the Reminders inbox switch and what (if anything) is left to set up */
+async function remPaint(){
+  const el=document.getElementById('rem-st');if(!el||!RMI)return;
+  if(!remOn()){el.innerHTML='';return;}
+  const s=await remCheck(false),app=esc(BRAND.short);
+  if(!document.getElementById('rem-st'))return;
+  el.innerHTML=!s?'':(s.access!=='full'
+    ?`<div class="wid-tip"><b>${app} can’t see Reminders yet</b>In iPhone Settings › Apps › ${app} › Reminders, choose <b>Full Access</b>.</div>`
+    :!s.isDefault
+    ?`<div class="wid-tip"><b>One last step</b>In iPhone Settings › Apps › Reminders › <b>Default List</b>, choose <b>${app}</b>. Then anything you ask Siri to remind you about comes here.</div>`
+    :`<p class="siri-tip">All set. Your ${app} list in Reminders is the default, so Siri’s reminders come here.</p>`);
+}
+document.getElementById('siri-box').addEventListener('click',async e=>{
+  const r=e.target.closest('[data-rem]');if(!r||!RMI)return;
+  const on=r.dataset.rem==='on';state.prefs.rem=on?'on':'off';save();paintSettings();
+  if(on){await remCheck(true);remPaint();takeReminders();}
+});
 function paintSettings(){
   setTimeout(sgSync,0);
   paintBk();
@@ -5912,11 +5964,16 @@ function paintSettings(){
     <div class="wid-tip"><b>💡 ${esc(BRAND.short)} tip</b>You can add two medium widgets to your Home Screen, one that shows your jobs for the day and the other the events for the week. Or mix and match as you wish.</div>
     <p class="siri-tip"><b>To add one:</b> hold an empty spot on your Home Screen until the apps wiggle, tap <b>Edit</b> › <b>Add Widget</b>, search for <b>${esc(BRAND.short)}</b>, pick a size and tap <b>Add Widget</b>.</p>
     <p class="siri-tip">Jobs ticked off on a widget are ticked in the app too.</p>`;
-  document.getElementById('siri-box').innerHTML=`<div class="siri-card"><b>Hey Siri, new job in ${esc(BRAND.short)}</b><small>Or “${esc(BRAND.short)}, new job”. Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
+  const ro=remOn();
+  document.getElementById('siri-box').innerHTML=(RMI?`<div class="siri-card"><b>Hey Siri, remind me to ${esc(BRAND.egRem)}</b><small>Add a day or time if you like. It moves into your Brain dump when you next open ${esc(BRAND.short)}.</small></div>
+    <div class="pg-card rem-card"><div class="setrow pg-sw" data-rem="${ro?'off':'on'}"><span class="stx"><span class="sl">Collect from Reminders</span></span><button class="ssw${ro?' on':''}" role="switch" aria-checked="${ro}" aria-label="Collect from Reminders"><i></i></button></div></div>
+    <div id="rem-st"></div>
+    <p class="siri-tip rem-or">Or say:</p>`:'')+`<div class="siri-card"><b>Hey Siri, new job in ${esc(BRAND.short)}</b><small>Or “${esc(BRAND.short)}, new job”. Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
     <div class="siri-card"><b>Hey Siri, what’s on today in ${esc(BRAND.short)}?</b><small>Siri reads out today’s events and the jobs still to do.</small></div>
     <div class="wid-tip"><b>First time using Siri with ${esc(BRAND.short)}?</b>Siri may ask to turn on ${esc(BRAND.short)}’s shortcuts. Tap <b>Turn On</b>. It only asks once.<br><br>If Siri just says it can’t help, open the <b>Shortcuts</b> app, tap <b>${esc(BRAND.short)}</b>, then <b>ⓘ</b>, and switch Siri on.</div>
     <p class="siri-tip">Jobs you add with Siri appear when you next open the app.</p>
     <p class="siri-tip">Got an Action Button? Go to iPhone Settings › Action Button › Shortcut › ${esc(BRAND.short)} › Add a job, for one-press adding. Both are also in the Shortcuts app.</p>`;
+  if(RMI)remPaint();
   if(NUI){const bm=bdrMode();document.querySelectorAll('[data-bdr]').forEach(b=>b.classList.toggle('on',b.dataset.bdr===bm));
     document.getElementById('bdr-own').hidden=bm!=='own';document.getElementById('bdr-at').value=bdrTime()||'21:00';}
   if(NUI){document.querySelectorAll('[data-morn]').forEach(b=>b.classList.toggle('on',b.dataset.morn===(P.morn||'on')));const mt=document.getElementById('morn-at');mt.value=morningTime();mt.disabled=!morningOn();paintNotifHint();

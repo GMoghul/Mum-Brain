@@ -23,6 +23,13 @@ PLIST=ios/App/App/Info.plist
 # v1.81.4: INAlternativeAppNames removed - Apple's processing rejected builds 295-297 that had it
 /usr/libexec/PlistBuddy -c "Delete :INAlternativeAppNames" "$PLIST" 2>/dev/null || true
 
+# v1.82.0 Reminders inbox: why the app asks to see Reminders (Siri's "remind me to…" lands in the app's own list)
+RMSG="So jobs you add with Siri (“Hey Siri, remind me to…”) can move from your Mum Brain list in Reminders into your Brain dump."
+for K in NSRemindersFullAccessUsageDescription NSRemindersUsageDescription; do
+  /usr/libexec/PlistBuddy -c "Delete :$K" "$PLIST" 2>/dev/null || true
+  /usr/libexec/PlistBuddy -c "Add :$K string '$RMSG'" "$PLIST"
+done
+
 ruby -e "require 'xcodeproj'" 2>/dev/null || sudo gem install xcodeproj --no-document
 ruby scripts/add-widget.rb
 ruby scripts/add-notify.rb
