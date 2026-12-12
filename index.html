@@ -1819,7 +1819,7 @@ const BRAND={
   egJob:'Book car MOT',                // New job box example
   egQuick:['Book dentist appt','Sort out car insurance','Email re annual leave'], // Brain dump add box examples, one picked each time the app opens (v1.76.1; undated, as Brain dump is for jobs with no day yet)
   egSiri:'Dentist for Adam Friday 3pm',
-  egRem:'buy nappies',                  // v1.82.0 spoken example for Siri's "remind me to…" (Settings › Siri & Shortcuts)         // v1.46.2 spoken example in Settings › Siri & Shortcuts
+  egRem:'change my GP appointment',                  // v1.82.0 spoken example for Siri's "remind me to…" (Settings › Siri & Shortcuts)         // v1.46.2 spoken example in Settings › Siri & Shortcuts
   egEvent:'Swimming lesson',           // New event box example (v1.34.0 events)
   egGroup:'Kids',                      // New event group example (v1.37.0 Events calendar)
   egProject:'Camping trip',            // New project name example
@@ -3453,7 +3453,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.2';
+const APPV='1.82.3';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
