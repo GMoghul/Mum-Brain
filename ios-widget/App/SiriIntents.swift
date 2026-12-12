@@ -116,9 +116,13 @@ struct TodayIntent: AppIntent {
 @available(iOS 16.0, *)
 struct MumBrainShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        // v1.81.3: no "Add to …" phrases. Siri took "add … to Mum Brain" as its own Reminders command
-        // ("I didn't find a Mum Brain list") or Phone. App name first, or "job"/"dump" words, avoid that.
+        // v1.81.3: "Add to …" phrases were taken out - Siri took "add … to Mum Brain" as its own Reminders command
+        // ("I didn't find a Mum Brain list") or Phone. v1.81.5: "Add (a) job to …" back on trial now Siri hears
+        // the user properly (retrained voice); the app-name-first phrases stay as the reliable ones.
         AppShortcut(intent: AddJobIntent(), phrases: [
+            "Add a job to \(.applicationName)",
+            "Add job to \(.applicationName)",
+            "Add to \(.applicationName)",
             "\(.applicationName) new job",
             "\(.applicationName) add a job",
             "New job in \(.applicationName)",
