@@ -116,18 +116,22 @@ struct TodayIntent: AppIntent {
 @available(iOS 16.0, *)
 struct MumBrainShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        // v1.81.3: no "Add to …" phrases. Siri took "add … to Mum Brain" as its own Reminders command
+        // ("I didn't find a Mum Brain list") or Phone. App name first, or "job"/"dump" words, avoid that.
         AppShortcut(intent: AddJobIntent(), phrases: [
-            "Add to \(.applicationName)",
-            "Add a job to \(.applicationName)",
-            "Add a job in \(.applicationName)",
+            "\(.applicationName) new job",
+            "\(.applicationName) add a job",
             "New job in \(.applicationName)",
-            "Dump it in \(.applicationName)"
+            "New \(.applicationName) job",
+            "Dump it in \(.applicationName)",
+            "Brain dump in \(.applicationName)",
+            "Jot a job in \(.applicationName)"
         ], shortTitle: "Add a job", systemImageName: "plus.circle")
         AppShortcut(intent: TodayIntent(), phrases: [
             "What's on today in \(.applicationName)",
             "What's on in \(.applicationName)",
             "What have I got today in \(.applicationName)",
-            "Read my \(.applicationName) list"
+            "\(.applicationName) today"
         ], shortTitle: "What's on today", systemImageName: "sun.max")
     }
 }

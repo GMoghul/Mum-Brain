@@ -3451,7 +3451,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.81.2';
+const APPV='1.81.3';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5912,9 +5912,9 @@ function paintSettings(){
     <div class="wid-tip"><b>💡 ${esc(BRAND.short)} tip</b>You can add two medium widgets to your Home Screen, one that shows your jobs for the day and the other the events for the week. Or mix and match as you wish.</div>
     <p class="siri-tip"><b>To add one:</b> hold an empty spot on your Home Screen until the apps wiggle, tap <b>Edit</b> › <b>Add Widget</b>, search for <b>${esc(BRAND.short)}</b>, pick a size and tap <b>Add Widget</b>.</p>
     <p class="siri-tip">Jobs ticked off on a widget are ticked in the app too.</p>`;
-  document.getElementById('siri-box').innerHTML=`<div class="siri-card"><b>Hey Siri, add to ${esc(BRAND.short)}</b><small>Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
+  document.getElementById('siri-box').innerHTML=`<div class="siri-card"><b>Hey Siri, new job in ${esc(BRAND.short)}</b><small>Or “${esc(BRAND.short)}, new job”. Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
     <div class="siri-card"><b>Hey Siri, what’s on today in ${esc(BRAND.short)}?</b><small>Siri reads out today’s events and the jobs still to do.</small></div>
-    <div class="wid-tip"><b>First time using Siri with ${esc(BRAND.short)}?</b>Siri may ask to turn on ${esc(BRAND.short)}’s shortcuts. Tap <b>Turn On</b>. If it asks “${esc(BRAND.short)} or Phone?”, pick ${esc(BRAND.short)}. It only asks once.<br><br>If Siri just says it can’t help, open the <b>Shortcuts</b> app, tap <b>${esc(BRAND.short)}</b>, then <b>ⓘ</b>, and switch Siri on.</div>
+    <div class="wid-tip"><b>First time using Siri with ${esc(BRAND.short)}?</b>Siri may ask to turn on ${esc(BRAND.short)}’s shortcuts. Tap <b>Turn On</b>. It only asks once.<br><br>If Siri just says it can’t help, open the <b>Shortcuts</b> app, tap <b>${esc(BRAND.short)}</b>, then <b>ⓘ</b>, and switch Siri on.</div>
     <p class="siri-tip">Jobs you add with Siri appear when you next open the app.</p>
     <p class="siri-tip">Got an Action Button? Go to iPhone Settings › Action Button › Shortcut › ${esc(BRAND.short)} › Add a job, for one-press adding. Both are also in the Shortcuts app.</p>`;
   if(NUI){const bm=bdrMode();document.querySelectorAll('[data-bdr]').forEach(b=>b.classList.toggle('on',b.dataset.bdr===bm));
