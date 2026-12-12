@@ -3447,7 +3447,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.80.8';
+const APPV='1.80.9';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -4444,9 +4444,8 @@ function paintShareFields(){
     :'Arrives at your morning summary time'+(sh?', for whoever it’s assigned to.':'.');
   fDue.value=draft.due||'';fDue.parentNode.classList.toggle('unset',!draft.due);
   document.querySelector('[data-due="none"]').classList.toggle('on',!draft.due);
-  document.getElementById('due-hint').textContent=draft.due
-    ?(sh?'Shows on the job so everyone knows when it’s due.':'Shows on the job so you know when it’s due.')
-    :'Optional. Handy for jobs with a cut-off, like a form or a payment.';
+  // v1.80.9: no explanation under Deadline - "No deadline" says enough
+  {const dh=document.getElementById('due-hint');dh.textContent='';dh.hidden=true;}
   const me=devId(),mine=ownIsMe(draft),opts=[['','Anyone'],[me,'Me']].concat(famMembers().map(x=>[x.d,x.n]));
   if(draft.own&&!mine&&!opts.some(o=>o[0]===draft.own))opts.push([draft.own,draft.ownN||'Someone']);
   fOwn.innerHTML=opts.map(([d,n])=>`<button class="opt${(d===me?mine:(draft.own||'')===d)?' on':''}" data-own="${esc(d)}">${esc(n)}</button>`).join('')
