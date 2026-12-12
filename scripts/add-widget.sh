@@ -20,6 +20,17 @@ PLIST=ios/App/App/Info.plist
 /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$PLIST"
 /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string mumbrain" "$PLIST"
 
+# v1.81.1 Siri: other names people say for the app, so "add to Mum's Brain" or "Mums Brain" still reaches it
+# (a tester got "Sorry, I can't help you with that on iPhone"). Used by Siri for the App Shortcuts phrases.
+/usr/libexec/PlistBuddy -c "Delete :INAlternativeAppNames" "$PLIST" 2>/dev/null || true
+/usr/libexec/PlistBuddy -c "Add :INAlternativeAppNames array" "$PLIST"
+i=0
+for n in "Mum's Brain" "Mums Brain" "Mum Brain Sorted" "Mom Brain"; do
+  /usr/libexec/PlistBuddy -c "Add :INAlternativeAppNames:$i dict" "$PLIST"
+  /usr/libexec/PlistBuddy -c "Add :INAlternativeAppNames:$i:INAlternativeAppName string $n" "$PLIST"
+  i=$((i+1))
+done
+
 ruby -e "require 'xcodeproj'" 2>/dev/null || sudo gem install xcodeproj --no-document
 ruby scripts/add-widget.rb
 ruby scripts/add-notify.rb
