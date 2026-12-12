@@ -95,6 +95,8 @@ public class RemindersInboxPlugin: CAPPlugin, CAPBridgedPlugin {
             for r in reminders ?? [] {
                 let t = (r.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 if t.isEmpty { continue }
+                // v1.82.1: "remind me when I get home" needs Reminders' location alert, which the app can't do - leave it there
+                if (r.alarms ?? []).contains(where: { $0.structuredLocation != nil || $0.proximity != .none }) { continue }
                 var it: [String: Any] = ["id": r.calendarItemIdentifier, "t": t,
                                          "at": (r.creationDate ?? Date()).timeIntervalSince1970]
                 var note = (r.notes ?? "").trimmingCharacters(in: .whitespacesAndNewlines)

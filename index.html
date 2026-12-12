@@ -1069,7 +1069,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wid-tip{margin:4px 0 10px;padding:12px 15px;border-radius:16px;background:var(--accent-soft);font-size:calc(13.5px * var(--ts));color:var(--ink);line-height:1.45}
 .wid-tip>b:first-child{display:block;margin-bottom:3px;font-size:calc(14.5px * var(--ts));font-weight:600}
 .wid-tip b{font-weight:600}
-.rem-card{margin:0 0 10px}#rem-st:empty{display:none}.siri-tip.rem-or{margin:18px 4px 8px} /* v1.82.0 */
+.rem-card{margin:0 0 10px}.siri-tip.rem-ok{margin:0 4px 10px}#rem-st:empty{display:none}.siri-tip.rem-or{margin:18px 4px 8px} /* v1.82.0 */
 .siri-tip{margin:14px 4px 0;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.45}
 .pg-intro{margin:4px 4px 14px;font-size:15px;color:var(--muted);line-height:1.45}
 .paging .seg.vlist{display:flex;flex-direction:column;background:none;padding:0;gap:0;margin:-8px -16px}
@@ -3453,7 +3453,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.0';
+const APPV='1.82.1';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5524,10 +5524,12 @@ async function takeSiriAdds(){
 /* v1.82.0 Reminders inbox - the Things / OmniFocus way of using Siri. "Hey Siri, remind me to buy nappies" saves to iPhone's
    default Reminders list; when that's the app's own list (named BRAND.short) the app collects what's in it on opening, adds it to
    the Brain dump (a day or time said to Siri comes too, and "remind me at 5pm" keeps an at-time alarm), then deletes it from
-   Reminders. No app name to say, so Siri can't mix it up with a contact called "Mum". Off until switched on in Settings › Siri.
+   Reminders. No app name to say, so Siri can't mix it up with a contact called "Mum". v1.82.1: no on/off switch, just a one-off
+   Set up in Settings › Siri (permission + list); it only collects from the app's own list, so nothing moves until that list is
+   made the default. Reminders with a location ("when I get home") are left in Reminders, as the app can't do location alerts.
    Read, save, then delete (like Siri adds); ids already saved are remembered so nothing is added twice if deleting fails. */
 var RMI=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.RemindersInbox)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('RemindersInbox'))):null;
-function remOn(){return !!RMI&&(state.prefs&&state.prefs.rem)==='on';}
+function remOn(){return !!RMI;} // v1.82.1: no switch - always collects once Reminders access is allowed (nothing to collect until then)
 var remBusy=false,remSt=null;
 async function takeReminders(){
   if(!remOn()||remBusy)return;
@@ -5915,19 +5917,19 @@ document.getElementById('s-lists').addEventListener('click',e=>{
 /* v1.82.0 Settings › Siri & Shortcuts: the Reminders inbox switch and what (if anything) is left to set up */
 async function remPaint(){
   const el=document.getElementById('rem-st');if(!el||!RMI)return;
-  if(!remOn()){el.innerHTML='';return;}
   const s=await remCheck(false),app=esc(BRAND.short);
   if(!document.getElementById('rem-st'))return;
-  el.innerHTML=!s?'':(s.access!=='full'
-    ?`<div class="wid-tip"><b>${app} can’t see Reminders yet</b>In iPhone Settings › Apps › ${app} › Reminders, choose <b>Full Access</b>.</div>`
+  el.innerHTML=!s?'':s.access==='none'
+    ?`<div class="pg-card rem-card"><div class="setrow" data-rem="setup"><span class="stx"><span class="sl">Use Siri’s reminders</span></span><button class="fam-joinbtn">Set up</button></div></div>`
+    :s.access!=='full'
+    ?`<div class="wid-tip"><b>${app} can’t see Reminders</b>In iPhone Settings › Apps › ${app} › Reminders, choose <b>Full Access</b>.</div>`
     :!s.isDefault
     ?`<div class="wid-tip"><b>One last step</b>In iPhone Settings › Apps › Reminders › <b>Default List</b>, choose <b>${app}</b>. Then anything you ask Siri to remind you about comes here.</div>`
-    :`<p class="siri-tip">All set. Your ${app} list in Reminders is the default, so Siri’s reminders come here.</p>`);
+    :`<p class="siri-tip rem-ok">All set. Reminders with a place, like “when I get home”, stay in Reminders.</p>`;
 }
 document.getElementById('siri-box').addEventListener('click',async e=>{
   const r=e.target.closest('[data-rem]');if(!r||!RMI)return;
-  const on=r.dataset.rem==='on';state.prefs.rem=on?'on':'off';save();paintSettings();
-  if(on){await remCheck(true);remPaint();takeReminders();}
+  await remCheck(true);remPaint();takeReminders();
 });
 function paintSettings(){
   setTimeout(sgSync,0);
@@ -5964,9 +5966,7 @@ function paintSettings(){
     <div class="wid-tip"><b>💡 ${esc(BRAND.short)} tip</b>You can add two medium widgets to your Home Screen, one that shows your jobs for the day and the other the events for the week. Or mix and match as you wish.</div>
     <p class="siri-tip"><b>To add one:</b> hold an empty spot on your Home Screen until the apps wiggle, tap <b>Edit</b> › <b>Add Widget</b>, search for <b>${esc(BRAND.short)}</b>, pick a size and tap <b>Add Widget</b>.</p>
     <p class="siri-tip">Jobs ticked off on a widget are ticked in the app too.</p>`;
-  const ro=remOn();
   document.getElementById('siri-box').innerHTML=(RMI?`<div class="siri-card"><b>Hey Siri, remind me to ${esc(BRAND.egRem)}</b><small>Add a day or time if you like. It moves into your Brain dump when you next open ${esc(BRAND.short)}.</small></div>
-    <div class="pg-card rem-card"><div class="setrow pg-sw" data-rem="${ro?'off':'on'}"><span class="stx"><span class="sl">Collect from Reminders</span></span><button class="ssw${ro?' on':''}" role="switch" aria-checked="${ro}" aria-label="Collect from Reminders"><i></i></button></div></div>
     <div id="rem-st"></div>
     <p class="siri-tip rem-or">Or say:</p>`:'')+`<div class="siri-card"><b>Hey Siri, new job in ${esc(BRAND.short)}</b><small>Or “${esc(BRAND.short)}, new job”. Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
     <div class="siri-card"><b>Hey Siri, what’s on today in ${esc(BRAND.short)}?</b><small>Siri reads out today’s events and the jobs still to do.</small></div>
