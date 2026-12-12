@@ -1067,7 +1067,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .siri-card:not(.wid) b::before{content:'“'}.siri-card:not(.wid) b::after{content:'”'}
 .siri-card small{display:block;margin-top:4px;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.4}
 .wid-tip{margin:4px 0 10px;padding:12px 15px;border-radius:16px;background:var(--accent-soft);font-size:calc(13.5px * var(--ts));color:var(--ink);line-height:1.45}
-.wid-tip b{display:block;margin-bottom:3px;font-size:calc(14.5px * var(--ts));font-weight:600}
+.wid-tip>b:first-child{display:block;margin-bottom:3px;font-size:calc(14.5px * var(--ts));font-weight:600}
+.wid-tip b{font-weight:600}
 .siri-tip{margin:14px 4px 0;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.45}
 .pg-intro{margin:4px 4px 14px;font-size:15px;color:var(--muted);line-height:1.45}
 .paging .seg.vlist{display:flex;flex-direction:column;background:none;padding:0;gap:0;margin:-8px -16px}
@@ -3450,7 +3451,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.81.1';
+const APPV='1.81.2';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5671,7 +5672,7 @@ const SROWS=[
     {k:'cel',l:'Celebration',f:'Celebration',ic:'party',v:()=>segV('s-cele')},
     {k:'bh',l:'Bank holidays',f:'Bank holidays',part:'bh',ic:'flag',v:()=>segV('s-bh'),show:()=>!document.getElementById('s-bhw').hidden},
     {k:'grp',l:'Event groups',f:'Bank holidays',part:'grp',ic:'tag',v:()=>{const n=evGroups().length;return n?String(n):'None';},show:()=>!document.getElementById('s-grpw').hidden},
-    {k:'siri',l:'Siri & Shortcuts',f:'Siri & Shortcuts',ic:'mic',intro:'Nothing to switch on. Siri already knows these, so just say:'},
+    {k:'siri',l:'Siri & Shortcuts',f:'Siri & Shortcuts',ic:'mic',intro:'Add jobs and hear your day hands-free. Just say:'},
     {k:'wid',l:'Widgets',f:'Widgets',ic:'widget',intro:'See your day and tick jobs off from your Home Screen, without opening the app.'},
     {k:'bk',l:'Backup',f:'Backup',ic:'cloud',v:()=>document.getElementById('icb-box').hidden?'':'iCloud '+(segV('s-icb')==='On'?'on':'off')}]],
   ['Appearance',[
@@ -5913,6 +5914,7 @@ function paintSettings(){
     <p class="siri-tip">Jobs ticked off on a widget are ticked in the app too.</p>`;
   document.getElementById('siri-box').innerHTML=`<div class="siri-card"><b>Hey Siri, add to ${esc(BRAND.short)}</b><small>Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
     <div class="siri-card"><b>Hey Siri, what’s on today in ${esc(BRAND.short)}?</b><small>Siri reads out today’s events and the jobs still to do.</small></div>
+    <div class="wid-tip"><b>First time using Siri with ${esc(BRAND.short)}?</b>Siri may ask to turn on ${esc(BRAND.short)}’s shortcuts. Tap <b>Turn On</b>. If it asks “${esc(BRAND.short)} or Phone?”, pick ${esc(BRAND.short)}. It only asks once.<br><br>If Siri just says it can’t help, open the <b>Shortcuts</b> app, tap <b>${esc(BRAND.short)}</b>, then <b>ⓘ</b>, and switch Siri on.</div>
     <p class="siri-tip">Jobs you add with Siri appear when you next open the app.</p>
     <p class="siri-tip">Got an Action Button? Go to iPhone Settings › Action Button › Shortcut › ${esc(BRAND.short)} › Add a job, for one-press adding. Both are also in the Shortcuts app.</p>`;
   if(NUI){const bm=bdrMode();document.querySelectorAll('[data-bdr]').forEach(b=>b.classList.toggle('on',b.dataset.bdr===bm));
