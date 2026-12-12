@@ -3453,7 +3453,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.3';
+const APPV='1.82.4';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5925,7 +5925,7 @@ async function remPaint(){
     ?`<div class="wid-tip"><b>${app} can’t see Reminders</b>In iPhone Settings › Apps › ${app} › Reminders, choose <b>Full Access</b>.</div>`
     :!s.isDefault
     ?`<div class="wid-tip"><b>One last step</b>In iPhone Settings › Apps › Reminders › <b>Default List</b>, choose <b>${app}</b>. Then anything you ask Siri to remind you about comes here.</div>`
-    :`<p class="siri-tip rem-ok">All set. Reminders with a place, like “when I get home”, stay in Reminders.</p>`;
+    :`<p class="siri-tip rem-ok"><b>All set.</b> ${app} is your default list in Reminders, so Siri’s reminders come here. Ones with a place, like “when I get home”, stay in Reminders.</p>`;
 }
 document.getElementById('siri-box').addEventListener('click',async e=>{
   const r=e.target.closest('[data-rem]');if(!r||!RMI)return;
