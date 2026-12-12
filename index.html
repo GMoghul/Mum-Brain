@@ -3451,7 +3451,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.81.5';
+const APPV='1.81.6';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5994,7 +5994,7 @@ st.addEventListener('click',e=>{
   }
   if(b.dataset.shops){state.prefs.shop=b.dataset.shops;if(b.dataset.shops==='on')justOn[SHOP]=1;else delete justOn[SHOP];if(b.dataset.shops==='off'&&ui.filter===SHOP)ui.filter=null;render();}
   if(b.dataset.parks){state.prefs.park=b.dataset.parks;if(b.dataset.parks==='on')justOn[PARK]=1;else delete justOn[PARK];if(b.dataset.parks==='off'&&ui.filter===PARK)ui.filter=null;render();}
-  if(b.dataset.cel){state.prefs.cel=b.dataset.cel;if(b.dataset.cel!=='off'){closeSettings();setTimeout(()=>celebrate('preview'),250);}}
+  if(b.dataset.cel){state.prefs.cel=b.dataset.cel;if(b.dataset.cel!=='off')setTimeout(()=>celebrate('preview'),150);} // v1.81.6: plays over Settings (tester: it used to drop you back on Brain dump)
   applyPrefs();paintSettings();save();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.classList.contains('open'))closeSettings();});
@@ -6077,7 +6077,7 @@ document.getElementById('sh-replay').addEventListener('click',()=>openWl('share'
 document.getElementById('ex-replay').addEventListener('click',()=>openWl('extras'));
 window.openExtra=k=>{const i=(SETS.extras||[]).findIndex(x=>x.art&&x.art.kind===k);if(i<0)return;
   const f=KEY+'-seen-'+k;try{if(localStorage.getItem(f))return;localStorage.setItem(f,'1');}catch(e){return;}setTimeout(()=>openWl('extras',false,i),250);};
-document.getElementById('s-family').addEventListener('click',e=>{if(e.target.closest('[data-fam="how"]')){closeSettings();setTimeout(()=>openWl('share'),300);}});
+document.getElementById('s-family').addEventListener('click',e=>{if(e.target.closest('[data-fam="how"]'))openWl('share');}); // v1.81.6: opens over Settings, like the other guides
 document.getElementById('wl-replay').addEventListener('click',()=>openWl('welcome'));
 let seen=null;try{seen=localStorage.getItem(WK);}catch(e){}
 // people already using the app (they have jobs) don't need the welcome; brand-new lists get it once
