@@ -1846,7 +1846,7 @@ const BRAND={
      art:{kind:'tick',done:'Email re mat leave dates',jobs:['Book car MOT','Toy rotation']}},
     {h:'Move things around',p:'Hold a job, then drag it up or down. On the Week tab you can also drag it to another day.',eg:'Hard day? Tap Lighter day on Today to move the less important jobs to tomorrow.',
      art:{kind:'move',jobs:['Book dentist for Adam','Organise soft play with Marisa','Toy rotation']}},
-    {h:'Find your way around',p:'The icons at the top right of every page: search your jobs, open the calendar, and Settings.',eg:'Settings is the gear. Themes, fonts, the morning summary, family sharing and backup all live there.',
+    {h:'Find your way around',p:'The icons at the top right of every page: search your jobs, open the calendar, and Settings.',
      art:{kind:'icons'}}
   ],
   howtoNote:'That’s it, really.',     // v1.71.0 handwritten line on the last How it works screen (matches the tester video)
@@ -3453,7 +3453,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.4';
+const APPV='1.82.5';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
