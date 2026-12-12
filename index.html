@@ -3453,7 +3453,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.1';
+const APPV='1.82.2';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5968,11 +5968,8 @@ function paintSettings(){
     <p class="siri-tip">Jobs ticked off on a widget are ticked in the app too.</p>`;
   document.getElementById('siri-box').innerHTML=(RMI?`<div class="siri-card"><b>Hey Siri, remind me to ${esc(BRAND.egRem)}</b><small>Add a day or time if you like. It moves into your Brain dump when you next open ${esc(BRAND.short)}.</small></div>
     <div id="rem-st"></div>
-    <p class="siri-tip rem-or">Or say:</p>`:'')+`<div class="siri-card"><b>Hey Siri, new job in ${esc(BRAND.short)}</b><small>Or “${esc(BRAND.short)}, new job”. Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
-    <div class="siri-card"><b>Hey Siri, what’s on today in ${esc(BRAND.short)}?</b><small>Siri reads out today’s events and the jobs still to do.</small></div>
-    <div class="wid-tip"><b>First time using Siri with ${esc(BRAND.short)}?</b>Siri may ask to turn on ${esc(BRAND.short)}’s shortcuts. Tap <b>Turn On</b>. It only asks once.<br><br>If Siri just says it can’t help, open the <b>Shortcuts</b> app, tap <b>${esc(BRAND.short)}</b>, then <b>ⓘ</b>, and switch Siri on.</div>
-    <p class="siri-tip">Jobs you add with Siri appear when you next open the app.</p>
-    <p class="siri-tip">Got an Action Button? Go to iPhone Settings › Action Button › Shortcut › ${esc(BRAND.short)} › Add a job, for one-press adding. Both are also in the Shortcuts app.</p>`;
+    <p class="siri-tip rem-or">Or say:</p>`:'')+`<div class="siri-card"><b>Hey Siri, new job in ${esc(BRAND.short)}</b><small>Siri asks “What’s the job?”.</small></div>
+    <div class="siri-card"><b>Hey Siri, what’s on today in ${esc(BRAND.short)}?</b><small>Siri reads out today’s events and jobs.</small></div>`; // v1.82.2: trimmed - the Reminders route leads, these are the extras
   if(RMI)remPaint();
   if(NUI){const bm=bdrMode();document.querySelectorAll('[data-bdr]').forEach(b=>b.classList.toggle('on',b.dataset.bdr===bm));
     document.getElementById('bdr-own').hidden=bm!=='own';document.getElementById('bdr-at').value=bdrTime()||'21:00';}
