@@ -3456,7 +3456,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.10';
+const APPV='1.82.11';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -4354,7 +4354,6 @@ function openEditor(id,defaults){
   fTitle.value=draft.title;fNote.value=draft.note||'';fTitle.classList.remove('bad');
   document.getElementById('ed-h').textContent=isNew?'New job':'Edit job';
   fDel.style.display=isNew?'none':'';
-  document.getElementById('f-send').style.display=isNew?'none':'';
   paintSwatches();const c=draft.color||'';setMore(!!c&&!frontCols.includes(c));newlist.hidden=true;clIn.value='';paintCl();fDel.classList.remove('arm');fDel.textContent='Delete';
   document.getElementById('own-add').hidden=true;document.getElementById('own-in').value='';
   document.getElementById('grp-add').hidden=true;grpIn.value='';
