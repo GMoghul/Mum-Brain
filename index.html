@@ -1957,7 +1957,7 @@ hintsTouch();document.addEventListener('visibilitychange',()=>{if(document.visib
  set('fb-recommend','textContent',BRAND.recommendQ);
  const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content=BRAND.short;}
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // true only in the App Store version
-const IPHONE_APP=NATIVE&&!!window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios'; // Android: iPhone-only extras (iCloud, widgets, Apple push) stay off until their Android versions are built
+const IPHONE_APP=NATIVE&&!!window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios'; // Android: iPhone-only extras (iCloud, Apple push) stay off; widgets have their own Android version (android-widget/) until their Android versions are built
 /* iPhone app only: while a sheet (New job, project, Settings) is open, the page underneath is held still
    (it can't scroll), so the phone has nothing to push up when the keyboard appears and the sheet's top stays
    in view. When the sheet closes, the page goes back to exactly where it was. */
@@ -5468,7 +5468,7 @@ if(LN){
    The widget can't read the app's storage, so the app hands it a small summary (the next 8 days of jobs,
    the brain dump count and the theme colours) through a shared space on the phone. The widget moves on to
    the next day by itself at midnight; it's refreshed whenever jobs change or the app is closed. */
-var WB=IPHONE_APP?((window.Capacitor.Plugins&&window.Capacitor.Plugins.WidgetBridge)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('WidgetBridge'))):null;
+var WB=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.WidgetBridge)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('WidgetBridge'))):null;
 var widgetTimer=null,widgetLast='';
 async function takeWidgetTicks(){
   if(!WB||!WB.takeTicks)return;

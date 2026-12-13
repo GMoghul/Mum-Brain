@@ -1,9 +1,10 @@
 # Adds Android-only extras to the generated Android project (run on GitHub after "npx cap sync android"):
 #  1. App shortcuts: hold the app icon for "Add a job", "Brain dump", "Today" and "This week".
 #  2. A Quick Settings button ("Add a job") for the swipe-down panel.
-#  3. mumbrain:// links, so both of the above open the right page (handled by openLink() in index.html).
+#  3. Home-screen widgets (Today and This week), from the files in android-widget/.
+#  4. mumbrain:// links, so both of the above open the right page (handled by openLink() in index.html).
 # The android/ folder is made fresh on every build, so all of this is written in here, not saved in the repo.
-import os
+import os, shutil
 
 PKG = 'com.gmoghul.mumbrainsorted'
 root = os.path.join(os.path.dirname(__file__), '..', 'android', 'app', 'src', 'main')
@@ -22,6 +23,10 @@ write('res/values/mb_extras.xml', '''
     <string name="mb_dump">Brain dump</string>
     <string name="mb_today">Today</string>
     <string name="mb_week">This week</string>
+    <string name="mb_w_today">Today</string>
+    <string name="mb_w_today_desc">Today\'s day and jobs. Stretch it wider to see the jobs listed.</string>
+    <string name="mb_w_week">This week</string>
+    <string name="mb_w_week_desc">Monday to Sunday, with your events and jobs.</string>
 </resources>
 ''')
 
@@ -109,6 +114,17 @@ public class AddJobTileService extends TileService {
 }
 ''' % PKG)
 
+# ---------- home-screen widgets: copy in android-widget/ (Java code, layouts, pictures) ----------
+wsrc = os.path.join(os.path.dirname(__file__), '..', 'android-widget')
+jdst = os.path.join(root, 'java', *PKG.split('.'))
+for f in os.listdir(os.path.join(wsrc, 'java')):
+    shutil.copy(os.path.join(wsrc, 'java', f), os.path.join(jdst, f))   # includes MainActivity (adds the widget plugin)
+for dirpath, _, files in os.walk(os.path.join(wsrc, 'res')):
+    rel = os.path.relpath(dirpath, os.path.join(wsrc, 'res'))
+    os.makedirs(os.path.join(res, rel), exist_ok=True)
+    for f in files:
+        shutil.copy(os.path.join(dirpath, f), os.path.join(res, rel, f))
+
 # ---------- manifest ----------
 mp = os.path.join(root, 'AndroidManifest.xml')
 m = open(mp, encoding='utf-8').read()
@@ -132,6 +148,18 @@ if 'mb_shortcuts' not in m:
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <receiver android:name=".TodayWidget" android:exported="false" android:label="@string/mb_w_today">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/mb_today_info" />
+        </receiver>
+        <receiver android:name=".WeekWidget" android:exported="false" android:label="@string/mb_w_week">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/mb_week_info" />
+        </receiver>
     </application>'''
     assert m.count('</application>') == 1
     m = m.replace('</application>', svc.lstrip('\n'), 1)
