@@ -1,10 +1,17 @@
 package com.gmoghul.mumbrainsorted;
 
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 // Android side of the app's WidgetBridge (the iPhone one is ios-widget/App/WidgetBridgePlugin.swift).
 // The app hands over a small summary of the next days' jobs as JSON (widgetData() in index.html);
@@ -45,5 +52,32 @@ public class WidgetBridgePlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("adds", "[]");
         call.resolve(r);
+    }
+
+    // Backup file (Android): opens the phone's own "Save to" screen, so it can go in Downloads, a folder or Google Drive.
+    // (Android apps can't use the website share sheet that the iPhone uses for this.)
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/json");
+        i.putExtra(Intent.EXTRA_TITLE, call.getString("name", "backup.json"));
+        startActivityForResult(call, i, "fileSaved");
+    }
+
+    @ActivityCallback
+    private void fileSaved(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null || result.getData().getData() == null) {
+            call.reject("Not saved", "cancelled");
+            return;
+        }
+        Uri u = result.getData().getData();
+        try (OutputStream o = getContext().getContentResolver().openOutputStream(u, "wt")) {
+            o.write(call.getString("json", "").getBytes(StandardCharsets.UTF_8));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Couldn't save", "failed");
+        }
     }
 }

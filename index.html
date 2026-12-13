@@ -5654,8 +5654,8 @@ const SROWS=[
     {k:'cel',l:'Celebration',f:'Celebration',ic:'party',v:()=>segV('s-cele')},
     {k:'bh',l:'Bank holidays',f:'Bank holidays',part:'bh',ic:'flag',v:()=>segV('s-bh'),show:()=>!document.getElementById('s-bhw').hidden},
     {k:'grp',l:'Event groups',f:'Bank holidays',part:'grp',ic:'tag',v:()=>{const n=evGroups().length;return n?String(n):'None';},show:()=>!document.getElementById('s-grpw').hidden},
-    {k:'siri',l:'Siri & Shortcuts',f:'Siri & Shortcuts',ic:'mic',intro:'Nothing to switch on. Siri already knows these, so just say:'},
-    {k:'wid',l:'Widgets',f:'Widgets',ic:'widget',intro:'See your day and tick jobs off from your Home Screen, without opening the app.'},
+    {k:'siri',l:ANDROID_APP?'Shortcuts':'Siri & Shortcuts',f:'Siri & Shortcuts',ic:'mic',intro:ANDROID_APP?'Nothing to switch on. Add jobs without opening the app first:':'Nothing to switch on. Siri already knows these, so just say:'},
+    {k:'wid',l:'Widgets',f:'Widgets',ic:'widget',intro:ANDROID_APP?'See your day and your week from your Home screen, without opening the app.':'See your day and tick jobs off from your Home Screen, without opening the app.'},
     {k:'bk',l:'Backup',f:'Backup',ic:'cloud',v:()=>document.getElementById('icb-box').hidden?'':'iCloud '+(segV('s-icb')==='On'?'on':'off')}]],
   ['Appearance',[
     {k:'theme',l:'Theme',f:'Theme',ic:'palette',v:()=>{const P=state.prefs;if(P.style==='wash'){const x=PALETTES.find(p=>p.id===P.palette);return 'Watercolour'+(x?' · '+x.name:'');}
@@ -5887,14 +5887,21 @@ function paintSettings(){
   document.getElementById('siri-field').hidden=!NUI;
   /* v1.80.6: Settings › Widgets - what each widget shows and how to add one (widgets are added from the Home Screen) */
   document.getElementById('wid-field').hidden=!NUI;
-  document.getElementById('wid-box').innerHTML=`<div class="siri-card wid"><b>Today, small</b><small>Today’s date and how many jobs are left, with a + to add one.</small></div>
+  document.getElementById('wid-box').innerHTML=ANDROID_APP?`<div class="siri-card wid"><b>Today</b><small>Today’s date and how many jobs are left, with a + to add one. Stretch it wider to see today’s jobs listed.</small></div>
+    <div class="siri-card wid"><b>This week</b><small>Monday to Sunday at a glance, with each day’s events and jobs.</small></div>
+    <div class="wid-tip"><b>💡 ${esc(BRAND.short)} tip</b>Put Today next to This week on your Home screen, so you can see your jobs for the day and the rest of the week together.</div>
+    <p class="siri-tip"><b>To add one:</b> hold an empty spot on your Home screen, tap <b>Widgets</b>, find <b>${esc(BRAND.short)}</b>, then tap or drag the one you want onto your screen. Hold it again to change its size.</p>`
+    :`<div class="siri-card wid"><b>Today, small</b><small>Today’s date and how many jobs are left, with a + to add one.</small></div>
     <div class="siri-card wid"><b>Today, medium</b><small>Today’s jobs. Tap the circle to tick one off.</small></div>
     <div class="siri-card wid"><b>Week, medium</b><small>This week’s events at a glance, Monday to Sunday.</small></div>
     <div class="siri-card wid"><b>Week, large</b><small>This week’s events, with today’s jobs underneath.</small></div>
     <div class="wid-tip"><b>💡 ${esc(BRAND.short)} tip</b>You can add two medium widgets to your Home Screen, one that shows your jobs for the day and the other the events for the week. Or mix and match as you wish.</div>
     <p class="siri-tip"><b>To add one:</b> hold an empty spot on your Home Screen until the apps wiggle, tap <b>Edit</b> › <b>Add Widget</b>, search for <b>${esc(BRAND.short)}</b>, pick a size and tap <b>Add Widget</b>.</p>
     <p class="siri-tip">Jobs ticked off on a widget are ticked in the app too.</p>`;
-  document.getElementById('siri-box').innerHTML=`<div class="siri-card"><b>Hey Siri, add to ${esc(BRAND.short)}</b><small>Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
+  document.getElementById('siri-box').innerHTML=ANDROID_APP?`<div class="siri-card"><b>Hold the app icon</b><small>Hold the ${esc(BRAND.short)} icon on your Home screen for Add a job, Brain dump, Today and This week. Drag one onto your Home screen to keep it there.</small></div>
+    <div class="siri-card"><b>Add a job from anywhere</b><small>Swipe down from the top of the screen twice, tap the pencil (or ✎ Edit), and drag <b>Add a job</b> into your quick buttons.</small></div>
+    <p class="siri-tip">To add jobs hands-free, tap the microphone on your keyboard and speak.</p>`
+    :`<div class="siri-card"><b>Hey Siri, add to ${esc(BRAND.short)}</b><small>Siri asks “What’s the job?”. Add a day or time if you like, e.g. “${esc(BRAND.egSiri)}”.</small></div>
     <div class="siri-card"><b>Hey Siri, what’s on today in ${esc(BRAND.short)}?</b><small>Siri reads out today’s events and the jobs still to do.</small></div>
     <p class="siri-tip">Jobs you add with Siri appear when you next open the app.</p>
     <p class="siri-tip">Got an Action Button? Go to iPhone Settings › Action Button › Shortcut › ${esc(BRAND.short)} › Add a job, for one-press adding. Both are also in the Shortcuts app.</p>`;
@@ -6065,7 +6072,8 @@ if(!seen){if(state.tasks.length){try{localStorage.setItem(WK,'1');}catch(e){}}el
 
 tidy();
 returnOld();
-render();setTimeout(bhRefresh,4000); // v1.40.0: fetch newer bank holidays now and then
+render();setTimeout(bhRefresh,4000);
+if(ANDROID_APP){const h=document.getElementById('bk-hint');if(h)h.textContent='Saves a copy of your jobs to your phone or Google Drive, so you can restore them on any phone.';} // v1.40.0: fetch newer bank holidays now and then
 /* ask the phone to keep this app's saved jobs rather than clearing them to free space */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{});}catch(e){}
 document.getElementById('bk-save').addEventListener('click',async()=>{
@@ -6074,6 +6082,12 @@ document.getElementById('bk-save').addEventListener('click',async()=>{
   const n=state.tasks.filter(t=>t.list!==SHARED&&!t.shop).length,name=BRAND.backupPrefix+today()+'-'+n+'-job'+(n===1?'':'s')+'.json';
   const hint=document.getElementById('bk-hint');
   const done=msg=>{try{localStorage.setItem(KEY+'-lastbk',JSON.stringify({at:new Date().toISOString(),n}));}catch(err){}paintBk();hint.textContent=msg;};
+  // Android app: the phone's own "Save to" screen (Downloads, a folder or Google Drive), through WidgetBridge.saveFile
+  if(ANDROID_APP&&WB&&WB.saveFile){
+    try{await WB.saveFile({name,json});done('Backup saved. Keep it somewhere you’ll find it, like Google Drive or a '+BRAND.short+' folder.');}
+    catch(err){hint.textContent=err&&err.code==='cancelled'?'Backup not saved. Tap Save a backup, then choose where to keep it.':'Couldn’t save the backup. Try again.';}
+    return;
+  }
   // phones: open the share sheet so "Save to Files" lets you pick the folder (a Home Screen app can't save straight to Downloads)
   if(IOS||/Android/i.test(navigator.userAgent)){
     try{const f=new File([json],name,{type:'application/json'});
@@ -6117,7 +6131,7 @@ document.getElementById('bk-load').addEventListener('change',e=>{
       // an empty backup would only wipe the list, so say so and don't offer to restore it
       if(!(SHARING?own(st.tasks):st.tasks.length)){pendingBk=null;
         box.innerHTML=`<b>Backup from ${fmtStamp(d.savedAt)}</b><span class="bk-empty">This backup is empty – it has no jobs in it.</span>
-        <p>It was probably saved before any jobs were added, so there’s nothing to restore. Nothing on this phone has been changed. If you have a newer backup in your Files app, try that one.</p>
+        <p>It was probably saved before any jobs were added, so there’s nothing to restore. Nothing on this phone has been changed. If you have a newer backup in your ${ANDROID_APP?'Files or Google Drive':'Files app'}, try that one.</p>
 <div class="row"><button class="opt" data-bk="pick">Choose another backup</button><button class="opt" data-bk="cancel">Close</button></div>`;
         box.hidden=false;box.scrollIntoView({block:'nearest',behavior:'smooth'});return;}
       box.innerHTML=SHARING
