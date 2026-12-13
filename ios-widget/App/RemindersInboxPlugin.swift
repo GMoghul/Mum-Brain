@@ -36,12 +36,22 @@ public class RemindersInboxPlugin: CAPPlugin, CAPBridgedPlugin {
         return s == .authorized ? "full" : "denied"
     }
 
-    private func list(_ name: String) -> EKCalendar? {
-        let want = name.lowercased()
-        return store.calendars(for: .reminder).first { $0.title.trimmingCharacters(in: .whitespaces).lowercased() == want }
+    // v1.83.0: a list can go by several names (the shopping list may be "Shopping", "Shopping list" or "Groceries");
+    // the first name is the one used if the app has to make it
+    private func names(_ call: CAPPluginCall) -> [String] {
+        let a = (call.getArray("names") ?? []).compactMap { $0 as? String }.filter { !$0.isEmpty }
+        return a.isEmpty ? [call.getString("name") ?? "Mum Brain"] : a
     }
 
-    private func statusDict(_ name: String) -> [String: Any] {
+    private func list(_ want: [String]) -> EKCalendar? {
+        let cals = store.calendars(for: .reminder)
+        for n in want.map({ $0.lowercased() }) {
+            if let c = cals.first(where: { $0.title.trimmingCharacters(in: .whitespaces).lowercased() == n }) { return c }
+        }
+        return nil
+    }
+
+    private func statusDict(_ name: [String]) -> [String: Any] {
         let a = access()
         guard a == "full" else { return ["access": a, "hasList": false, "isDefault": false] }
         let cal = list(name)
@@ -51,13 +61,13 @@ public class RemindersInboxPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func status(_ call: CAPPluginCall) {
-        let name = call.getString("name") ?? "Mum Brain"
+        let name = names(call)
         store = EKEventStore() // fresh, so a default list changed in iPhone Settings shows straight away
         call.resolve(statusDict(name))
     }
 
     @objc func setup(_ call: CAPPluginCall) {
-        let name = call.getString("name") ?? "Mum Brain"
+        let name = names(call)
         let finish: (Bool) -> Void = { [weak self] granted in
             guard let self = self else { return }
             DispatchQueue.main.async {
@@ -65,7 +75,7 @@ public class RemindersInboxPlugin: CAPPlugin, CAPBridgedPlugin {
                 guard granted, self.access() == "full" else { call.resolve(self.statusDict(name)); return }
                 if self.list(name) == nil {
                     let cal = EKCalendar(for: .reminder, eventStore: self.store)
-                    cal.title = name
+                    cal.title = name[0]
                     cal.cgColor = UIColor(red: 0.55, green: 0.47, blue: 0.80, alpha: 1).cgColor // soft lilac
                     let sources = self.store.sources
                     cal.source = self.store.defaultCalendarForNewReminders()?.source
@@ -86,7 +96,7 @@ public class RemindersInboxPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func peek(_ call: CAPPluginCall) {
-        let name = call.getString("name") ?? "Mum Brain"
+        let name = names(call)
         store = EKEventStore()
         guard access() == "full", let cal = list(name) else { call.resolve(["items": "[]"]); return }
         let pred = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: [cal])

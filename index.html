@@ -1069,7 +1069,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wid-tip{margin:4px 0 10px;padding:12px 15px;border-radius:16px;background:var(--accent-soft);font-size:calc(13.5px * var(--ts));color:var(--ink);line-height:1.45}
 .wid-tip>b:first-child{display:block;margin-bottom:3px;font-size:calc(14.5px * var(--ts));font-weight:600}
 .wid-tip b{font-weight:600}
-.rem-card{margin:0 0 10px}.siri-tip.rem-ok{margin:0 4px 10px}#rem-st:empty{display:none}.siri-tip.rem-or{margin:18px 4px 8px} /* v1.82.0 */
+.rem-card{margin:0 0 10px}.siri-tip.rem-ok{margin:0 4px 10px}#rem-st:empty,#rem-shop:empty{display:none}#rem-st:not(:empty)+.siri-card{margin-top:14px}.rem-off{background:none;border:0;padding:0;margin-left:4px;font:inherit;font-weight:600;color:var(--accent)}.siri-tip.rem-or{margin:18px 4px 8px} /* v1.82.0 */
 .siri-tip{margin:14px 4px 0;font-size:calc(13.5px * var(--ts));color:var(--muted);line-height:1.45}
 .pg-intro{margin:4px 4px 14px;font-size:15px;color:var(--muted);line-height:1.45}
 .paging .seg.vlist{display:flex;flex-direction:column;background:none;padding:0;gap:0;margin:-8px -16px}
@@ -1819,7 +1819,8 @@ const BRAND={
   egJob:'Book car MOT',                // New job box example
   egQuick:['Book dentist appt','Sort out car insurance','Email re annual leave'], // Brain dump add box examples, one picked each time the app opens (v1.76.1; undated, as Brain dump is for jobs with no day yet)
   egSiri:'Dentist for Adam Friday 3pm',
-  egRem:'change my GP appointment',                  // v1.82.0 spoken example for Siri's "remind me to…" (Settings › Siri & Shortcuts)         // v1.46.2 spoken example in Settings › Siri & Shortcuts
+  egRem:'change my GP appointment',
+  egRemShop:'milk',                    // v1.83.0 spoken example for "add … to my shopping list" (Settings › Siri & Shortcuts)                  // v1.82.0 spoken example for Siri's "remind me to…" (Settings › Siri & Shortcuts)         // v1.46.2 spoken example in Settings › Siri & Shortcuts
   egEvent:'Swimming lesson',           // New event box example (v1.34.0 events)
   egGroup:'Kids',                      // New event group example (v1.37.0 Events calendar)
   egProject:'Camping trip',            // New project name example
@@ -3453,7 +3454,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.7';
+const APPV='1.83.0';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5532,7 +5533,7 @@ async function takeSiriAdds(){
 var RMI=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.RemindersInbox)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('RemindersInbox'))):null;
 function remOn(){return !!RMI;} // v1.82.1: no switch - always collects once Reminders access is allowed (nothing to collect until then)
 var remBusy=false,remSt=null;
-async function takeReminders(){
+async function takeRemJobs(){
   if(!remOn()||remBusy)return;
   remBusy=true;
   try{
@@ -5551,6 +5552,31 @@ async function takeReminders(){
   }catch(e){}
   finally{remBusy=false;}
 }
+/* v1.83.0 Siri's shopping list. "Hey Siri, add milk to my shopping list" goes to the Shopping list in Reminders; once set up
+   (a choice, as some families already share that list in Reminders) the app moves those items into its own Shopping list -
+   same add as typing, so duplicates and quantities work the same - then clears them from Reminders. Location ones stay. */
+const REM_SHOP=['Shopping','Shopping List','Groceries','Grocery List']; // Apple's list names, not brand text; first is made if none
+function remShopOn(){return !!RMI&&!!state.prefs&&state.prefs.remShop==='on';}
+async function takeRemShop(){
+  if(!remShopOn()||remBusy)return;
+  remBusy=true;
+  try{
+    const r=await RMI.peek({names:REM_SHOP}),all=JSON.parse((r&&r.items)||'[]');
+    if(!all.length)return;
+    let seen=[];try{seen=JSON.parse(localStorage.getItem(KEY+'-remSeen')||'[]');}catch(e){}
+    const L=all.filter(k=>k.id&&!seen.includes(k.id)).sort((a,b)=>(a.at||0)-(b.at||0));
+    if(L.length){
+      const n=shopAdd(L.map(k=>String(k.t||'').replace(/[\n,;]+/g,' ')).join('\n'));
+      if(n)snack(n===1?'Added 1 item to your Shopping list from Siri':`Added ${n} items to your Shopping list from Siri`);
+      if(typeof render==='function')render();
+    }
+    seen=seen.concat(L.map(k=>k.id)).slice(-300);
+    try{localStorage.setItem(KEY+'-remSeen',JSON.stringify(seen));}catch(e){}
+    await RMI.remove({ids:all.map(k=>k.id)});
+  }catch(e){}
+  finally{remBusy=false;}
+}
+async function takeReminders(){await takeRemJobs();await takeRemShop();}
 async function remCheck(make){ // status for Settings; makes the list again if it was deleted
   if(!RMI)return null;
   try{remSt=await (make?RMI.setup({name:BRAND.short}):RMI.status({name:BRAND.short}));
@@ -5927,9 +5953,18 @@ async function remPaint(){
     :!s.isDefault
     ?`<div class="wid-tip"><b>One last step</b>In iPhone Settings › Apps › Reminders › <b>Default List</b>, choose <b>${app}</b>. Then anything you ask Siri to remind you about comes here.</div>`
     :`<p class="siri-tip rem-ok"><b>All set.</b> ${app} is your default list in Reminders, so Siri’s reminders come here. Ones with a place, like “when I get home”, stay in Reminders.</p>`;
+  const sh=document.getElementById('rem-shop');if(!sh)return;
+  sh.innerHTML=!remShopOn()
+    ?`<div class="pg-card rem-card"><div class="setrow" data-rem="shop"><span class="stx"><span class="sl">Use Siri’s shopping list</span></span><button class="fam-joinbtn">Set up</button></div></div>`
+    :!s||s.access!=='full'
+    ?`<div class="wid-tip"><b>${app} can’t see Reminders</b>In iPhone Settings › Apps › ${app} › Reminders, choose <b>Full Access</b>.</div>`
+    :`<p class="siri-tip rem-ok"><b>All set.</b> Anything Siri adds to the Shopping list in Reminders moves here. <button class="rem-off" data-rem="shopoff">Turn off</button></p>`;
 }
 document.getElementById('siri-box').addEventListener('click',async e=>{
   const r=e.target.closest('[data-rem]');if(!r||!RMI)return;
+  const k=r.dataset.rem;
+  if(k==='shopoff'){state.prefs.remShop='off';save();remPaint();return;}
+  if(k==='shop'){state.prefs.remShop='on';state.prefs.shop='on';save();await RMI.setup({names:REM_SHOP}).catch(()=>{});}
   await remCheck(true);remPaint();takeReminders();
 });
 function paintSettings(){
@@ -5969,6 +6004,8 @@ function paintSettings(){
     <p class="siri-tip">Jobs ticked off on a widget are ticked in the app too.</p>`;
   document.getElementById('siri-box').innerHTML=(RMI?`<div class="siri-card"><b>Hey Siri, remind me to ${esc(BRAND.egRem)}</b><small>Add a day or time if you like. It moves into your Brain dump when you next open ${esc(BRAND.short)}.</small></div>
     <div id="rem-st"></div>
+    <div class="siri-card"><b>Hey Siri, add ${esc(BRAND.egRemShop)} to my shopping list</b><small>It moves into your Shopping list in ${esc(BRAND.short)}.</small></div>
+    <div id="rem-shop"></div>
     <p class="siri-tip rem-or">Or say:</p>`:'')+`<div class="siri-card"><b>Hey Siri, new job in ${esc(BRAND.short)}</b><small>Siri asks “What’s the job?”.</small></div>
     <div class="siri-card"><b>Hey Siri, what’s on today in ${esc(BRAND.short)}?</b><small>Siri reads out today’s events and jobs.</small></div>`; // v1.82.2: trimmed - the Reminders route leads, these are the extras
   if(RMI)remPaint();
