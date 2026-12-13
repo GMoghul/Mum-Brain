@@ -26,7 +26,7 @@ write('res/values/mb_extras.xml', '''
     <string name="mb_today">Today</string>
     <string name="mb_week">This week</string>
     <string name="mb_w_today">Today</string>
-    <string name="mb_w_today_desc">Today\'s day and jobs. Stretch it wider to see the jobs listed.</string>
+    <string name="mb_w_today_desc">Today’s day and jobs. Stretch it wider to see the jobs listed.</string>
     <string name="mb_w_week">This week</string>
     <string name="mb_w_week_desc">Monday to Sunday, with your events and jobs.</string>
 </resources>
