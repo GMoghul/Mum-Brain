@@ -389,6 +389,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .save{flex:1;height:50px;border-radius:14px;background:var(--primary);color:#fff;font-weight:600;font-size:16px}
 .del{height:50px;padding:0 16px;border-radius:14px;background:var(--bg);color:var(--warn);font-weight:600;font-size:15px}
 .del.arm{background:var(--warn);color:#fff}
+.sendb{height:50px;padding:0 14px;border-radius:14px;background:var(--bg);color:var(--primary);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
 
 /* settings */
 .seg3{grid-template-columns:repeat(3,1fr)}
@@ -1545,6 +1546,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 
     <div class="actions">
       <button class="del" id="f-del">Delete</button>
+      <button class="sendb" id="f-send" aria-label="Send by message or email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg><span>Send</span></button>
       <button class="save" id="f-save">Save job</button>
     </div>
   </div>
@@ -3454,7 +3456,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.83.0';
+const APPV='1.82.8';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -4352,6 +4354,7 @@ function openEditor(id,defaults){
   fTitle.value=draft.title;fNote.value=draft.note||'';fTitle.classList.remove('bad');
   document.getElementById('ed-h').textContent=isNew?'New job':'Edit job';
   fDel.style.display=isNew?'none':'';
+  document.getElementById('f-send').style.display=isNew?'none':'';
   paintSwatches();const c=draft.color||'';setMore(!!c&&!frontCols.includes(c));newlist.hidden=true;clIn.value='';paintCl();fDel.classList.remove('arm');fDel.textContent='Delete';
   document.getElementById('own-add').hidden=true;document.getElementById('own-in').value='';
   document.getElementById('grp-add').hidden=true;grpIn.value='';
@@ -4369,6 +4372,53 @@ function openEditor(id,defaults){
     setTimeout(()=>{if(!window._kbUp&&!document.querySelector('#editor.open .f-title:focus')){R.style.setProperty('--skb','0px');R.classList.remove('skbon');}},900);}
   else if(isNew)setTimeout(()=>fTitle.focus({preventScroll:true}),NATIVE?320:60); // first time: wait until the sheet has slid fully up, or the phone shifts the whole screen to find the box
 }
+/* v1.82.8: Send a job or event to someone (WhatsApp, Messages, Mail…) from the job page. Uses what's on the page now,
+   so a changed time can be sent before saving. Events also carry a calendar invite (.ics) they can add with a tap. */
+function sendText(d){
+  const L=[d.title];
+  if(d.date){
+    const e=evEnd(d),a=d.time?fmtTime(d.time):'',b=d.etime?fmtTime(d.etime):'';
+    if(e)L.push(absDay(d.date)+(a?', '+a:'')+' – '+absDay(e)+(b?', '+b:''));
+    else L.push(absDay(d.date)+(a?', '+a+(b?' – '+b:''):(isEv(d)?', all day':'')));
+    if(isRep(d)){const r=repLabel(d,d.date);if(r)L.push(r);}
+  }
+  if(d.due)L.push('Deadline: '+absDay(d.due));
+  if(d.note&&d.note.trim())L.push('',d.note.trim());
+  const cl=(d.checklist||[]).filter(x=>x.text&&x.text.trim());
+  if(cl.length){L.push('');cl.forEach(x=>L.push((x.done?'✓ ':'• ')+x.text.trim()));}
+  return L.join('\n');
+}
+function sendIcs(d){
+  const esc2=v=>String(v||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  const z=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const dd=k=>k.replace(/-/g,'');
+  const at=(k,t)=>{const x=parse(k);const[h,m]=t.split(':').map(Number);x.setHours(h,m,0,0);return x;};
+  const e=evEnd(d);let S,E;
+  if(d.time){const st=at(d.date,d.time);S='DTSTART:'+z(st);
+    const en=d.etime?at(e||d.date,d.etime):e?at(addDays(e,1),'00:00'):new Date(st.getTime()+36e5);E='DTEND:'+z(en);}
+  else{S='DTSTART;VALUE=DATE:'+dd(d.date);E='DTEND;VALUE=DATE:'+dd(addDays(e||d.date,1));}
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//'+BRAND.short+'//EN','METHOD:PUBLISH','BEGIN:VEVENT',
+    'UID:'+d.id+'@mumbrain','DTSTAMP:'+z(new Date()),S,E,'SUMMARY:'+esc2(d.title)];
+  if(isRep(d)&&!e){const W=['SU','MO','TU','WE','TH','FR','SA'];
+    let r={daily:'FREQ=DAILY',weekly:'FREQ=WEEKLY',fortnightly:'FREQ=WEEKLY;INTERVAL=2',monthly:'FREQ=MONTHLY',yearly:'FREQ=YEARLY'}[d.repeat];
+    if(d.repeat==='days')r='FREQ=WEEKLY;BYDAY='+((d.days&&d.days.length?d.days:[parse(d.date).getDay()]).map(i=>W[i]).join(','));
+    if(r){if(d.until)r+=';UNTIL='+dd(d.until)+(d.time?'T235959Z':'');L.push('RRULE:'+r);}}
+  const note=[d.note&&d.note.trim()].concat((d.checklist||[]).filter(x=>x.text&&x.text.trim()).map(x=>'• '+x.text.trim())).filter(Boolean).join('\n');
+  if(note)L.push('DESCRIPTION:'+esc2(note));
+  L.push('END:VEVENT','END:VCALENDAR');
+  return L.join('\r\n')+'\r\n';
+}
+document.getElementById('f-send').addEventListener('click',async()=>{
+  const d=Object.assign({},draft,{title:fTitle.value.trim()||draft.title,note:fNote.value});
+  if(!d.title){fTitle.classList.add('bad');return;}
+  const text=sendText(d);
+  if(isEv(d)&&d.date&&navigator.share&&navigator.canShare){
+    try{const f=new File([sendIcs(d)],(d.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,40)||'Event')+'.ics',{type:'text/calendar'});
+      if(navigator.canShare({files:[f],text})){try{await navigator.share({files:[f],text});}catch(err){}return;}}catch(err){}
+  }
+  try{if(navigator.share){await navigator.share({text});return;}}catch(err){return;}
+  try{await navigator.clipboard.writeText(text);snack('Copied. Paste it into a message.');}catch(err){}
+});
 const fLists=document.getElementById('f-lists'),newlist=document.getElementById('newlist'),nlIn=document.getElementById('nl-in'),
   fCl=document.getElementById('f-cl'),clIn=document.getElementById('cl-in');
 function paintLists(){
