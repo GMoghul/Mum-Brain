@@ -136,6 +136,17 @@ write('res/drawable/ic_stat_mb.xml', '''
 ''')
 shutil.copy(os.path.join(wsrc, 'google-services.json'),
             os.path.join(os.path.dirname(__file__), '..', 'android', 'app', 'google-services.json'))
+# MbMessagingService builds on Firebase Messaging, which Capacitor's plugin keeps to itself, so add it to the app too
+bg = os.path.join(os.path.dirname(__file__), '..', 'android', 'app', 'build.gradle')
+g = open(bg, encoding='utf-8').read()
+if 'mb-firebase-messaging' not in g:
+    g += '''
+// mb-firebase-messaging: for MbMessagingService (shared-list notifications)
+dependencies {
+    implementation "com.google.firebase:firebase-messaging:${project.hasProperty('firebaseMessagingVersion') ? rootProject.ext.firebaseMessagingVersion : '24.1.0'}"
+}
+'''
+    open(bg, 'w', encoding='utf-8').write(g)
 
 # ---------- manifest ----------
 mp = os.path.join(root, 'AndroidManifest.xml')
