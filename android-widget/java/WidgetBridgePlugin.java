@@ -20,9 +20,14 @@ public class WidgetBridgePlugin extends Plugin {
         call.resolve();
     }
 
-    // Shared-list notification key: only used by the iPhone's notification extension for now.
+    // The key that unscrambles shared-list notifications (used by MbMessagingService).
+    // Empty clears it (left the family, or notifications switched off).
     @PluginMethod
     public void setNotify(PluginCall call) {
+        String key = call.getString("key", "");
+        android.content.SharedPreferences.Editor e = getContext().getSharedPreferences(MbWidgets.PREFS, 0).edit();
+        if (key == null || key.isEmpty()) e.remove("notifyKey"); else e.putString("notifyKey", key);
+        e.apply();
         call.resolve();
     }
 

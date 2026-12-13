@@ -1957,7 +1957,9 @@ hintsTouch();document.addEventListener('visibilitychange',()=>{if(document.visib
  set('fb-recommend','textContent',BRAND.recommendQ);
  const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content=BRAND.short;}
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // true only in the App Store version
-const IPHONE_APP=NATIVE&&!!window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios'; // Android: iPhone-only extras (iCloud, Apple push) stay off; widgets have their own Android version (android-widget/) until their Android versions are built
+const IPHONE_APP=NATIVE&&!!window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios'; // Android: iPhone-only extras (iCloud, Siri) stay off; widgets and shared-list notifications have their own Android versions (android-widget/)
+const ANDROID_APP=NATIVE&&!!window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android';
+const NOTIF_SETTINGS=()=>'your phone’s Settings › Notifications › App notifications › '+BRAND.short; // where Android keeps the app's notification switch
 /* iPhone app only: while a sheet (New job, project, Settings) is open, the page underneath is held still
    (it can't scroll), so the phone has nothing to push up when the keyboard appears and the sheet's top stays
    in view. When the sheet closes, the page goes back to exactly where it was. */
@@ -2751,9 +2753,10 @@ async function noteFlush(all){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)noteFlush(true);});
 window.addEventListener('online',()=>noteFlush());
 
-/* Receiving (phone app only): this phone registers with Apple for notifications and tells the family list
-   where to send them, plus whether to make a sound. The phone's own settings (Focus, silent) always apply. */
-var PN=IPHONE_APP?((window.Capacitor.Plugins&&window.Capacitor.Plugins.PushNotifications)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('PushNotifications'))):null;
+/* Receiving (phone app only): this phone registers with Apple (iPhone) or Google (Android) for notifications and
+   tells the family list where to send them, plus whether to make a sound. The phone's own settings (Focus, silent) always apply.
+   The server tells the two apart by the address's shape. Android unscrambles in MbMessagingService (android-widget/). */
+var PN=(IPHONE_APP||ANDROID_APP)?((window.Capacitor.Plugins&&window.Capacitor.Plugins.PushNotifications)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('PushNotifications'))):null;
 let pushToken=null,pushPerm=null,pushDoneFor='';
 const shareNotif=()=>['sound','quiet','off'].includes(state.prefs&&state.prefs.shN)?state.prefs.shN:'sound';
 async function pushSetup(force){
@@ -2805,11 +2808,11 @@ function paintShareHint(){
   const el=document.getElementById('shn-hint');if(!el)return;
   const m=shareNotif();
   el.textContent=pushPerm==='denied'&&m!=='off'
-    ?'Notifications are turned off for '+BRAND.short+'. Turn on Allow Notifications in iPhone Settings › Notifications › '+BRAND.short+'.'
+    ?(ANDROID_APP?'Notifications are turned off for '+BRAND.short+'. Turn them on in '+NOTIF_SETTINGS()+'.':'Notifications are turned off for '+BRAND.short+'. Turn on Allow Notifications in iPhone Settings › Notifications › '+BRAND.short+'.')
     :({sound:'Each change your family makes arrives as its own notification, showing exactly what changed. They’re grouped together so they don’t take over your screen.',
        quiet:'Each change still arrives as its own notification, but silently, straight into your notification list with no sound or banner.',
        off:'You won’t be told about changes, but they still show in your Shared list.'}[m])
-     +(m==='off'?'':' Your iPhone’s own settings, like Focus and silent mode, still apply.');
+     +(m==='off'?'':ANDROID_APP?' Your phone’s own settings, like Do Not Disturb, still apply.':' Your iPhone’s own settings, like Focus and silent mode, still apply.');
 }
 const FAM_HOW='<button class="fam-how" data-fam="how"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>How sharing works<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
 function paintFamily(){
@@ -5441,12 +5444,12 @@ function queueNotifs(){widgetQueue();if(!LN)return;clearTimeout(notifTimer);noti
 function paintNotifHint(){
   const bh=document.getElementById('bdr-hint');
   if(bh)bh.textContent=notifPerm==='denied'&&bdrMode()!=='off'
-    ?'Notifications are turned off for '+BRAND.short+'. Turn on Allow Notifications in iPhone Settings › Notifications › '+BRAND.short+'.'
+    ?(ANDROID_APP?'Notifications are turned off for '+BRAND.short+'. Turn them on in '+NOTIF_SETTINGS()+'.':'Notifications are turned off for '+BRAND.short+'. Turn on Allow Notifications in iPhone Settings › Notifications › '+BRAND.short+'.')
     :bdrMode()==='off'?'A gentle nudge each day to empty your head, at a time that suits you.'
     :'Every day at '+fmtTime(bdrTime())+'. Tap it to go straight to Brain dump.';
   const el=document.getElementById('morn-hint');if(!el)return;
   el.textContent=notifPerm==='denied'
-    ?'Notifications are turned off for '+BRAND.short+'. To get alarms and your morning summary, go to iPhone Settings › Notifications › '+BRAND.short+' and turn on Allow Notifications.'
+    ?(ANDROID_APP?'Notifications are turned off for '+BRAND.short+'. To get alarms and your morning summary, turn them on in '+NOTIF_SETTINGS()+'.':'Notifications are turned off for '+BRAND.short+'. To get alarms and your morning summary, go to iPhone Settings › Notifications › '+BRAND.short+' and turn on Allow Notifications.')
     :''; // v1.52.2: no note needed unless notifications are blocked
 }
 if(LN){
@@ -5581,6 +5584,8 @@ function openLink(u){
     if(v.trim()){addSpoken([v]);}else{ui.refocus=true;window.scrollTo(0,0);render();}
     return;
   }
+  // Android: tapping a shared-list notification opens mumbrain://shared
+  if(/^mumbrain:\/\/shared/i.test(u)){ui.tab='dump';ui.filter=SHARING?SHARED:null;window.scrollTo(0,0);render();return;}
   if(/dump/i.test(u))ui.tab='dump';else if(/week/i.test(u)){ui.tab='week';ui.week=null;}else{ui.tab='today';ui.day=today();}
   window.scrollTo(0,0);render();
 }

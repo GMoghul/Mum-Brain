@@ -17,7 +17,9 @@
         "sound",
         "banner",
         "list"
-      ]
+      ],
+      "smallIcon": "ic_stat_mb",
+      "iconColor": "#3767AE"
     },
     "Keyboard": {
       "resize": "none",

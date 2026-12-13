@@ -1,12 +1,14 @@
 // Mum Brain – shared list notifications.
 // When a phone writes a (scrambled) change to families/{fid}/events, this sends it to every other phone
-// in that family through Apple's notification service, then deletes the event.
+// in that family through Apple's notification service (iPhones) or Firebase Cloud Messaging (Android phones),
+// then deletes the event. An iPhone's address is 64 letters/numbers; anything else is an Android address.
 // It can't read the change: the phones scramble it, and the notification extension on the receiving
 // phone unscrambles it. If that ever fails, the phone shows the plain fallback text below instead.
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { defineSecret } = require('firebase-functions/params');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
+const { getMessaging } = require('firebase-admin/messaging');
 const http2 = require('node:http2');
 const crypto = require('node:crypto');
 
@@ -81,10 +83,32 @@ exports.sharedChange = onDocumentCreated(
       const devices = await getFirestore().collection(`families/${fid}/devices`).get();
       const targets = devices.docs.filter(d => d.id !== e.from && typeof d.get('t') === 'string');
       if (!targets.length) return;
+      const isApple = d => /^[0-9a-f]{64}$/i.test(d.get('t'));
+
+      // Android: a data-only message, so the app's own receiver (MbMessagingService) unscrambles and shows it
+      await Promise.all(targets.filter(d => !isApple(d)).map(async d => {
+        try {
+          await getMessaging().send({
+            token: d.get('t'),
+            data: { iv: e.iv, ct: e.ct, q: d.get('m') === 'quiet' ? '1' : '' },
+            android: { priority: 'high', ttl: 2 * 24 * 3600 * 1000 },
+          });
+        } catch (err) {
+          const code = err && err.code;
+          if (code === 'messaging/registration-token-not-registered' || code === 'messaging/invalid-registration-token') {
+            await d.ref.delete().catch(() => {}); // app removed; it re-registers when opened
+          } else {
+            console.warn('FCM', code, err && err.message);
+          }
+        }
+      }));
+
+      const apple = targets.filter(isApple);
+      if (!apple.length) return;
       const client = http2.connect(APNS);
       client.on('error', () => {});
       try {
-        await Promise.all(targets.map(async d => {
+        await Promise.all(apple.map(async d => {
           const quiet = d.get('m') === 'quiet';
           const aps = {
             alert: { title: 'Shared list', body: 'A shared job has changed. Open the app to see what’s new.' },

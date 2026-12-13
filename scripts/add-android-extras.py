@@ -3,6 +3,8 @@
 #  2. A Quick Settings button ("Add a job") for the swipe-down panel.
 #  3. Home-screen widgets (Today and This week), from the files in android-widget/.
 #  4. mumbrain:// links, so both of the above open the right page (handled by openLink() in index.html).
+#  5. Shared-list notifications: the Firebase file (android-widget/google-services.json), the notification
+#     icon, and MbMessagingService, which unscrambles each change on the phone (in place of Capacitor's own receiver).
 # The android/ folder is made fresh on every build, so all of this is written in here, not saved in the repo.
 import os, shutil
 
@@ -125,6 +127,16 @@ for dirpath, _, files in os.walk(os.path.join(wsrc, 'res')):
     for f in files:
         shutil.copy(os.path.join(dirpath, f), os.path.join(res, rel, f))
 
+# ---------- notifications: small white icon (Android shows it in the status bar) + Firebase file ----------
+write('res/drawable/ic_stat_mb.xml', '''
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M5,3h14a3,3 0,0 1,3 3v9a3,3 0,0 1,-3 3h-7l-5,4v-4H5a3,3 0,0 1,-3 -3V6a3,3 0,0 1,3 -3zM7,7.25v1.5h10v-1.5zM7,10.25v1.5h10v-1.5zM7,13.25v1.5h6v-1.5z"/>
+</vector>
+''')
+shutil.copy(os.path.join(wsrc, 'google-services.json'),
+            os.path.join(os.path.dirname(__file__), '..', 'android', 'app', 'google-services.json'))
+
 # ---------- manifest ----------
 mp = os.path.join(root, 'AndroidManifest.xml')
 m = open(mp, encoding='utf-8').read()
@@ -160,8 +172,17 @@ if 'mb_shortcuts' not in m:
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/mb_week_info" />
         </receiver>
+        <service android:name=".MbMessagingService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_mb" />
     </application>'''
     assert m.count('</application>') == 1
     m = m.replace('</application>', svc.lstrip('\n'), 1)
+    if 'xmlns:tools' not in m:  # needed to switch off Capacitor's own notification receiver
+        m = m.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
     open(mp, 'w', encoding='utf-8').write(m)
 print(open(mp, encoding='utf-8').read())
