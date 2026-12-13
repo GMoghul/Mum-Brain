@@ -3456,7 +3456,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.8';
+const APPV='1.82.9';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -4374,12 +4374,14 @@ function openEditor(id,defaults){
 }
 /* v1.82.8: Send a job or event to someone (WhatsApp, Messages, Mail…) from the job page. Uses what's on the page now,
    so a changed time can be sent before saving. Events also carry a calendar invite (.ics) they can add with a tap. */
-function sendText(d){
-  const L=[d.title];
+const sendKey=d=>JSON.stringify([d.date||null,d.end||null,d.time||null,d.etime||null,d.repeat||'none',d.days||null,d.until||null,d.due||null]);
+function sendText(d,upd){
+  const L=[upd?'Updated: '+d.title:d.title];
   if(d.date){
     const e=evEnd(d),a=d.time?fmtTime(d.time):'',b=d.etime?fmtTime(d.etime):'';
-    if(e)L.push(absDay(d.date)+(a?', '+a:'')+' – '+absDay(e)+(b?', '+b:''));
-    else L.push(absDay(d.date)+(a?', '+a+(b?' – '+b:''):(isEv(d)?', all day':'')));
+    const nw=upd?'Now ':'';
+    if(e)L.push(nw+absDay(d.date)+(a?', '+a:'')+' – '+absDay(e)+(b?', '+b:''));
+    else L.push(nw+absDay(d.date)+(a?', '+a+(b?' – '+b:''):(isEv(d)?', all day':'')));
     if(isRep(d)){const r=repLabel(d,d.date);if(r)L.push(r);}
   }
   if(d.due)L.push('Deadline: '+absDay(d.due));
@@ -4398,7 +4400,7 @@ function sendIcs(d){
     const en=d.etime?at(e||d.date,d.etime):e?at(addDays(e,1),'00:00'):new Date(st.getTime()+36e5);E='DTEND:'+z(en);}
   else{S='DTSTART;VALUE=DATE:'+dd(d.date);E='DTEND;VALUE=DATE:'+dd(addDays(e||d.date,1));}
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//'+BRAND.short+'//EN','METHOD:PUBLISH','BEGIN:VEVENT',
-    'UID:'+d.id+'@mumbrain','DTSTAMP:'+z(new Date()),S,E,'SUMMARY:'+esc2(d.title)];
+    'UID:'+d.id+'@mumbrain','SEQUENCE:'+(d.sendN||0),'DTSTAMP:'+z(new Date()),S,E,'SUMMARY:'+esc2(d.title)];
   if(isRep(d)&&!e){const W=['SU','MO','TU','WE','TH','FR','SA'];
     let r={daily:'FREQ=DAILY',weekly:'FREQ=WEEKLY',fortnightly:'FREQ=WEEKLY;INTERVAL=2',monthly:'FREQ=MONTHLY',yearly:'FREQ=YEARLY'}[d.repeat];
     if(d.repeat==='days')r='FREQ=WEEKLY;BYDAY='+((d.days&&d.days.length?d.days:[parse(d.date).getDay()]).map(i=>W[i]).join(','));
@@ -4411,13 +4413,18 @@ function sendIcs(d){
 document.getElementById('f-send').addEventListener('click',async()=>{
   const d=Object.assign({},draft,{title:fTitle.value.trim()||draft.title,note:fNote.value});
   if(!d.title){fTitle.classList.add('bad');return;}
-  const text=sendText(d);
+  /* v1.82.9: sent before with a different day/time → 'Updated:' at the top, and the invite marked as the newer version
+     (same UID, higher SEQUENCE) so calendars that can update the event replace the old one */
+  const k=sendKey(d),upd=!!(d.sentKey&&d.sentKey!==k);
+  if(upd)d.sendN=(d.sendN||0)+1;
+  const text=sendText(d,upd);
+  const mark=()=>{[draft,find(draft.id)].forEach(x=>{if(x){x.sentKey=k;x.sendN=d.sendN||0;}});if(find(draft.id))save();};
   if(isEv(d)&&d.date&&navigator.share&&navigator.canShare){
     try{const f=new File([sendIcs(d)],(d.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,40)||'Event')+'.ics',{type:'text/calendar'});
-      if(navigator.canShare({files:[f],text})){try{await navigator.share({files:[f],text});}catch(err){}return;}}catch(err){}
+      if(navigator.canShare({files:[f],text})){try{await navigator.share({files:[f],text});mark();}catch(err){}return;}}catch(err){}
   }
-  try{if(navigator.share){await navigator.share({text});return;}}catch(err){return;}
-  try{await navigator.clipboard.writeText(text);snack('Copied. Paste it into a message.');}catch(err){}
+  try{if(navigator.share){await navigator.share({text});mark();return;}}catch(err){return;}
+  try{await navigator.clipboard.writeText(text);mark();snack('Copied. Paste it into a message.');}catch(err){}
 });
 const fLists=document.getElementById('f-lists'),newlist=document.getElementById('newlist'),nlIn=document.getElementById('nl-in'),
   fCl=document.getElementById('f-cl'),clIn=document.getElementById('cl-in');
