@@ -1876,7 +1876,7 @@ const BRAND={
      art:{kind:'proj',name:'Camping trip',done:'Book campsite',steps:['Pack the kids’ wellies','Buy firelighters'],of:'1 of 3'}},
     {h:'Shopping list',p:'Add things as you think of them, with quantities. Items are grouped by aisle, and you can share the list with your family whenever you like.',how:'Switch it on in Settings › Lists, then tap Shopping list at the top of Brain dump.',plan:'plus',
      art:{kind:'shop',groups:[['Fruit & veg',[['Avocados','2']]],['Dairy',[['Milk','2']]]]}},
-    {h:'Share & Sort',p:'Got a letter, a WhatsApp message or a screenshot, from school, a party invite or the plumber? Share it to Mum Brain and it finds the jobs and dates for you. Untick any you don’t need, then save.',how:'In any app, tap Share and choose Mum Brain. Can’t see it? Swipe to the end, tap More and turn it on.',
+    {h:'Snap & Sort',p:'A letter from school, a party invite, a message from the plumber? Snap a photo of the letter, or share the WhatsApp message or a screenshot, to Mum Brain and it finds the jobs and dates for you. Untick any you don’t need, then save.',how:'In any app, tap Share and choose Mum Brain. Can’t see it? Swipe to the end, tap More and turn it on.',
      art:{kind:'share',from:'Message from the plumber',jobs:[['Plumber coming, 9am','Thu',1],['Clear under the sink','Wed',1],['Pay deposit','Fri',0]]}},
     {h:'Park it',p:'Some thoughts aren’t jobs yet. Park a worry here, private to you, and get a gentle nudge to look again. If it needs doing, make it a job.',how:'Switch it on in Settings › Lists, then tap Park it at the top of Brain dump.',plan:'free',
      art:{kind:'park',worry:'Mariam’s behaviour at nursery 😞 She just seems so angry all the time. I need to sit down with her.',nudge:'Sunday'}}
@@ -3456,7 +3456,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.9';
+const APPV='1.82.10';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
