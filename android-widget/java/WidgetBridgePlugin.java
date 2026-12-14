@@ -80,4 +80,19 @@ public class WidgetBridgePlugin extends Plugin {
             call.reject("Couldn't save", "failed");
         }
     }
+
+    // Height of the phone's own button/gesture bar at the bottom, in the page's units. The keyboard's height
+    // includes it, but the page already stops above it, so the app takes it off when lifting the add bar.
+    @PluginMethod
+    public void insets(PluginCall call) {
+        JSObject r = new JSObject();
+        float d = getContext().getResources().getDisplayMetrics().density;
+        int nav = 0;
+        try {
+            androidx.core.view.WindowInsetsCompat w = androidx.core.view.ViewCompat.getRootWindowInsets(getActivity().getWindow().getDecorView());
+            if (w != null) nav = w.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
+        } catch (Exception e) { }
+        r.put("nav", nav / d);
+        call.resolve(r);
+    }
 }

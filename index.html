@@ -314,6 +314,10 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 #settings:not(.open) .sjump{display:none}
 :root.kbon .kjump{transform:translateY(calc(80px + max(env(safe-area-inset-bottom,0px),var(--sab0,0px)) - var(--kb,0px)))}
 .tabs,.wash{transition:opacity .25s,transform .42s cubic-bezier(.38,.7,.125,1)}
+/* Android: the keyboard slides up faster than on iPhone, so the add bar matches its speed and curve */
+:root.android .kbar{transition:transform .28s cubic-bezier(.2,0,0,1)}
+:root.android .kfrost{transition:transform .28s cubic-bezier(.2,0,0,1),opacity .2s}
+:root.android .kjump{transition:opacity .16s,transform .28s cubic-bezier(.2,0,0,1)}
 :root.kbon .tabs,:root.kbon .wash{opacity:0;transform:translateY(24px);pointer-events:none}
 .tabs nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:54px;padding:0;white-space:nowrap;border-radius:18px;font-size:11.5px;font-weight:600;color:var(--muted);transition:background .2s,color .2s}
@@ -1972,6 +1976,10 @@ hintsTouch();document.addEventListener('visibilitychange',()=>{if(document.visib
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); // true only in the App Store version
 const IPHONE_APP=NATIVE&&!!window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios'; // Android: iPhone-only extras (iCloud, Siri) stay off; widgets and shared-list notifications have their own Android versions (android-widget/)
 const ANDROID_APP=NATIVE&&!!window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android';
+if(ANDROID_APP)document.documentElement.classList.add('android');
+/* Android: the keyboard height the phone reports includes its own bottom button bar, which the page already stops
+   above, so take that off (window._navH, read through WidgetBridge.insets) or the add bar ends up too high */
+const kbLift=h=>ANDROID_APP?Math.max(0,h-(window._navH||0)):h;
 const NOTIF_SETTINGS=()=>'your phone’s Settings › Notifications › App notifications › '+BRAND.short; // where Android keeps the app's notification switch
 /* iPhone app only: while a sheet (New job, project, Settings) is open, the page underneath is held still
    (it can't scroll), so the phone has nothing to push up when the keyboard appears and the sheet's top stays
@@ -1989,7 +1997,7 @@ if(NATIVE){
   let kbShown=false;
   const RR=document.documentElement;
   if(KB){try{KB.addListener('keyboardDidHide',()=>{kbShown=false;});
-    KB.addListener('keyboardWillShow',i=>{window._kbUp=true;RR.style.setProperty('--skb',i.keyboardHeight+'px');RR.classList.add('skbon');try{if(i.keyboardHeight>100)localStorage.setItem(KEY+'-kbh',String(Math.round(i.keyboardHeight)));}catch(e){}});
+    KB.addListener('keyboardWillShow',i=>{window._kbUp=true;RR.style.setProperty('--skb',kbLift(i.keyboardHeight)+'px');RR.classList.add('skbon');try{if(i.keyboardHeight>100)localStorage.setItem(KEY+'-kbh',String(Math.round(i.keyboardHeight)));}catch(e){}});
     // once the sheet has risen, make sure the box being typed in is in view
     KB.addListener('keyboardDidShow',()=>{kbShown=true;const a=document.activeElement;if(a&&a.closest&&a.closest('.sheet'))setTimeout(()=>{try{a.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},460);});
     KB.addListener('keyboardWillHide',()=>{window._kbUp=false;RR.style.setProperty('--skb','0px');RR.classList.remove('skbon');});}catch(e){}}
@@ -2065,7 +2073,7 @@ if(NATIVE){
    ka.addEventListener('pointerdown',e=>{if(document.activeElement===k)e.preventDefault();}); // keep the keyboard up
    ka.addEventListener('click',()=>{if(!tch)quickAdd();});}
   window.addEventListener('scroll',()=>{if(held&&document.activeElement===k&&window.scrollY)window.scrollTo(0,0);},{passive:true});
-  if(KB){try{KB.addListener('keyboardWillShow',i=>up(i.keyboardHeight));KB.addListener('keyboardWillHide',down);}catch(e){}}
+  if(KB){try{KB.addListener('keyboardWillShow',i=>up(kbLift(i.keyboardHeight)));KB.addListener('keyboardWillHide',down);}catch(e){}}
   else if(window.visualViewport){const vv=window.visualViewport; // web version: follow the visible area instead
     const f=()=>{const h=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);if(h>80)up(h);else down();};vv.addEventListener('resize',f);}
 }
@@ -5485,6 +5493,7 @@ if(LN){
    the brain dump count and the theme colours) through a shared space on the phone. The widget moves on to
    the next day by itself at midnight; it's refreshed whenever jobs change or the app is closed. */
 var WB=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.WidgetBridge)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('WidgetBridge'))):null;
+if(ANDROID_APP&&WB&&WB.insets){const g=()=>WB.insets().then(r=>{if(r&&r.nav>0)window._navH=r.nav;}).catch(()=>{});g();setTimeout(g,1500);}
 var widgetTimer=null,widgetLast='';
 async function takeWidgetTicks(){
   if(!WB||!WB.takeTicks)return;
