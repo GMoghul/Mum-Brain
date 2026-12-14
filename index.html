@@ -1202,10 +1202,12 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-foot{max-width:460px;width:100%;margin:0 auto;flex:none;padding-top:14px}
 /* shorter screens (most Android phones, small iPhones): the guide scrolls inside if needed and the dots and button
    always keep their own space, so text never runs into the dots or under the bottom strip */
-.wl-body{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.wl-body{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:8px;padding-bottom:8px}
+/* the picture and words sit in the middle of the space above the dots (auto margins, so a tall page still scrolls from the top) */
+.wl-body>:first-child{margin-top:auto}
+.wl-body>:last-child{margin-bottom:auto}
 .wl-body::-webkit-scrollbar{display:none}
 @media (max-height:800px){
-  .wl-body{padding-top:min(4vh,28px)}
   .wl-art{margin-bottom:18px;min-height:0}
   .wl-body h2{font-size:32px;margin:6px 0 10px}
   .wl-body p{font-size:16px;line-height:1.45}
