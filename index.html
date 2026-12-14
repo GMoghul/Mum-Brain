@@ -6086,7 +6086,13 @@ if(!seen){if(state.tasks.length){try{localStorage.setItem(WK,'1');}catch(e){}}el
 tidy();
 returnOld();
 render();setTimeout(bhRefresh,4000);
-if(ANDROID_APP){const h=document.getElementById('bk-hint');if(h)h.textContent='Saves a copy of your jobs to your phone or Google Drive, so you can restore them on any phone.';} // v1.40.0: fetch newer bank holidays now and then
+if(ANDROID_APP){const h=document.getElementById('bk-hint');if(h)h.textContent='Saves a copy of your jobs to your phone or Google Drive, so you can restore them on any phone.';}
+/* Android TEST builds only: Settings › Help › "Get the latest test version" downloads the newest test app.
+   Take this out before the Play Store version (updates will come through Google Play then). */
+const ANDROID_TEST_URL='https://github.com/GMoghul/Mum-Brain/releases/download/android-test/Mum-Brain-test.apk';
+if(ANDROID_APP){const col=document.querySelector('#wl-replay')&&document.querySelector('#wl-replay').closest('.help-col');
+  if(col){col.insertAdjacentHTML('beforeend',`<button class="fam-how" id="ota-get"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Get the latest test version</button>`);
+    document.getElementById('ota-get').addEventListener('click',()=>{snack('Downloading… tap it when it’s done, then tap Update');setTimeout(()=>{location.href=ANDROID_TEST_URL;},400);});}} // v1.40.0: fetch newer bank holidays now and then
 /* ask the phone to keep this app's saved jobs rather than clearing them to free space */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{});}catch(e){}
 document.getElementById('bk-save').addEventListener('click',async()=>{
