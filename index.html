@@ -1202,7 +1202,19 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .ml i:first-child{border-top:0}
 .wl-art .ml i.on{color:var(--accent);font-weight:600}
 .wl-art .ml s{margin-left:auto;width:5px;height:10px;border:solid var(--accent);border-width:0 2.2px 2.2px 0;transform:rotate(45deg) translateY(-2px)}
-.wl-foot{max-width:460px;width:100%;margin:0 auto}
+.wl-foot{max-width:460px;width:100%;margin:0 auto;flex:none;padding-top:14px}
+/* v1.82.13: the picture and words sit in the middle of the space above the dots (auto margins, so a tall page still
+   scrolls from the top); the dots and button always keep their own space, so text never runs into them */
+.wl-body{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:8px;padding-bottom:8px}
+.wl-body::-webkit-scrollbar{display:none}
+.wl-body>:first-child{margin-top:auto}
+.wl-body>:last-child{margin-bottom:auto}
+@media (max-height:800px){ /* small iPhones (SE, mini) */
+  .wl-art{margin-bottom:18px;min-height:0}
+  .wl-body h2{font-size:32px;margin:6px 0 10px}
+  .wl-body p{font-size:16px;line-height:1.45}
+  .wl-note{margin-top:14px}
+}
 .wl-dots{display:flex;justify-content:center;gap:8px;margin-bottom:18px}
 .wl-dots button{width:8px;height:8px;padding:0;border-radius:8px;background:var(--line);transition:width .2s,background .2s}
 .wl-dots button.on{width:22px;background:var(--accent)}
@@ -3463,7 +3475,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.12';
+const APPV='1.82.13';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
