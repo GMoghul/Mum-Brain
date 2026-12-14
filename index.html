@@ -5604,6 +5604,17 @@ function openLink(u){
 }
 if(CAPP){
   try{CAPP.addListener('appUrlOpen',e=>openLink(e&&e.url));}catch(e){}
+  /* Android back button/gesture: a Settings page → the Settings list; an open sheet → close it (same as tapping outside);
+     the guides → skip; another tab → Brain dump; Brain dump → put the app away (never closes it with unsaved work) */
+  if(ANDROID_APP)try{CAPP.addListener('backButton',()=>{
+    if(st.classList.contains('open')&&st.querySelector('.sheet').classList.contains('paging')){stPage(null);return;}
+    const open=[...document.querySelectorAll('.open[aria-hidden="false"]')].filter(x=>x.querySelector(':scope>.scrim'))
+      .sort((x,y)=>(parseInt(getComputedStyle(x).zIndex)||0)-(parseInt(getComputedStyle(y).zIndex)||0));
+    if(open.length){open[open.length-1].querySelector(':scope>.scrim').click();return;}
+    const wl=document.getElementById('welcome');if(wl&&!wl.hidden){const sk=wl.querySelector('.wl-skip');if(sk){sk.click();return;}}
+    if(ui.tab!=='dump'){ui.tab='dump';window.scrollTo(0,0);render();return;}
+    try{CAPP.minimizeApp();}catch(e){}
+  });}catch(e){}
   try{CAPP.getLaunchUrl().then(r=>openLink(r&&r.url)).catch(()=>{});}catch(e){}
 }
 if(WB){
@@ -5969,7 +5980,8 @@ document.getElementById('fb-send').addEventListener('click',async()=>{
 function closeSettings(){for(const k in justOn)delete justOn[k];st.classList.remove('open');st.setAttribute('aria-hidden','true');}
 st.addEventListener('click',e=>{
   const b=e.target.closest('[data-sact],button[data-pal],button[data-washv],button[data-sharp],button[data-sty],button[data-font],button[data-mode],button[data-ts],button[data-spc],button[data-tidy],button[data-cel],button[data-nudge],button[data-lite],button[data-bkpark],button[data-evon],button[data-morn],button[data-mstyle],button[data-mjobs],button[data-bdr],button[data-projs],button[data-parks],button[data-shops],button[data-icb],button[data-wkv],button[data-start]');if(!b)return;
-  if(b.dataset.sact){closeSettings();return;}
+  // Done on one of the Settings pages goes back to the main Settings list; Done there (or tapping outside) closes Settings
+  if(b.dataset.sact){if(b.classList.contains('x')&&st.querySelector('.sheet').classList.contains('paging')){stPage(null);return;}closeSettings();return;}
   if(b.dataset.pal)state.prefs.palette=b.dataset.pal;
   if(b.dataset.washv)state.prefs.washv=b.dataset.washv;
   if(b.dataset.sharp)state.prefs.sharp=b.dataset.sharp;
