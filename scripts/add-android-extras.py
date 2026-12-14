@@ -168,6 +168,14 @@ dependencies {
 # ---------- manifest ----------
 mp = os.path.join(root, 'AndroidManifest.xml')
 m = open(mp, encoding='utf-8').read()
+# Keyboard: like the iPhone app, the page doesn't shrink when the keyboard opens; the app lifts the add bar itself
+# (Android shrinking the page as well sent the add bar right up to the top of the screen).
+import re
+if 'windowSoftInputMode' in m:
+    m = re.sub(r'android:windowSoftInputMode="[^"]*"', 'android:windowSoftInputMode="adjustNothing"', m)
+else:
+    m = re.sub(r'(<activity\b[^>]*?android:name="[^"]*MainActivity")', r'\1\n            android:windowSoftInputMode="adjustNothing"', m, count=1)
+assert 'adjustNothing' in m
 if 'mb_shortcuts' not in m:
     act = '''
             <intent-filter>

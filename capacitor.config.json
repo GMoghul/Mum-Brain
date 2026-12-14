@@ -23,7 +23,7 @@
     },
     "Keyboard": {
       "resize": "none",
-      "resizeOnFullScreen": true
+      "resizeOnFullScreen": false
     },
     "PushNotifications": {
       "presentationOptions": [
