@@ -5,16 +5,21 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.BlurMaskFilter;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
-import android.text.style.StrikethroughSpan;
-import android.text.style.StyleSpan;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -22,27 +27,21 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
 
-// Draws the Android home-screen widgets from the summary the app saves (see WidgetBridgePlugin).
-// Same data as the iPhone widgets (widgetData() in index.html): days = the next 8 days of jobs,
-// wk = this week and next (Mon-Sun) with events and jobs, theme = the app's colours.
+// Android home-screen widgets, drawn as pictures so they look the same as the iPhone ones
+// (MbDraw does the layout). The app saves a summary of the coming days (widgetData() in index.html,
+// via WidgetBridgePlugin); the widgets redraw from it. Tapping a job's circle ticks it off; the app
+// picks the tick up next time it opens (takeTicks), like on the iPhone.
 final class MbWidgets {
     static final String PREFS = "mb_widget";
+    static final String TICK = "com.gmoghul.mumbrainsorted.WIDGET_TICK";
 
-    private static final int[] JOBS = {R.id.mb_j0, R.id.mb_j1, R.id.mb_j2, R.id.mb_j3, R.id.mb_j4};
-    private static final int[] WD = {R.id.mb_wd0, R.id.mb_wd1, R.id.mb_wd2, R.id.mb_wd3, R.id.mb_wd4, R.id.mb_wd5, R.id.mb_wd6};
-    private static final int[] WI = {R.id.mb_wi0, R.id.mb_wi1, R.id.mb_wi2, R.id.mb_wi3, R.id.mb_wi4, R.id.mb_wi5, R.id.mb_wi6};
+    private static final int[] SLOTS = {R.id.mb_t0, R.id.mb_t1, R.id.mb_t2, R.id.mb_t3, R.id.mb_t4, R.id.mb_t5, R.id.mb_t6};
 
     private MbWidgets() {}
-
-    static class Theme {
-        int bg = 0xFFFBFAF8, ink = 0xFF23201C, muted = 0xFF6B645B, accent = 0xFF3F6FB8, dot = 0xFFC9C3BA;
-        int w1 = 0xFFB8A3E8, w2 = 0xFF93B6EE, w3 = 0xFF9DD3CE;
-        int washAlpha = 150;
-    }
 
     static JSONObject data(Context c) {
         try {
@@ -62,36 +61,158 @@ final class MbWidgets {
         }
     }
 
-    private static int col(String s, int def) {
+    static void drawToday(Context c, AppWidgetManager m, int id) { draw(c, m, id, false); }
+    static void drawWeek(Context c, AppWidgetManager m, int id) { draw(c, m, id, true); }
+
+    // ---------- the app's summary → MbDraw.Data ----------
+    static MbDraw.Data model(JSONObject j, Date now) {
+        MbDraw.Data d = new MbDraw.Data();
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.UK).format(now);
+        d.day = today;
+        if (j == null) return d;
+        d.has = true;
+        d.dump = j.optInt("dump");
+        d.late = j.optInt("late");
+        JSONObject t = j.optJSONObject("theme");
+        if (t != null) {
+            d.ink = t.optString("ink");
+            d.muted = t.optString("muted");
+            d.line = t.optString("line");
+            d.mode = t.optString("mode", "light");
+            d.font = t.optString("font", "sfround");
+        }
+        JSONArray days = j.optJSONArray("days");
+        if (days != null) for (int i = 0; i < days.length(); i++) {
+            JSONObject x = days.optJSONObject(i);
+            if (x == null || !today.equals(x.optString("d"))) continue;
+            d.n = x.optInt("n", -1);
+            d.nd = x.optInt("nd", -1);
+            JSONArray jobs = x.optJSONArray("jobs");
+            if (jobs != null) for (int k = 0; k < jobs.length(); k++) {
+                JSONObject q = jobs.optJSONObject(k);
+                if (q == null || q.optBoolean("ev")) continue;
+                MbDraw.Job jb = new MbDraw.Job();
+                jb.id = q.optString("id");
+                jb.t = q.optString("t");
+                jb.tm = q.optString("tm");
+                jb.c = q.optString("c");
+                jb.done = q.optBoolean("done");
+                d.jobs.add(jb);
+            }
+            break;
+        }
+        // this week's events: laid out as bars by the app (wl); older versions only sent wk (one pill per day)
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.setTime(now);
+        cal.add(java.util.Calendar.DAY_OF_MONTH, -((cal.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7));
+        String mon = new SimpleDateFormat("yyyy-MM-dd", Locale.UK).format(cal.getTime());
+        d.bars = new ArrayList<>();
+        JSONArray wl = j.optJSONArray("wl");
+        boolean found = false;
+        if (wl != null) for (int i = 0; i < wl.length(); i++) {
+            JSONObject w = wl.optJSONObject(i);
+            if (w == null || !mon.equals(w.optString("w"))) continue;
+            found = true;
+            JSONArray b = w.optJSONArray("b");
+            if (b != null) for (int k = 0; k < b.length(); k++) {
+                JSONObject q = b.optJSONObject(k);
+                if (q == null) continue;
+                MbDraw.Bar bar = new MbDraw.Bar();
+                bar.t = q.optString("t");
+                bar.c = q.optString("c");
+                bar.s = q.optInt("s");
+                bar.e = q.optInt("e");
+                bar.r = q.optInt("r");
+                d.bars.add(bar);
+            }
+        }
+        JSONArray wk = j.optJSONArray("wk");
+        if (!found && wk != null) {
+            for (int i = 0; i < wk.length(); i++) {
+                JSONObject x = wk.optJSONObject(i);
+                if (x == null) continue;
+                String dd = x.optString("d");
+                int col = -1;
+                for (int k = 0; k < 7; k++) {
+                    java.util.Calendar cc = (java.util.Calendar) cal.clone();
+                    cc.add(java.util.Calendar.DAY_OF_MONTH, k);
+                    if (new SimpleDateFormat("yyyy-MM-dd", Locale.UK).format(cc.getTime()).equals(dd)) { col = k; break; }
+                }
+                if (col < 0) continue;
+                JSONArray e = x.optJSONArray("e");
+                if (e != null) for (int k = 0; k < e.length(); k++) {
+                    JSONObject q = e.optJSONObject(k);
+                    if (q == null) continue;
+                    MbDraw.Bar bar = new MbDraw.Bar();
+                    bar.t = q.optString("t");
+                    bar.c = q.optString("c");
+                    bar.s = col;
+                    bar.e = col;
+                    bar.r = k;
+                    d.bars.add(bar);
+                }
+            }
+        }
+        return d;
+    }
+
+    // ---------- drawing ----------
+    private static void draw(Context c, AppWidgetManager m, int id, boolean week) {
         try {
-            return s == null || s.isEmpty() ? def : Color.parseColor(s);
-        } catch (Exception e) {
-            return def;
-        }
-    }
+            float dens = c.getResources().getDisplayMetrics().density;
+            Bundle o = m.getAppWidgetOptions(id);
+            // portrait phone: width = the smallest width, height = the tallest height
+            int wdp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            int hdp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+            if (wdp <= 0) wdp = week ? 360 : 170;
+            if (hdp <= 0) hdp = week ? 380 : 170;
 
-    static Theme theme(JSONObject d) {
-        Theme t = new Theme();
-        JSONObject o = d == null ? null : d.optJSONObject("theme");
-        if (o == null) return t;
-        t.bg = col(o.optString("bg"), t.bg);
-        t.ink = col(o.optString("ink"), t.ink);
-        t.muted = col(o.optString("muted"), t.muted);
-        t.accent = col(o.optString("accent"), t.accent);
-        JSONArray w = o.optJSONArray("w");
-        if (w != null && w.length() >= 3) {
-            // w = [top row, decorations, bottom row, middle row]
-            t.w1 = col(w.optString(0), t.w1);
-            t.w2 = col(w.length() >= 4 ? w.optString(3) : w.optString(1), t.w2);
-            t.w3 = col(w.optString(2), t.w3);
-        }
-        double wash = o.optDouble("wash", 0.75);
-        t.washAlpha = (int) Math.max(60, Math.min(255, 255 * wash * 0.8));
-        return t;
-    }
+            float radius = 24;
+            if (Build.VERSION.SDK_INT >= 31) {
+                try { radius = c.getResources().getDimension(android.R.dimen.system_app_widget_background_radius) / dens; } catch (Exception ignored) {}
+            }
+            // keep the picture a sensible size (widgets have a memory limit)
+            float scale = dens;
+            float px = wdp * hdp * scale * scale;
+            if (px > 1_400_000f) scale = (float) Math.sqrt(1_400_000f / (wdp * hdp));
+            Bitmap bmp = Bitmap.createBitmap(Math.max(1, Math.round(wdp * scale)), Math.max(1, Math.round(hdp * scale)), Bitmap.Config.ARGB_8888);
+            Canvas cv = new Canvas(bmp);
+            boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            Date now = new Date();
+            MbDraw.Data d = model(data(c), now);
+            MbDraw dr = new MbDraw(new Gfx(c, cv, scale), d, now, wdp, hdp, radius, night);
+            if (week) dr.week(hdp >= 260);
+            else if (wdp >= 200) dr.todayMedium();
+            else dr.todaySmall();
 
-    private static String ymd(Date d) {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.UK).format(d);
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.mb_canvas);
+            v.setImageViewBitmap(R.id.mb_img, bmp);
+            v.setOnClickPendingIntent(R.id.mb_root, link(c, week ? "mumbrain://week" : "mumbrain://today", week ? 11 : 1));
+            v.setOnClickPendingIntent(R.id.mb_add, link(c, "mumbrain://add", 2));
+            // the tick circles: each a small tap area laid over the picture (Android 12 and later)
+            int n = 0;
+            if (Build.VERSION.SDK_INT >= 31) {
+                Class<?> who = week ? WeekWidget.class : TodayWidget.class;
+                for (MbDraw.Tap t : dr.taps) {
+                    if (n >= SLOTS.length) break;
+                    int s = SLOTS[n];
+                    v.setViewLayoutWidth(s, t.w, TypedValue.COMPLEX_UNIT_DIP);
+                    v.setViewLayoutHeight(s, t.h, TypedValue.COMPLEX_UNIT_DIP);
+                    v.setViewLayoutMargin(s, RemoteViews.MARGIN_LEFT, t.x, TypedValue.COMPLEX_UNIT_DIP);
+                    v.setViewLayoutMargin(s, RemoteViews.MARGIN_TOP, t.y, TypedValue.COMPLEX_UNIT_DIP);
+                    Intent i = new Intent(c, who).setAction(TICK)
+                            .setData(Uri.parse("mbtick://" + id + "/" + n))
+                            .putExtra("id", t.id).putExtra("day", t.day);
+                    v.setOnClickPendingIntent(s, PendingIntent.getBroadcast(c, 1000 + id * 10 + n, i,
+                            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+                    v.setViewVisibility(s, View.VISIBLE);
+                    n++;
+                }
+            }
+            for (int i = n; i < SLOTS.length; i++) v.setViewVisibility(SLOTS[i], View.GONE);
+            m.updateAppWidget(id, v);
+        } catch (Exception ignored) {
+        }
     }
 
     private static PendingIntent link(Context c, String url, int code) {
@@ -100,156 +221,178 @@ final class MbWidgets {
         return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    // card colour, the three painted rows and the round + button
-    private static void frame(Context c, RemoteViews v, Theme t, String open) {
-        v.setInt(R.id.mb_bg, "setColorFilter", t.bg);
-        v.setInt(R.id.mb_w1, "setColorFilter", t.w1);
-        v.setInt(R.id.mb_w2, "setColorFilter", t.w2);
-        v.setInt(R.id.mb_w3, "setColorFilter", t.w3);
-        v.setInt(R.id.mb_w1, "setImageAlpha", t.washAlpha);
-        v.setInt(R.id.mb_w2, "setImageAlpha", t.washAlpha);
-        v.setInt(R.id.mb_w3, "setImageAlpha", t.washAlpha);
-        v.setInt(R.id.mb_add_c, "setColorFilter", t.accent);
-        v.setOnClickPendingIntent(R.id.mb_root, link(c, open, 1));
-        v.setOnClickPendingIntent(R.id.mb_add, link(c, "mumbrain://add", 2));
-    }
-
-    private static void text(RemoteViews v, int id, CharSequence s, int colour) {
-        v.setTextViewText(id, s);
-        v.setTextColor(id, colour);
-    }
-
-    private static void span(SpannableStringBuilder b, String s, Object... what) {
-        int a = b.length();
-        b.append(s);
-        for (Object w : what) b.setSpan(w, a, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-    }
-
-    // ---------- Today ----------
-    static void drawToday(Context c, AppWidgetManager m, int id) {
+    // ---------- ticking a job off from the widget ----------
+    static void onReceive(Context c, Intent i) {
+        if (i == null || !TICK.equals(i.getAction())) return;
+        String id = i.getStringExtra("id"), day = i.getStringExtra("day");
+        if (id == null || day == null) return;
         try {
-            Bundle o = m.getAppWidgetOptions(id);
-            boolean wide = o != null && o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) >= 200;
-            JSONObject d = data(c);
-            Theme t = theme(d);
-            RemoteViews v = new RemoteViews(c.getPackageName(), wide ? R.layout.mb_today_medium : R.layout.mb_today_small);
-            frame(c, v, t, "mumbrain://today");
-
-            Date now = new Date();
-            text(v, R.id.mb_weekday, new SimpleDateFormat("EEEE", Locale.UK).format(now), wide ? t.muted : t.ink);
-            text(v, R.id.mb_date, new SimpleDateFormat("d MMMM", Locale.UK).format(now), t.muted);
-
-            JSONObject day = null;
-            JSONArray days = d == null ? null : d.optJSONArray("days");
-            String today = ymd(now);
-            if (days != null) for (int i = 0; i < days.length(); i++) {
-                JSONObject x = days.optJSONObject(i);
-                if (x != null && today.equals(x.optString("d"))) { day = x; break; }
-            }
-            int n = day == null ? 0 : day.optInt("n"), nd = day == null ? 0 : day.optInt("nd"), left = n - nd;
-
-            String count;
-            if (d == null) count = "Open the app once";
-            else if (n == 0) count = "No jobs today";
-            else if (left == 0) count = "All done";
-            else if (nd > 0) count = nd + " of " + n + " done";
-            else count = n == 1 ? "1 job today" : n + " jobs today";
-            text(v, R.id.mb_count, count, t.muted);
-
-            if (wide) {
-                int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-                text(v, R.id.mb_greet, (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + "!", t.ink);
-                JSONArray jobs = day == null ? null : day.optJSONArray("jobs");
-                int shown = 0;
-                if (jobs != null) for (int i = 0; i < jobs.length() && shown < JOBS.length; i++) {
-                    JSONObject j = jobs.optJSONObject(i);
-                    if (j == null || j.optBoolean("done")) continue; // like the iPhone: what's still to do
-                    SpannableStringBuilder b = new SpannableStringBuilder();
-                    span(b, "○  ", new ForegroundColorSpan(col(j.optString("c"), t.dot)), new StyleSpan(Typeface.BOLD));
-                    span(b, j.optString("t"), new ForegroundColorSpan(t.ink));
-                    String tm = j.optString("tm");
-                    if (!tm.isEmpty()) span(b, "  " + tm, new ForegroundColorSpan(t.muted), new RelativeSizeSpan(0.85f));
-                    v.setTextViewText(JOBS[shown], b);
-                    v.setViewVisibility(JOBS[shown], View.VISIBLE);
-                    shown++;
-                }
-                for (int i = shown; i < JOBS.length; i++) v.setViewVisibility(JOBS[i], View.GONE);
-                if (shown == 0) {
-                    text(v, R.id.mb_msg, d == null ? "Open the app once to see your jobs here." : n == 0 ? "Nothing planned" : "All done today", t.muted);
-                    v.setViewVisibility(R.id.mb_msg, View.VISIBLE);
-                } else {
-                    v.setViewVisibility(R.id.mb_msg, View.GONE);
-                }
-                int more = left - shown;
-                text(v, R.id.mb_more, more > 0 ? "+" + more + " more" : "", t.muted);
-            }
-            m.updateAppWidget(id, v);
-        } catch (Exception ignored) {
-        }
-    }
-
-    // ---------- This week ----------
-    static void drawWeek(Context c, AppWidgetManager m, int id) {
-        try {
-            JSONObject d = data(c);
-            Theme t = theme(d);
-            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.mb_week);
-            frame(c, v, t, "mumbrain://week");
-            Date now = new Date();
-            text(v, R.id.mb_title, "This week", t.ink);
-            text(v, R.id.mb_month, new SimpleDateFormat("MMMM", Locale.UK).format(now), t.muted);
-
-            JSONArray wk = d == null ? null : d.optJSONArray("wk");
-            String today = ymd(now);
-            int at = -1;
-            if (wk != null) for (int i = 0; i < wk.length(); i++) {
-                JSONObject x = wk.optJSONObject(i);
-                if (x != null && today.equals(x.optString("d"))) { at = i; break; }
-            }
-            int start = at < 0 ? -1 : (at / 7) * 7;
-
-            // day labels come from the calendar, so they're right even before the app has sent anything
-            Calendar cal = Calendar.getInstance();
-            int back = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7; // days since Monday
-            cal.add(Calendar.DAY_OF_MONTH, -back);
-            SimpleDateFormat lab = new SimpleDateFormat("EEE d", Locale.UK);
-            for (int r = 0; r < 7; r++) {
-                boolean isToday = r == back;
-                SpannableStringBuilder l = new SpannableStringBuilder();
-                span(l, lab.format(cal.getTime()), new ForegroundColorSpan(isToday ? t.accent : t.muted));
-                if (isToday) l.setSpan(new StyleSpan(Typeface.BOLD), 0, l.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                v.setTextViewText(WD[r], l);
-                cal.add(Calendar.DAY_OF_MONTH, 1);
-
-                SpannableStringBuilder b = new SpannableStringBuilder();
-                JSONObject x = start < 0 || wk == null ? null : wk.optJSONObject(start + r);
-                if (x != null) {
-                    int shown = 0;
-                    JSONArray e = x.optJSONArray("e"), j = x.optJSONArray("j");
-                    // events first (filled dot), then jobs still to do (open dot), like the iPhone's Week widget
-                    if (e != null) for (int i = 0; i < e.length() && shown < 4; i++, shown++) item(b, e.optJSONObject(i), "● ", false, t);
-                    if (j != null) for (int i = 0; i < j.length() && shown < 4; i++) {
-                        JSONObject q = j.optJSONObject(i);
-                        if (q == null || q.optBoolean("x")) continue;
-                        item(b, q, "○ ", false, t);
-                        shown++;
+            android.content.SharedPreferences p = c.getSharedPreferences(PREFS, 0);
+            boolean nowDone = true;
+            JSONObject root = data(c);
+            if (root != null) {
+                JSONArray days = root.optJSONArray("days");
+                if (days != null) for (int k = 0; k < days.length(); k++) {
+                    JSONObject x = days.optJSONObject(k);
+                    if (x == null || !day.equals(x.optString("d"))) continue;
+                    JSONArray jobs = x.optJSONArray("jobs");
+                    if (jobs != null) for (int q = 0; q < jobs.length(); q++) {
+                        JSONObject jb = jobs.optJSONObject(q);
+                        if (jb == null || !id.equals(jb.optString("id"))) continue;
+                        nowDone = !jb.optBoolean("done");
+                        jb.put("done", nowDone);
+                        if (x.has("nd")) x.put("nd", Math.max(0, x.optInt("nd") + (nowDone ? 1 : -1)));
                     }
-                    int more = x.optInt("n") - shown;
-                    if (more > 0) span(b, "   +" + more, new ForegroundColorSpan(t.muted));
                 }
-                v.setTextViewText(WI[r], b);
-                v.setTextColor(WI[r], t.ink);
             }
-            m.updateAppWidget(id, v);
+            JSONArray ticks;
+            try { ticks = new JSONArray(p.getString("ticks", "[]")); } catch (Exception e) { ticks = new JSONArray(); }
+            JSONArray keep = new JSONArray();
+            for (int k = 0; k < ticks.length(); k++) {
+                JSONObject t = ticks.optJSONObject(k);
+                if (t != null && !(id.equals(t.optString("id")) && day.equals(t.optString("d")))) keep.put(t);
+            }
+            JSONObject t = new JSONObject();
+            t.put("id", id);
+            t.put("d", day);
+            t.put("done", nowDone);
+            t.put("at", System.currentTimeMillis() / 1000.0);
+            keep.put(t);
+            android.content.SharedPreferences.Editor e = p.edit().putString("ticks", keep.toString());
+            if (root != null) e.putString("widget", root.toString());
+            e.apply();
         } catch (Exception ignored) {
         }
+        updateAll(c);
     }
 
-    private static void item(SpannableStringBuilder b, JSONObject o, String mark, boolean done, Theme t) {
-        if (o == null) return;
-        if (b.length() > 0) b.append("    ");
-        span(b, mark, new ForegroundColorSpan(col(o.optString("c"), t.dot)));
-        if (done) span(b, o.optString("t"), new ForegroundColorSpan(t.muted), new StrikethroughSpan());
-        else span(b, o.optString("t"), new ForegroundColorSpan(t.ink));
+    // the app collects the ticks when it opens
+    static String takeTicks(Context c) {
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, 0);
+        String s = p.getString("ticks", "[]");
+        p.edit().remove("ticks").apply();
+        return s == null ? "[]" : s;
+    }
+
+    // ---------- MbCanvas on an Android Canvas ----------
+    static final class Gfx implements MbCanvas {
+        private static Typeface[] faces;
+        private static Bitmap icon, mark;
+        private final Canvas cv;
+        private final float s;
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+
+        Gfx(Context c, Canvas cv, float scale) {
+            this.cv = cv;
+            this.s = scale;
+            stroke.setStyle(Paint.Style.STROKE);
+            if (faces == null) {
+                Typeface[] f = new Typeface[9];
+                f[SYS] = Typeface.create("sans-serif", Typeface.NORMAL);
+                f[SYS_MED] = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+                f[SYS_SEMI] = Build.VERSION.SDK_INT >= 28 ? Typeface.create(Typeface.DEFAULT, 600, false) : f[SYS_MED];
+                f[NEWS_MED_IT] = font(c, R.font.mb_newsreader_mediumitalic, Typeface.create(Typeface.SERIF, Typeface.ITALIC));
+                f[NEWS_REG] = font(c, R.font.mb_newsreader_regular, Typeface.SERIF);
+                f[FRAUN_IT] = font(c, R.font.mb_fraunces_italic, Typeface.create(Typeface.SERIF, Typeface.ITALIC));
+                f[FRAUN_SEMI] = font(c, R.font.mb_fraunces_semibold, Typeface.create(Typeface.SERIF, Typeface.BOLD));
+                f[FIG_MED] = font(c, R.font.mb_figtree_medium, f[SYS]);
+                f[FIG_SEMI] = font(c, R.font.mb_figtree_semibold, f[SYS_MED]);
+                faces = f;
+            }
+            if (icon == null) icon = BitmapFactory.decodeResource(c.getResources(), R.drawable.mb_brain);
+            if (mark == null) mark = BitmapFactory.decodeResource(c.getResources(), R.drawable.mb_brain_mark);
+        }
+
+        private static Typeface font(Context c, int res, Typeface def) {
+            if (Build.VERSION.SDK_INT < 26) return def;
+            try { Typeface t = c.getResources().getFont(res); return t == null ? def : t; } catch (Exception e) { return def; }
+        }
+
+        private RectF r(float x, float y, float w, float h) { return new RectF(x * s, y * s, (x + w) * s, (y + h) * s); }
+
+        public void rrect(float x, float y, float w, float h, float rr, int argb) {
+            fill.setShader(null); fill.setMaskFilter(null); fill.setColor(argb);
+            cv.drawRoundRect(r(x, y, w, h), rr * s, rr * s, fill);
+        }
+        public void rrectStroke(float x, float y, float w, float h, float rr, float lw, int argb) {
+            stroke.setColor(argb); stroke.setStrokeWidth(lw * s);
+            float k = lw / 2;
+            cv.drawRoundRect(r(x + k, y + k, w - lw, h - lw), Math.max(0, rr - k) * s, Math.max(0, rr - k) * s, stroke);
+        }
+        public void rrectGrad(float x, float y, float w, float h, float rr, int[] colours) {
+            fill.setMaskFilter(null);
+            fill.setShader(new LinearGradient(x * s, 0, (x + w) * s, 0, colours, null, Shader.TileMode.CLAMP));
+            cv.drawRoundRect(r(x, y, w, h), rr * s, rr * s, fill);
+            fill.setShader(null);
+        }
+        public void rect(float x, float y, float w, float h, int argb) {
+            fill.setShader(null); fill.setMaskFilter(null); fill.setColor(argb);
+            cv.drawRect(r(x, y, w, h), fill);
+        }
+        public void circle(float cx, float cy, float rr, int argb) {
+            fill.setShader(null); fill.setMaskFilter(null); fill.setColor(argb);
+            cv.drawCircle(cx * s, cy * s, rr * s, fill);
+        }
+        public void ring(float cx, float cy, float rr, float lw, int argb) {
+            stroke.setColor(argb); stroke.setStrokeWidth(lw * s);
+            cv.drawCircle(cx * s, cy * s, rr * s, stroke);
+        }
+        public void line(float x1, float y1, float x2, float y2, float lw, int argb) {
+            stroke.setColor(argb); stroke.setStrokeWidth(lw * s); stroke.setStrokeCap(Paint.Cap.ROUND);
+            cv.drawLine(x1 * s, y1 * s, x2 * s, y2 * s, stroke);
+            stroke.setStrokeCap(Paint.Cap.BUTT);
+        }
+        private Path path(float[] p, boolean close) {
+            Path q = new Path();
+            q.moveTo(p[0] * s, p[1] * s);
+            for (int i = 2; i + 1 < p.length; i += 2) q.lineTo(p[i] * s, p[i + 1] * s);
+            if (close) q.close();
+            return q;
+        }
+        public void polyline(float[] xy, float lw, int argb) {
+            stroke.setColor(argb); stroke.setStrokeWidth(lw * s);
+            stroke.setStrokeCap(Paint.Cap.ROUND); stroke.setStrokeJoin(Paint.Join.ROUND);
+            cv.drawPath(path(xy, false), stroke);
+            stroke.setStrokeCap(Paint.Cap.BUTT); stroke.setStrokeJoin(Paint.Join.MITER);
+        }
+        public void polygon(float[] xy, int argb, float blur) {
+            fill.setShader(null); fill.setColor(argb);
+            fill.setMaskFilter(blur > 0 ? new BlurMaskFilter(blur * s, BlurMaskFilter.Blur.NORMAL) : null);
+            cv.drawPath(path(xy, true), fill);
+            fill.setMaskFilter(null);
+        }
+        public void layer(float a) { cv.saveLayerAlpha(null, Math.round(a * 255)); }
+        public void endLayer() { cv.restore(); }
+        public void clip(float x, float y, float w, float h, float rr) {
+            cv.save();
+            Path q = new Path();
+            q.addRoundRect(r(x, y, w, h), rr * s, rr * s, Path.Direction.CW);
+            cv.clipPath(q);
+        }
+        public void unclip() { cv.restore(); }
+        public void image(int which, float x, float y, float w, float h, float rr) {
+            Bitmap b = which == IMG_MARK ? mark : icon;
+            if (b == null) return;
+            fill.setShader(null); fill.setMaskFilter(null); fill.setColor(0xFFFFFFFF);
+            if (rr > 0) clip(x, y, w, h, rr);
+            cv.drawBitmap(b, null, r(x, y, w, h), fill);
+            if (rr > 0) unclip();
+        }
+        private Paint tp(int font, float size) {
+            txt.setTypeface(faces[font]);
+            txt.setTextSize(size * s);
+            return txt;
+        }
+        public float measure(String t, int font, float size) { return t == null ? 0 : tp(font, size).measureText(t) / s; }
+        public float ascent(int font, float size) { return -tp(font, size).getFontMetrics().ascent / s; }
+        public float descent(int font, float size) { return tp(font, size).getFontMetrics().descent / s; }
+        public void text(String t, float x, float baseline, int font, float size, int argb) {
+            if (t == null || t.isEmpty()) return;
+            Paint p = tp(font, size);
+            p.setColor(argb);
+            cv.drawText(t, x * s, baseline * s, p);
+        }
     }
 }

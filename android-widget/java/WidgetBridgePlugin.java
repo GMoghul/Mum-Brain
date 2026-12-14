@@ -38,11 +38,11 @@ public class WidgetBridgePlugin extends Plugin {
         call.resolve();
     }
 
-    // Jobs ticked off on the widget (not on Android yet): always none.
+    // Jobs ticked off on the widget, waiting for the app (it applies them when it opens).
     @PluginMethod
     public void takeTicks(PluginCall call) {
         JSObject r = new JSObject();
-        r.put("ticks", "[]");
+        r.put("ticks", MbWidgets.takeTicks(getContext()));
         call.resolve(r);
     }
 

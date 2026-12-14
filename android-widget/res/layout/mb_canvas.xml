@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every Mum Brain widget: one picture (drawn by MbDraw, like the iPhone widget), the + button's tap area in the
+     bottom right, and up to 7 small tap areas that MbWidgets moves over the jobs' tick circles. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/mb_root"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/mb_img" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:contentDescription="Mum Brain" />
+    <FrameLayout android:id="@+id/mb_t0" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|start" android:visibility="gone" />
+    <FrameLayout android:id="@+id/mb_t1" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|start" android:visibility="gone" />
+    <FrameLayout android:id="@+id/mb_t2" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|start" android:visibility="gone" />
+    <FrameLayout android:id="@+id/mb_t3" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|start" android:visibility="gone" />
+    <FrameLayout android:id="@+id/mb_t4" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|start" android:visibility="gone" />
+    <FrameLayout android:id="@+id/mb_t5" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|start" android:visibility="gone" />
+    <FrameLayout android:id="@+id/mb_t6" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|start" android:visibility="gone" />
+    <FrameLayout android:id="@+id/mb_add" android:layout_width="44dp" android:layout_height="44dp"
+        android:layout_gravity="bottom|end" android:layout_margin="7dp" android:contentDescription="Add a job" />
+</FrameLayout>
