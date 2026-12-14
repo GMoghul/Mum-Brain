@@ -139,6 +139,23 @@ shutil.copy(os.path.join(wsrc, 'google-services.json'),
 # MbMessagingService builds on Firebase Messaging, which Capacitor's plugin keeps to itself, so add it to the app too
 bg = os.path.join(os.path.dirname(__file__), '..', 'android', 'app', 'build.gradle')
 g = open(bg, encoding='utf-8').read()
+# Same test key for every build, so a new test app installs over the old one (Android refuses an update signed
+# with a different key). Test builds only: the Play Store version will have its own private key.
+if 'mb-test-signing' not in g:
+    g += '''
+// mb-test-signing
+android {
+    signingConfigs {
+        debug {
+            storeFile file('../../android-widget/test-signing.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes { debug { signingConfig signingConfigs.debug } }
+}
+'''
 if 'mb-firebase-messaging' not in g:
     g += '''
 // mb-firebase-messaging: for MbMessagingService (shared-list notifications)

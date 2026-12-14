@@ -67,9 +67,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          # Same test key every build, so a new test app installs over the old one (Android refuses an update signed
-          # with a different key). Test builds only: the Play Store version will have its own private key.
-          mkdir -p ~/.android && cp ../android-widget/test-signing.keystore ~/.android/debug.keystore
+          # signed with the fixed test key (android-widget/test-signing.keystore, set up by add-android-extras.py)
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../Mum-Brain-test.apk
 
