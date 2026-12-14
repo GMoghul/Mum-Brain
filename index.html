@@ -5660,7 +5660,8 @@ const SI={chat:SICO('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 
   heart:SICO('<path d="M20.5 8.5a5 5 0 0 0-8.5-3.5 5 5 0 0 0-8.5 3.5c0 5 8.5 11 8.5 11s8.5-6 8.5-11z"/>'),
   play:SICO('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>'),
   mic:SICO('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
-  hello:SICO('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>')};
+  hello:SICO('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>'),
+  dl:SICO('<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>')};
 const AB_ICONS=['brain','bulb','layers','heart','ring','book'];
 Object.assign(SI,{widget:SICO('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="17" height="7" rx="2"/>'),bulb:SICO('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
   layers:SICO('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
@@ -5699,7 +5700,9 @@ const SROWS=[
     {k:'how',l:'Show me how it works',ic:'play',click:'ht-replay'},
     {k:'shhow',l:'How sharing works',ic:'people',click:'sh-replay'},
     {k:'exhow',l:'Projects, Shopping list & Park it',ic:'list',click:'ex-replay'},
-    {k:'about',l:'About '+BRAND.short+' & support',ic:'heart',click:'ab-open'}]]]; // v1.77.5: About last, after the tutorials
+    {k:'about',l:'About '+BRAND.short+' & support',ic:'heart',click:'ab-open'},
+    // Android TEST builds only (take out before the Play Store version): downloads the newest test app
+    ...(ANDROID_APP?[{k:'ota',l:'Get the latest test version',ic:'dl',click:'ota-get'}]:[])]]]; // v1.77.5: About last, after the tutorials
 const SROW={};SROWS.forEach(([,R])=>R.forEach(r=>SROW[r.k]=r));
 (function(){
   const sh=st.querySelector('.sheet'),F=[...sh.children].filter(x=>x.classList.contains('field'));
