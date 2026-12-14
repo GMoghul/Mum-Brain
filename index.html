@@ -3475,7 +3475,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.13';
+const APPV='1.82.14';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -6135,7 +6135,8 @@ document.getElementById('fb-send').addEventListener('click',async()=>{
 function closeSettings(){for(const k in justOn)delete justOn[k];st.classList.remove('open');st.setAttribute('aria-hidden','true');}
 st.addEventListener('click',e=>{
   const b=e.target.closest('[data-sact],button[data-pal],button[data-washv],button[data-sharp],button[data-sty],button[data-font],button[data-mode],button[data-ts],button[data-spc],button[data-tidy],button[data-cel],button[data-nudge],button[data-lite],button[data-bkpark],button[data-evon],button[data-morn],button[data-mstyle],button[data-mjobs],button[data-bdr],button[data-projs],button[data-parks],button[data-shops],button[data-icb],button[data-wkv],button[data-start]');if(!b)return;
-  if(b.dataset.sact){closeSettings();return;}
+  // Done on one of the Settings pages goes back to the main Settings list; Done there (or tapping outside) closes Settings
+  if(b.dataset.sact){if(b.classList.contains('x')&&st.querySelector('.sheet').classList.contains('paging')){stPage(null);return;}closeSettings();return;}
   if(b.dataset.pal)state.prefs.palette=b.dataset.pal;
   if(b.dataset.washv)state.prefs.washv=b.dataset.washv;
   if(b.dataset.sharp)state.prefs.sharp=b.dataset.sharp;
