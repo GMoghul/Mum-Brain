@@ -1229,6 +1229,11 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .fb{display:flex;gap:8px;margin-top:10px}
 .wl-art .fb i{flex:1;font-style:normal;text-align:center;font-size:14px;font-weight:600;padding:9px 8px;border-radius:10px;background:var(--bg);color:var(--ink)}
 .wl-art .fb i.on{background:var(--accent);color:var(--solid)}
+.wl-art .fb i{display:inline-flex;align-items:center;justify-content:center;gap:6px}.wl-art .fb i svg{width:14px;height:14px;display:block}
+.wl-art .iv{margin-top:12px;background:var(--bg);border-radius:16px 16px 16px 4px;padding:11px 13px;font-size:14px;line-height:1.45}
+.wl-art .iv b{display:block;font-weight:600}.wl-art .iv span{display:block;color:var(--muted)}
+.wl-art .ivf{display:flex;align-items:center;gap:8px;margin-top:9px;background:var(--solid);border-radius:10px;padding:8px 10px;font-weight:600;color:var(--ink)}
+.wl-art .ivf svg{width:16px;height:16px;color:var(--accent)}.wl-art .ivf s{margin-left:auto;text-decoration:none;color:var(--accent);font-size:13px}
 .wl-art .fj{flex:2!important;text-align:left!important;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
 .wl-art .tags{display:flex;gap:6px;margin:0 0 6px}
 .wl-art .tags i{font-style:normal;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;gap:5px}
@@ -1878,6 +1883,8 @@ const BRAND={
      art:{kind:'shop',groups:[['Fruit & veg',[['Avocados','2']]],['Dairy',[['Milk','2']]]]}},
     {h:'Snap & Sort',p:'A letter from school, a party invite, a message from the plumber? Snap a photo of the letter, or share the WhatsApp message or a screenshot, to Mum Brain and it finds the jobs and dates for you. Untick any you don’t need, then save.',how:'In any app, tap Share and choose Mum Brain. Can’t see it? Swipe to the end, tap More and turn it on.',
      art:{kind:'share',from:'Message from the plumber',jobs:[['Plumber coming, 9am','Thu',1],['Clear under the sink','Wed',1],['Pay deposit','Fri',0]]}},
+    {h:'Share & Invite',p:'Moving a playdate or a coffee? Send any job or event by WhatsApp, Messages or email, with a calendar invite they can add in one tap.',how:'Open a job or event and tap Send at the bottom.',plan:'plus',
+     art:{kind:'invite',job:'Playdate with Amina',when:'Sat 19 Dec, 2 pm – 4 pm',note:'Soft play at the leisure centre'}},
     {h:'Park it',p:'Some thoughts aren’t jobs yet. Park a worry here, private to you, and get a gentle nudge to look again. If it needs doing, make it a job.',how:'Switch it on in Settings › Lists, then tap Park it at the top of Brain dump.',plan:'free',
      art:{kind:'park',worry:'Mariam’s behaviour at nursery 😞 She just seems so angry all the time. I need to sit down with her.',nudge:'Sunday'}}
   ],
@@ -3456,7 +3463,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.11';
+const APPV='1.82.12';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -6171,6 +6178,8 @@ const art=i=>{const a=W[i].art;
     if(a.kind==='proj')return `<div class="wl-art"><div class="pj"><b>${I.folder}${esc(a.name)}</b><span>${esc(a.of)}</span></div><div class="pb"><i style="width:33%"></i></div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.steps.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;
     // v1.81.0: Share to Mum Brain - the jobs it found in a shared letter, ready to tick and save
     if(a.kind==='share')return `<div class="wl-art"><div class="pj"><b>${I.share||''}Found in your ${esc(a.from.toLowerCase())}</b></div><ul>${a.jobs.map(([j,d,on])=>`<li><span class="ck${on?' on':''}"></span>${esc(j)}<span class="tm">${esc(d)}</span></li>`).join('')}</ul></div>`;
+    // v1.82.12: Share & Invite - the message as it arrives, with its calendar invite, and the job page's Send button
+    if(a.kind==='invite')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="iv"><b>${esc(a.job)}</b><span>${esc(a.when)}</span><span>${esc(a.note)}</span><div class="ivf">${I.cal}Calendar invite<s>Add</s></div></div><div class="fb"><i class="on">${I.share}Send</i><i>Save</i></div></div>`;
     if(a.kind==='shop')return `<div class="wl-art"><div class="pj"><b>${I.basket}Shopping list</b><span class="sw"><i></i></span></div>${a.groups.map(([g,L])=>`<div class="ag">${esc(g)}</div><ul>${L.map(([n,q])=>`<li><span class="ck"></span>${esc(n)}${q?`<span class="qty">×${esc(q)}</span>`:''}</li>`).join('')}</ul>`).join('')}</div>`;
     return `<div class="wl-art"><div class="pj"><b>${I.mind}Park it</b></div><div class="wy">${esc(a.worry)}</div><div class="er"><span>Nudge me</span><b>${esc(a.nudge)}</b></div><div class="mj">Make it a job${I.right}</div></div>`;}
   if(set==='howto'){
