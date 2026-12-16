@@ -120,10 +120,9 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 18px
 /* v1.86.4: the list doors are one pill matching the top-right one (same height, padding and icon spacing), so with
    three lists the two pills are the same width; one list on its own is a circle. The open one has a soft circle. */
 .doors{flex:none;display:inline-flex;gap:0;padding:0 4px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
-.doors.one{padding:0}
 .head .sub.has-doors .doors{margin-right:-4px} /* lines up with the top-right pill's edge */
+/* v1.86.5: one list alone keeps the same short pill (not a circle), so its icon sits right under the Settings gear like the others */
 .door{position:relative;width:36px;height:34px;display:grid;place-items:center;border:0;background:none;border-radius:50%;color:var(--accent);padding:0;font:inherit}
-.doors.one .door{width:34px}
 .door svg{width:18px;height:18px;stroke-width:2;position:relative}
 .door::after{content:"";position:absolute;inset:-5px -1px}
 .door.on::before{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--accent-soft)}
@@ -3615,7 +3614,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.86.4';
+const APPV='1.86.5';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
