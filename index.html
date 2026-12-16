@@ -1213,11 +1213,13 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-foot{max-width:460px;width:100%;margin:0 auto;flex:none;padding-top:14px}
 /* v1.82.13: the picture and words sit in the middle of the space above the dots (auto margins, so a tall page still
    scrolls from the top); the dots and button always keep their own space, so text never runs into them */
-.wl-body{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:8px;padding-bottom:8px}
+.wl-body{min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:8px;padding-bottom:8px}
 .wl-body::-webkit-scrollbar{display:none}
+.wl-body>*{flex-shrink:0} /* v1.86.2: a tall picture keeps its height (the page scrolls) instead of spilling over the words */
 .wl-body>:first-child{margin-top:auto}
 .wl-body>:last-child{margin-bottom:auto}
 @media (max-height:800px){ /* small iPhones (SE, mini) */
+  .wl-art .wa{display:none}.wl-art.snap .sg:first-child{margin-top:0}
   .wl-art{margin-bottom:18px;min-height:0}
   .wl-body h2{font-size:32px;margin:6px 0 10px}
   .wl-body p{font-size:16px;line-height:1.45}
@@ -1254,6 +1256,15 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .wl-art .iv b{display:block;font-weight:600}.wl-art .iv span{display:block;color:var(--muted)}
 .wl-art .ivf{display:flex;align-items:center;gap:8px;margin-top:9px;background:var(--solid);border-radius:10px;padding:8px 10px;font-weight:600;color:var(--ink)}
 .wl-art .ivf svg{width:16px;height:16px;color:var(--accent)}.wl-art .ivf s{margin-left:auto;text-decoration:none;color:var(--accent);font-size:13px}
+.wl-art .wa{background:var(--bg);border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:13.5px;line-height:1.4}
+.wl-art .wa small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:1px}
+.wl-art .sg{margin-top:8px;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+.wl-art .sg+ul{margin-top:2px}.wl-art.snap li{padding:5px 2px;font-size:14.5px}.wl-art.snap .ck{width:18px;height:18px}.wl-art.snap .ck.on::after{left:4px;top:0}
+.wl-art .add{margin-top:8px;height:36px;border-radius:12px;background:var(--accent);color:var(--solid);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14.5px}
+.wl-art .to{font-size:12.5px;font-weight:600;color:var(--muted);margin:0 2px 8px}
+.wl-art .wo{margin-left:auto;max-width:88%;background:var(--accent-soft);border-radius:16px 16px 4px 16px;padding:10px 12px;font-size:14px;line-height:1.45}
+.wl-art .wo b{display:block;font-weight:600}.wl-art .wo span{display:block;color:var(--muted)}
+.wl-art .wi{margin-top:10px;max-width:80%;background:var(--bg);border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:14px}
 .wl-art .fj{flex:2!important;text-align:left!important;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
 .wl-art .tags{display:flex;gap:6px;margin:0 0 6px}
 .wl-art .tags i{font-style:normal;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;gap:5px}
@@ -1965,10 +1976,10 @@ const BRAND={
      art:{kind:'proj',name:'Camping trip',done:'Book campsite',steps:['Pack the kids’ wellies','Buy firelighters'],of:'1 of 3'}},
     {h:'Shopping list',p:'Add things as you think of them, with quantities. Items are grouped by aisle, and you can share the list with your family whenever you like.',how:'Switch it on in Settings › Lists, then tap Shopping list at the top of Brain dump.',plan:'plus',
      art:{kind:'shop',groups:[['Fruit & veg',[['Avocados','2']]],['Dairy',[['Milk','2']]]]}},
-    {h:'Snap & Sort',p:'A letter from school, a party invite, a message from the plumber? Snap a photo of the letter, or share the WhatsApp message or a screenshot, to Mum Brain and it finds the jobs, events and dates for you. Untick any you don’t need, then save.',how:'In any app, tap Share and choose Mum Brain. Can’t see it? Swipe to the end, tap More and turn it on.',
-     art:{kind:'share',from:'Message from the plumber',jobs:[['Plumber coming, 9am','Thu',1],['Clear under the sink','Wed',1],['Pay deposit','Fri',0]]}},
+    {h:'Snap & Sort',p:'Snap a school letter, or share a WhatsApp message or screenshot, to Mum Brain. It finds the events, jobs and dates for you. Untick any you don’t need, then save.',how:'In any app, tap Share and choose Mum Brain.',
+     art:{kind:'share',from:'Nursery',msg:'Pyjama day Fri, £1 please! Trip forms back Mon. Early pick-up Thu, 12pm',ev:[['Pyjama day','Fri'],['Early pick-up','Thu 12 pm']],jobs:[['Send £1 for pyjama day','Fri'],['Return trip form','Mon']],add:'Add all 4'}},
     {h:'Share & Invite',p:'Moving a playdate or a coffee? Send any job or event by WhatsApp, Messages or email, with a calendar invite they can add in one tap.',how:'Open a job or event and tap Send at the bottom.',plan:'plus',
-     art:{kind:'invite',job:'Playdate with Amina',when:'Sat 19 Dec, 2 pm – 4 pm',note:'Soft play at the leisure centre'}},
+     art:{kind:'invite',to:'Hannah',job:'Omar’s birthday party',when:'Sat 9 Jan, 2 pm – 4 pm',reply:'Thank you! Added it 👍'}},
     {h:'Park it',p:'Some thoughts aren’t jobs yet. Park a worry here, private to you, and get a gentle nudge to look again. If it needs doing, make it a job.',how:'Switch it on in Settings › Lists, then tap Park it at the top of Brain dump.',plan:'free',
      art:{kind:'park',worry:'Mariam’s behaviour at nursery 😞 She just seems so angry all the time. I need to sit down with her.',nudge:'Sunday'}}
   ],
@@ -3599,7 +3610,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.86.1';
+const APPV='1.86.2';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -6342,7 +6353,7 @@ document.getElementById('fb-send').addEventListener('click',async()=>{
 })();
 function closeSettings(){for(const k in justOn)delete justOn[k];st.classList.remove('open');st.setAttribute('aria-hidden','true');}
 st.addEventListener('click',e=>{
-  const b=e.target.closest('[data-sact],button[data-pal],button[data-washv],button[data-sharp],button[data-sty],button[data-font],button[data-mode],button[data-ts],button[data-spc],button[data-tidy],button[data-cel],button[data-nudge],button[data-lite],button[data-kind],button[data-bkpark],button[data-evon],button[data-morn],button[data-mstyle],button[data-mjobs],button[data-bdr],button[data-projs],button[data-parks],button[data-shops],button[data-icb],button[data-wkv],button[data-start]');if(!b)return;
+  const b=e.target.closest('[data-sact],button[data-pal],button[data-washv],button[data-sharp],button[data-sty],button[data-font],button[data-mode],button[data-ts],button[data-spc],button[data-tidy],button[data-cel],button[data-nudge],button[data-lite],button[data-kind],button[data-bkpark],button[data-evon],button[data-morn],button[data-mstyle],button[data-mjobs],button[data-bdr],button[data-projs],button[data-parks],button[data-shops],button[data-notes],button[data-icb],button[data-wkv],button[data-start]');if(!b)return;
   // Done on one of the Settings pages goes back to the main Settings list; Done there (or tapping outside) closes Settings
   if(b.dataset.sact){if(b.classList.contains('x')&&st.querySelector('.sheet').classList.contains('paging')){stPage(null);return;}closeSettings();return;}
   if(b.dataset.pal)state.prefs.palette=b.dataset.pal;
@@ -6400,9 +6411,11 @@ const art=i=>{const a=W[i].art;
   if(set==='extras'){ // v1.76.0
     if(a.kind==='proj')return `<div class="wl-art"><div class="pj"><b>${I.folder}${esc(a.name)}</b><span>${esc(a.of)}</span></div><div class="pb"><i style="width:33%"></i></div><ul><li><span class="ck on"></span><span class="dn">${esc(a.done)}</span></li>${a.steps.map(j=>`<li><span class="ck"></span>${esc(j)}</li>`).join('')}</ul></div>`;
     // v1.81.0: Share to Mum Brain - the jobs it found in a shared letter, ready to tick and save
-    if(a.kind==='share')return `<div class="wl-art"><div class="pj"><b>${I.share||''}Found in your ${esc(a.from.toLowerCase())}</b></div><ul>${a.jobs.map(([j,d,on])=>`<li><span class="ck${on?' on':''}"></span>${esc(j)}<span class="tm">${esc(d)}</span></li>`).join('')}</ul></div>`;
+    // v1.86.2: as in the Android tester video - a nursery message turned into Events and Jobs, with the Add button
+    if(a.kind==='share'){const L=x=>`<ul>${x.map(([j,d])=>`<li><span class="ck on"></span>${esc(j)}<span class="tm">${esc(d)}</span></li>`).join('')}</ul>`;
+      return `<div class="wl-art snap"><div class="wa"><small>${esc(a.from)}</small>${esc(a.msg)}</div><div class="sg">Events</div>${L(a.ev)}<div class="sg">Jobs</div>${L(a.jobs)}</div>`;}
     // v1.82.12: Share & Invite - the message as it arrives, with its calendar invite, and the job page's Send button
-    if(a.kind==='invite')return `<div class="wl-art"><div class="sh">${esc(a.job)}</div><div class="iv"><b>${esc(a.job)}</b><span>${esc(a.when)}</span><span>${esc(a.note)}</span><div class="ivf">${I.cal}Calendar invite<s>Add</s></div></div><div class="fb"><i class="on">${I.share}Send</i><i>Save</i></div></div>`;
+    if(a.kind==='invite')return `<div class="wl-art chat"><div class="to">To: ${esc(a.to)}</div><div class="wo"><b>${esc(a.job)}</b><span>${esc(a.when)}</span><div class="ivf">${I.cal}Calendar invite<s>Add</s></div></div><div class="wi">${esc(a.reply)}</div></div>`;
     if(a.kind==='shop')return `<div class="wl-art"><div class="pj"><b>${I.basket}Shopping list</b><span class="sw"><i></i></span></div>${a.groups.map(([g,L])=>`<div class="ag">${esc(g)}</div><ul>${L.map(([n,q])=>`<li><span class="ck"></span>${esc(n)}${q?`<span class="qty">×${esc(q)}</span>`:''}</li>`).join('')}</ul>`).join('')}</div>`;
     return `<div class="wl-art"><div class="pj"><b>${I.mind}Park it</b></div><div class="wy">${esc(a.worry)}</div><div class="er"><span>Nudge me</span><b>${esc(a.nudge)}</b></div><div class="mj">Make it a job${I.right}</div></div>`;}
   if(set==='howto'){
