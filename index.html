@@ -1266,6 +1266,17 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 #editor .sheet{background:var(--bg)}
 /* v1.62.0: the worry card matches the job card */
 #wsheet .sheet{background:var(--bg)}
+/* v1.86.0 Notes: same look as Park it - each note shown in full, a quiet pin on the right */
+#nsheet .sheet{background:var(--bg)}
+#nsheet .f-note{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);min-height:120px;resize:none}
+#nsheet .ecard .etop{width:100%;text-align:left;background:none;color:var(--ink);font:inherit;border:0}
+#nsheet .ecard .wgo{color:var(--warn)}
+.note{display:flex;align-items:flex-start;gap:10px;padding:calc(13px * var(--sp)) 10px calc(13px * var(--sp)) 16px;cursor:pointer;position:relative}
+.note+.note::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.note .title{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.4;font-size:calc(16px * var(--ts))}
+.note .npin{flex:none;width:32px;height:32px;margin:-5px 0 -5px 0;display:grid;place-items:center;border:0;background:none;padding:0;color:color-mix(in srgb,var(--muted) 55%,transparent)}
+.note .npin.on{color:var(--accent)}
+.nfoot{margin:6px 6px 28px;font-size:calc(13.5px * var(--ts));color:var(--muted);text-align:center}
 #wsheet .f-note{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);min-height:110px}
 #wsheet .ecard .etop{width:100%;text-align:left;background:none;color:var(--ink);font:inherit;border:0}
 #wsheet .ecard .sep::before{content:'';position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--line);z-index:1}
@@ -1627,6 +1638,23 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
   </div>
 </div>
 
+<!-- v1.86.0 Notes: write or edit a note at any length; pin it to the top; delete (with Undo) -->
+<div id="nsheet" aria-hidden="true">
+  <div class="scrim" data-nact="close"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ns-h">
+    <div class="grab"></div>
+    <div class="sheet-top"><h2 id="ns-h">New note</h2><button class="x" data-nact="close">Cancel</button></div>
+    <textarea class="f-note" id="n-text" placeholder="Type it however you like. It can be as long as you need." aria-label="Your note"></textarea>
+    <div class="ecard">
+      <button class="etop" data-nact="ptog" role="switch" aria-checked="false" id="n-ptog"><span class="sic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6l-1 5.5 3.2 3.2V14H6.8v-1.8L10 9z"/><path d="M12 14v6.5"/></svg></span><span class="stx"><span class="sl">Pin to the top</span></span><span class="ssw" id="n-psw"><i></i></span></button>
+    </div>
+    <div class="ecard" id="n-more">
+      <button class="etop wgo" data-nact="del"><span class="sic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5"/></svg></span><span class="stx"><span class="sl">Delete note</span></span></button>
+    </div>
+    <div class="actions"><button class="save" id="n-save" data-nact="save">Add note</button></div>
+  </div>
+</div>
+
 <div id="ssheet" aria-hidden="true">
   <div class="scrim" data-shact="close"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ss-h">
@@ -1945,6 +1973,13 @@ const BRAND={
      art:{kind:'park',worry:'Mariam’s behaviour at nursery 😞 She just seems so angry all the time. I need to sit down with her.',nudge:'Sunday'}}
   ],
   // Park it: a private place to park worries (wording agreed 11 Nov 2026). The support text is section 5 of About & support.
+  notes:{ // v1.86.0 Notes: bits to keep that aren't jobs (tester Rosa's idea)
+    sub:'Bits to keep that aren’t jobs',
+    eg:'Nursery closed 2 Jan',
+    empty:'For the bits that get lost in your phone: dates, sizes, phone numbers, the nursery’s opening hours. Type one below, and pin the ones you need most.',
+    pw:'Keep passwords and door codes in your phone’s password app, not here.',
+    hint:'For things to remember that aren’t jobs: dates, sizes, phone numbers. Pin the ones you need most.'
+  },
   park:{
     introH:'A place to park your worries',
     sub:'Set it down for now', // v1.60.0 under the Park it heading (privacy is already explained further down the page)
@@ -2066,7 +2101,7 @@ if(NATIVE){
   // v1.66.0: fit the bar to what's typed (one line unless it wraps)
   const kb=document.getElementById('kbar');
   window.kfit=()=>{kb.classList.remove('tall');k.style.height='';
-    const pk=ui.tab==='dump'&&ui.filter===PARK;k.setAttribute('wrap',pk?'soft':'off'); // v1.67.0: only Park it grows; jobs stay on one line
+    const pk=ui.tab==='dump'&&(ui.filter===PARK||ui.filter===NOTE);k.setAttribute('wrap',pk?'soft':'off'); // v1.67.0: only Park it grows; jobs stay on one line
     if(pk&&k.scrollHeight>k.clientHeight+2){kb.classList.add('tall');k.style.height='auto';k.style.height=k.scrollHeight+'px';}
     R.style.setProperty('--kgrow',Math.max(0,kb.offsetHeight-50)+'px');};
   const hold=on=>{if(on&&!held){held=true;hy=window.scrollY||0;Object.assign(B.style,{position:'fixed',top:'calc(max(env(safe-area-inset-top,0px),var(--sat0,0px)) - '+hy+'px)',left:'0',right:'0',width:'100%',overflow:'hidden'});}
@@ -2172,6 +2207,9 @@ const I={
   share:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg>',
   // v1.78.4: Park it - the app icon's outline (three bumps, speech tail) with three brain curls growing out of it; the cloud stays for backup
   mind:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 11.5C2.6 10.2 3.3 9.3 4.2 8.9C4.2 6.3 5.8 4.4 7.8 4.4C8.5 4.4 9.1 4.6 9.5 4.9C10.2 3.6 11.4 3 12.6 3C13.9 3 15 3.7 15.5 4.7C17.8 4.4 19.8 6.2 19.8 8.9C20.8 9.3 21.4 10.3 21.4 11.5C21.4 12.7 20.9 13.5 20.2 13.9C19.8 15.9 18.6 17.4 17 17.6C16.8 18.6 17.1 19.6 17.7 20.4C16 20.2 14.6 19.1 14 17.8C12.4 18 10.6 18 9 17.7C7.6 17.9 5.9 17.7 4.9 16.9C4 16.2 3.6 15 3.8 14C3 13.5 2.6 12.6 2.6 11.5Z"/><path d="M4.2 8.9C5.4 8.4 7 8.5 7.6 9.7c.4.8.3 1.8-.1 2.6"/><path d="M15.6 4.8C14.4 5.8 13.9 7 14 8.4"/><path d="M19.8 8.9c-.3 2-2.7 3.3-5.5 3"/><path d="M9 17.7c1.3.1 2.1-.7 2.3-2.1"/></svg>',
+  note:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3.5H7A2.5 2.5 0 0 0 4.5 6v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5V8.5z"/><path d="M14.5 3.5v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg>',
+  pin:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6l-1 5.5 3.2 3.2V14H6.8v-1.8L10 9z"/><path d="M12 14v6.5"/></svg>',
+  pinOn:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6l-1 5.5 3.2 3.2V14H6.8v-1.8L10 9z" fill="currentColor"/><path d="M12 14v6.5"/></svg>',
   basket:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5h17l-1.7 9a2 2 0 0 1-2 1.6H7.2a2 2 0 0 1-2-1.6z"/><path d="M8.2 9.5l2.8-5.5M15.8 9.5L13 4"/></svg>',
   plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
@@ -2341,7 +2379,7 @@ function adopt(snap){
       let ls=state.lists;if(typeof d.lists==='string'){const x=JSON.parse(d.lists);if(Array.isArray(x))ls=x;}
       let pj=state.projects||[];if(typeof d.projects==='string'){const x=JSON.parse(d.projects);if(Array.isArray(x))pj=x;}
       const sh=state.tasks.filter(t=>t.list===SHARED);
-      state={tasks:JSON.parse(d.payload).filter(t=>t.list!==SHARED).concat(sh),prefs:pr,lists:ls,projects:pj,updatedAt:d.updatedAt};cache();}catch(e){}
+      state={tasks:JSON.parse(d.payload).filter(t=>t.list!==SHARED).concat(sh),prefs:pr,lists:ls,projects:pj,notes:state.notes||[],updatedAt:d.updatedAt};cache();}catch(e){}
     applyPrefs();paintSettings();render();
   }
 }
@@ -3171,6 +3209,15 @@ const STAR='starred';
 const PROJ='projects';
 const projOn=()=>!!(state.prefs&&state.prefs.proj==='on');
 const SHOP='shopping'; // v1.31.0: the Shopping list tag
+/* v1.86.0 Notes: a small place on Brain dump for bits to keep that aren't jobs (codes, dates, sizes, numbers).
+   Kept in state.notes on this phone, so they go in backups (file and iCloud) but never to the family list,
+   the widget or any server. Pinned notes sit at the top. Off until switched on in Settings › Lists. */
+const NOTE='notes';
+const noteOn=()=>{const p=state.prefs&&state.prefs.notes;if(p!=null)return p==='on';return !!(state.notes&&state.notes.length);};
+const notesAll=()=>Array.isArray(state.notes)?state.notes:(state.notes=[]);
+const noteOf=id=>notesAll().find(n=>n.id===id);
+const newNote=text=>({id:'n'+newId(),text,ts:Date.now(),pin:false,pinAt:0});
+const notesSorted=()=>notesAll().slice().sort((a,b)=>((b.pin?1:0)-(a.pin?1:0))||(b.pin?(b.pinAt||0)-(a.pinAt||0):0)||(b.ts-a.ts));
 // v1.32.1: off until switched on in Settings › Lists. A phone that already has items (or whose family shares a list) keeps it showing.
 const shopOn=()=>{const p=state.prefs&&state.prefs.shop;return p==='on'||(p==null&&state.tasks.some(t=>t.shop));};
 const projOf=id=>id?(state.projects||[]).find(p=>p.id===id):null;
@@ -3183,14 +3230,14 @@ function projStats(id){
   const next=J.filter(t=>!t.done&&t.date).sort((a,b)=>a.date.localeCompare(b.date)||byStar(a,b))[0]||null;
   return {total:J.length,done,next,pct:J.length?Math.round(done/J.length*100):0};
 }
-const vis=t=>!archivedJob(t)&&(!ui.filter||ui.filter===PARK||ui.filter===SHOP||(ui.filter===STAR?!!t.starred:ui.filter===PROJ?!!t.proj:(t.list||null)===ui.filter));
+const vis=t=>!archivedJob(t)&&(!ui.filter||ui.filter===PARK||ui.filter===SHOP||ui.filter===NOTE||(ui.filter===STAR?!!t.starred:ui.filter===PROJ?!!t.proj:(t.list||null)===ui.filter));
 const newDefaults=()=>{
   if(ui.tab==='dump'&&ui.proj){const p=projOf(ui.proj);if(p)return {proj:p.id,color:p.color||'grey'};}
   if(ui.tab==='dump'&&ui.filter===SHARED&&ui.who&&ui.who!=='any'){
     if(ui.who==='me')return {list:SHARED,own:devId(),ownN:myName()||null};
     const s=state.tasks.find(t=>t.list===SHARED&&whoKey(t)===ui.who);if(s)return {list:SHARED,own:s.own,ownN:s.ownN};
   }
-  return ui.filter===STAR?{starred:true}:ui.filter===PROJ||ui.filter===PARK||ui.filter===SHOP?{}:{list:ui.filter};
+  return ui.filter===STAR?{starred:true}:ui.filter===PROJ||ui.filter===PARK||ui.filter===SHOP||ui.filter===NOTE?{}:{list:ui.filter};
 };
 /* Who's doing it: on the Shared list, a row of small chips (Everyone · You · Fraz · Anyone) shows one person's jobs.
    Jobs given to the same name (typed or picked from the family) count as one person. */
@@ -3263,11 +3310,11 @@ const dueNow=()=>parkOn()?parkedNow().filter(w=>w.nudge&&nLast(w.nudge)>(w.nDone
 // Shared and Projects are built-in tags: each remembers its own spot in the row.
 // Shared starts at the end; Projects starts first among your lists so it isn't scrolled off-screen.
 // Park it starts last in the row, where it's discreet; Shopping sits just before it.
-const SPECIAL=[[SHARED,'sharedAt',()=>SHARING,'Shared',null],[PROJ,'projAt',projOn,'Projects',0],[SHOP,'shopAt',shopOn,'Shopping list',null],[PARK,'parkAt',parkOn,'Park it',null]];
-const isSpecial=id=>id===SHARED||id===PROJ||id===PARK||id===SHOP;
+const SPECIAL=[[SHARED,'sharedAt',()=>SHARING,'Shared',null],[PROJ,'projAt',projOn,'Projects',0],[SHOP,'shopAt',shopOn,'Shopping list',null],[PARK,'parkAt',parkOn,'Park it',null],[NOTE,'noteAt',noteOn,'Notes',null]];
+const isSpecial=id=>id===SHARED||id===PROJ||id===PARK||id===SHOP||id===NOTE;
 function listOrder(all){
   const L=state.lists.map(l=>[l.id,l.name]),P=state.prefs||{};
-  SPECIAL.filter(x=>x[2]()||(all&&(x[0]===PROJ||x[0]===PARK||x[0]===SHOP))).map(x=>({id:x[0],name:x[3],at:P[x[1]]!=null?P[x[1]]:x[4]}))
+  SPECIAL.filter(x=>x[2]()||(all&&(x[0]===PROJ||x[0]===PARK||x[0]===SHOP||x[0]===NOTE))).map(x=>({id:x[0],name:x[3],at:P[x[1]]!=null?P[x[1]]:x[4]}))
     .sort((a,b)=>(a.at==null?1e9:a.at)-(b.at==null?1e9:b.at))
     .forEach(x=>L.splice(x.at==null?L.length:Math.max(0,Math.min(L.length,x.at)),0,[x.id,x.name]));
   return L;
@@ -3282,7 +3329,7 @@ function applyOrder(ids){
 }
 function filterBar(){
   const nStar=state.tasks.filter(t=>t.starred&&!(!isRep(t)&&t.done)).length;
-  const lo=listOrder().filter(([id])=>id!==SHOP&&id!==PARK); // v1.55.0: Shopping and Park it open from their own small pill (doorPill), not the filters
+  const lo=listOrder().filter(([id])=>id!==SHOP&&id!==PARK&&id!==NOTE); // v1.55.0: Shopping and Park it open from their own small pill (doorPill), not the filters
   const all=[[null,'All'],[STAR,'Starred']].concat(lo); // v1.48.1: no counts on the filters
   const drag=lo.length>1,pdue=0;
   return `<div class="filters" role="tablist" aria-label="Lists">${all.map(([id,n])=>`<button class="fchip${(ui.filter||null)===id?' on':''}" data-act="filter" data-f="${id||''}"${drag&&id&&id!==STAR?` data-lid="${id}"`:''}>${id===SHARED?I.people:id===PROJ?I.folder:id===SHOP?I.basket:id===STAR?'<span aria-hidden="true">★</span>':''}${id===PARK&&pdue?'<i class="pdot" role="img" aria-label="Ready for another look"></i>':''}${esc(n)}</button>`).join('')}</div>`;
@@ -3293,6 +3340,7 @@ function filterBar(){
    The open one is highlighted; tapping it again goes back to Brain dump. */
 function doorPill(){
   const on=listOrder().map(x=>x[0]),d=[];
+  if(on.includes(NOTE))d.push([NOTE,'Notes',I.note]); // v1.86.0
   if(on.includes(SHOP))d.push([SHOP,'Shopping list',I.basket]);
   if(on.includes(PARK))d.push([PARK,'Park it',I.mind]);
   if(!d.length)return'';
@@ -3384,8 +3432,8 @@ const FI_ALL='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke
 function pickBar(mode){
   const pk=[],nStar=state.tasks.filter(t=>t.starred&&!(!isRep(t)&&t.done)).length;
   if(mode!=='events'){
-    if(ui.filter===SHOP||ui.filter===PARK)ui.filter=null; // those two open their own lists on Brain dump
-    const O=[[null,'All'],[STAR,'Starred']].concat(listOrder().filter(o=>o[0]!==SHOP&&o[0]!==PARK)),cur=ui.filter||null; // v1.48.1: Shopping and Park it live on Brain dump only
+    if(ui.filter===SHOP||ui.filter===PARK||ui.filter===NOTE)ui.filter=null; // those open their own lists on Brain dump
+    const O=[[null,'All'],[STAR,'Starred']].concat(listOrder().filter(o=>o[0]!==SHOP&&o[0]!==PARK&&o[0]!==NOTE)),cur=ui.filter||null; // v1.48.1: Shopping and Park it live on Brain dump only
     const ic=id=>id===SHARED?I.people:id===PROJ?I.folder:id===SHOP?I.basket:id===STAR?'<span aria-hidden="true">★</span>':id==null?FI_ALL:I.list; // v1.48.2: every option has an icon
     const lab=cur===STAR?'Starred':(O.find(o=>o[0]===cur)||[null,'All'])[1];
     pk.push({m:'jobs',ic:I.checks,lab:'Jobs: '+lab,on:!!cur,items:O.map(([id,n])=>{const go=id===SHOP||id===PARK;
@@ -3551,7 +3599,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.85.2';
+const APPV='1.86.0';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -3645,6 +3693,7 @@ function renderDump(){
   if(ui.filter===PROJ){if(ui.proj&&projOf(ui.proj)&&!projOf(ui.proj).archived)return renderProject(projOf(ui.proj));ui.proj=null;return renderProjects();}
   ui.proj=null;
   if(ui.filter===PARK)return renderPark();
+  if(ui.filter===NOTE)return renderNotes();
   if(ui.filter===SHOP)return renderShop();
   const wb=whoBar();
   const T=state.tasks.filter(t=>vis(t)&&!(t.proj&&t.done&&!isRep(t))&&!isEv(t)&&(!ui.who||whoKey(t)===ui.who)),t0=today(); // events live on Today, Week and Month
@@ -3878,6 +3927,66 @@ function renderPark(){
   h+=`<div class="pfoot"><p class="priv">${B.intro[1]}</p><p class="q">${B.tooBig}</p><p><button data-act="psupport">${B.supportBtn}</button></p><p><a href="${NHS_WORRY}" target="_blank" rel="noopener">NHS: Tackling your worries</a></p></div>`;
   view.innerHTML=h;
 }
+/* v1.86.0 Notes page: pinned notes first, each note shown in full (wrapped), tap to edit, pin from the row */
+function noteRow(n){
+  return `<li class="note" data-nopen="${n.id}"><div class="title">${esc(n.text.trim())}</div><button class="npin${n.pin?' on':''}" data-act="npin" data-id="${n.id}" aria-label="${n.pin?'Unpin':'Pin to the top'}" aria-pressed="${!!n.pin}">${n.pin?I.pinOn:I.pin}</button></li>`;
+}
+function renderNotes(){
+  const L=notesSorted(),P=L.filter(n=>n.pin),O=L.filter(n=>!n.pin),B=BRAND.notes;
+  let h=`<header class="head"><h1>Notes</h1>${subLine(B.sub)}</header>`;
+  if(!L.length)h+=`<div class="empty" style="margin-bottom:26px"><strong>No notes yet</strong>${B.empty}</div>`;
+  if(P.length)h+=`<section class="sec"><div class="sec-h"><h2>Pinned</h2></div><ul class="list">${P.map(noteRow).join('')}</ul></section>`;
+  if(O.length)h+=`<section class="sec"><div class="sec-h"><h2>${P.length?'Other notes':'Notes'}</h2></div><ul class="list">${O.map(noteRow).join('')}</ul></section>`;
+  h+=`<p class="nfoot">${B.pw}</p>`;
+  view.innerHTML=h;
+}
+function noteAdd(){
+  const q=document.getElementById('kin'),v=(q.value||'').trim();
+  if(!v){q.blur();openNote(null);return;}
+  notesAll().push(newNote(v));save();q.value='';kfit();q.blur();render();
+}
+function notePin(id){
+  const n=noteOf(id);if(!n)return;
+  n.pin=!n.pin;n.pinAt=n.pin?Date.now():0;save();render();
+  snack(n.pin?'Pinned to the top':'Unpinned');
+}
+const nsh=document.getElementById('nsheet'),nText=document.getElementById('n-text');
+let ndraft=null;
+function openNote(id){
+  const n=id?noteOf(id):null;if(id&&!n)return;
+  ndraft={id:n?n.id:null,pin:n?!!n.pin:false};
+  nText.value=n?n.text:'';
+  document.getElementById('ns-h').textContent=n?'Note':'New note';
+  document.getElementById('n-save').textContent=n?'Save':'Add note';
+  document.getElementById('n-more').hidden=!n;
+  paintNPin();
+  nsh.classList.add('open');nsh.setAttribute('aria-hidden','false');
+  setTimeout(()=>{nText.style.height='auto';nText.style.height=Math.min(Math.max(nText.scrollHeight+4,120),320)+'px';},0);
+  if(!n)setTimeout(()=>nText.focus(),300);
+}
+function paintNPin(){
+  const on=!!(ndraft&&ndraft.pin),b=document.getElementById('n-ptog');
+  document.getElementById('n-psw').classList.toggle('on',on);b.setAttribute('aria-checked',String(on));
+}
+function closeNote(){nsh.classList.remove('open');nsh.setAttribute('aria-hidden','true');ndraft=null;nText.blur();}
+function saveNote(){
+  const v=nText.value.trim();
+  if(!v){nText.classList.add('shake');setTimeout(()=>nText.classList.remove('shake'),520);nText.focus();return;}
+  if(!ndraft.id){const n=newNote(v);n.pin=ndraft.pin;n.pinAt=n.pin?Date.now():0;notesAll().push(n);}
+  else{const n=noteOf(ndraft.id);if(n){n.text=v;if(!!n.pin!==ndraft.pin){n.pin=ndraft.pin;n.pinAt=n.pin?Date.now():0;}}}
+  closeNote();save();render();
+}
+nText.addEventListener('input',()=>{nText.style.height='auto';nText.style.height=Math.min(Math.max(nText.scrollHeight+4,120),320)+'px';});
+nsh.addEventListener('click',e=>{
+  const b=e.target.closest('[data-nact]');if(!b)return;const a=b.dataset.nact;
+  if(a==='close')closeNote();
+  else if(a==='save')saveNote();
+  else if(a==='ptog'&&ndraft){ndraft.pin=!ndraft.pin;paintNPin();}
+  else if(a==='del'&&ndraft&&ndraft.id){const id=ndraft.id,before=JSON.stringify(notesAll());closeNote();
+    state.notes=notesAll().filter(n=>n.id!==id);save();render();
+    snack('Note deleted',()=>{state.notes=JSON.parse(before);save();render();});}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ndraft)closeNote();});
 function goPark(){ui.filter=PARK;ui.proj=null;ui.who=null;window.scrollTo(0,0);render();if(!park.seen)openIntro();}
 const newWorry=text=>({id:'w'+newId(),text,ts:Date.now(),nudge:null,nDone:Date.now(),kept:0,asked:false,gone:false,goneAt:0});
 function parkAdd(){
@@ -4185,6 +4294,7 @@ const whenLabel=(d,t)=>dayLabel(d)+(t?', '+fmtTime(t):'');
 function quickAdd(){
   const bar=document.documentElement.hasAttribute('data-kbar');
   if(bar&&ui.tab==='dump'&&ui.filter===PARK)return parkAdd();
+  if(bar&&ui.tab==='dump'&&ui.filter===NOTE)return noteAdd();
   if(bar&&ui.tab==='dump'&&ui.filter===SHOP)return shopQuick();
   if(bar&&ui.tab==='dump'&&ui.filter===PROJ&&!(ui.proj&&projOf(ui.proj))){ // v1.56.0: on the projects list the bar starts a new project with that name
     const k=document.getElementById('kin'),n=(k.value||'').trim();k.value='';kfit();k.blur();openPSheet('new',null,n);return;}
@@ -4321,13 +4431,18 @@ function searchResults(){
   if(!q){el.innerHTML=`<div class="empty">Type to search across every job.</div>`;return;}
   const hit=t=>!t.shop&&[t.title,t.note,listName(t.list),(projOf(t.proj)||{}).name].concat((t.checklist||[]).map(x=>x.text)).some(x=>x&&x.toLowerCase().includes(q));
   const r=state.tasks.filter(hit).sort((a,b)=>((!isRep(a)&&a.done)-(!isRep(b)&&b.done))||(a.date||'9').localeCompare(b.date||'9')||byStar(a,b));
-  el.innerHTML=r.length?section(`${r.length} result${r.length>1?'s':''}`,r,{showDay:true},' '):`<div class="empty"><strong>No matches</strong>Nothing found for “${esc(ui.q.trim())}”.</div>`;
+  // v1.86.0: matching notes show above the jobs
+  const nh=noteOn()?notesSorted().filter(n=>n.text.toLowerCase().includes(q)):[];
+  const nsec=nh.length?`<section class="sec"><div class="sec-h"><h2>Notes</h2></div><ul class="list">${nh.map(noteRow).join('')}</ul></section>`:'';
+  if(nh.length&&!r.length){el.innerHTML=nsec;return;}
+  el.innerHTML=r.length?nsec+section(`${r.length} result${r.length>1?'s':''}`,r,{showDay:true},' '):`<div class="empty"><strong>No matches</strong>Nothing found for “${esc(ui.q.trim())}”.</div>`;
 }
 function render(){
   if(ui.filter===PROJ&&!projOn()){ui.filter=null;ui.proj=null;}
   if(ui.filter===PARK&&!parkOn())ui.filter=null;
   if(ui.filter===SHOP&&!shopOn())ui.filter=null;
-  if(ui.filter&&ui.filter!==SHARED&&ui.filter!==STAR&&ui.filter!==PROJ&&ui.filter!==PARK&&ui.filter!==SHOP&&!state.lists.some(l=>l.id===ui.filter))ui.filter=null;
+  if(ui.filter===NOTE&&!noteOn())ui.filter=null;
+  if(ui.filter&&ui.filter!==SHARED&&ui.filter!==STAR&&ui.filter!==PROJ&&ui.filter!==PARK&&ui.filter!==SHOP&&ui.filter!==NOTE&&!state.lists.some(l=>l.id===ui.filter))ui.filter=null;
   document.querySelector('.topbar').hidden=ui.searching;
   if(ui.searching){
     if(!document.getElementById('sq'))renderSearch();else searchResults();return;}
@@ -4336,9 +4451,9 @@ function render(){
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===ui.tab));
   {const on=ui.tab==='today'||ui.tab==='dump',k=document.getElementById('kin'); // v1.54.0: Shopping and Park it use the bottom bar too; v1.56.0: Projects too
    document.documentElement.toggleAttribute('data-kbar',on);
-   const pk=ui.tab==='dump'&&ui.filter===PARK,sh=ui.tab==='dump'&&ui.filter===SHOP,pj=ui.tab==='dump'&&ui.filter===PROJ,po=pj&&ui.proj&&projOf(ui.proj);
-   if(on){k.placeholder=po?'Add a job to '+po.name+'…':pj?'New project… e.g. '+BRAND.egProject:pk?'Park a worry…':sh?'Add items… e.g. '+BRAND.shop.eg:ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+EG_QUICK;
-     kfit();k.setAttribute('aria-label',po?'Add a job to '+po.name:pj?'New project':pk?'Park a worry':sh?'Add to your shopping list':'Add a job');}
+   const pk=ui.tab==='dump'&&ui.filter===PARK,sh=ui.tab==='dump'&&ui.filter===SHOP,pj=ui.tab==='dump'&&ui.filter===PROJ,po=pj&&ui.proj&&projOf(ui.proj),nt=ui.tab==='dump'&&ui.filter===NOTE;
+   if(on){k.placeholder=nt?'Add a note… e.g. '+BRAND.notes.eg:po?'Add a job to '+po.name+'…':pj?'New project… e.g. '+BRAND.egProject:pk?'Park a worry…':sh?'Add items… e.g. '+BRAND.shop.eg:ui.tab==='today'?'Add a job for '+(ui.day===today()?'today':'this day')+'…':'Add a job… e.g. '+EG_QUICK;
+     kfit();k.setAttribute('aria-label',nt?'Add a note':po?'Add a job to '+po.name:pj?'New project':pk?'Park a worry':sh?'Add to your shopping list':'Add a job');}
    else if(document.activeElement===k)k.blur();}
   document.documentElement.dataset.view=ui.searching?'search':ui.tab; // v1.43.4: empty stars only where you sort (Brain dump, search)
   // v1.43.6: no dot on the Brain dump tab: it felt like an 'unread' badge
@@ -4532,7 +4647,7 @@ document.getElementById('f-send').addEventListener('click',async()=>{
 const fLists=document.getElementById('f-lists'),newlist=document.getElementById('newlist'),nlIn=document.getElementById('nl-in'),
   fCl=document.getElementById('f-cl'),clIn=document.getElementById('cl-in');
 function paintLists(){
-  const opts=[[null,'None']].concat(listOrder().filter(x=>x[0]!==PROJ&&x[0]!==PARK));
+  const opts=[[null,'None']].concat(listOrder().filter(x=>x[0]!==PROJ&&x[0]!==PARK&&x[0]!==NOTE));
   fLists.innerHTML=opts.map(([id,n])=>`<button class="opt${(draft.list||null)===id?' on':''}" data-list="${id||''}">${esc(n)}</button>`).join('')+`<button class="opt" data-newlist="1">+ New list</button>`;
 }
 const fProjF=document.getElementById('f-projf'),fProjs=document.getElementById('f-projs'),projHint=document.getElementById('proj-hint');
@@ -4993,7 +5108,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pdraft)closePSheet(
 document.querySelector('.tabs').addEventListener('click',e=>{
   const b=e.target.closest('.tab');if(!b)return;if(b.dataset.tab==='dump'&&ui.tab==='dump')ui.proj=null;
   // v1.59.0: the Brain dump tab always brings Brain dump itself back from Shopping list or Park it
-  if(b.dataset.tab==='dump'&&(ui.filter===SHOP||ui.filter===PARK)){ui.filter=null;ui.shareNote=false;try{localStorage.setItem(KEY+'-filter','');}catch(err){}}
+  if(b.dataset.tab==='dump'&&(ui.filter===SHOP||ui.filter===PARK||ui.filter===NOTE)){ui.filter=null;ui.shareNote=false;try{localStorage.setItem(KEY+'-filter','');}catch(err){}}
   // v1.73.2: Projects is its own page on Brain dump, so it doesn't follow you to another tab (Week would look empty)
   if(b.dataset.tab!==ui.tab&&ui.filter===PROJ){ui.filter=null;ui.proj=null;try{localStorage.setItem(KEY+'-filter','');}catch(err){}}
   ui.searching=false;ui.tab=b.dataset.tab;if(ui.tab==='today')ui.day=today();if(ui.tab==='week')ui.week=weekHome();
@@ -5009,6 +5124,7 @@ document.getElementById('fab').addEventListener('click',()=>{
   else if(ui.tab==='week'){const t0=today();openEditor(null,Object.assign(L,{date:(t0>=ui.week&&t0<=addDays(ui.week,6))?t0:ui.week}));}
   else if(ui.filter===PROJ&&!ui.proj)openPSheet('new');
   else if(ui.filter===PARK)openWorry(null);
+  else if(ui.filter===NOTE)openNote(null);
   else if(ui.filter===SHOP){window.scrollTo(0,0);document.getElementById('kin').focus();}
   else openEditor(null,L);
 });
@@ -5076,6 +5192,7 @@ view.addEventListener('click',e=>{
     if(act==='wnudge'){openNudge(a.dataset.id);return;}
     if(act==='wleave'){ui.parkNew=null;render();return;}
     if(act==='wopen'){openWorry(a.dataset.id);return;}
+    if(act==='npin'){notePin(a.dataset.id);return;}
     if(act==='wjob'||act==='wkeep'||act==='wgo'||act==='wback'){parkAct(a.dataset.id,act.slice(1));return;}
     if(act==='wdel'){const w=worry(a.dataset.id);if(!w)return;ui.delWorry=w.id;
       openInfo({h:'Delete this worry?',body:`<p class="pq">${esc(wFirst(w))}</p><p>Once it’s deleted it’s gone for good and can’t be brought back.</p>`,acts:[['Cancel','close','ghost'],['Delete','wdelgo','save warn']]});return;}
@@ -5108,6 +5225,7 @@ view.addEventListener('click',e=>{
   }
   const r=e.target.closest('[data-open]');if(r&&Date.now()-swipedAt>400){openEditor(r.dataset.open);edOcc=r.dataset.occ||null;}
   const wr=e.target.closest('[data-wopen]');if(wr)openWorry(wr.dataset.wopen);
+  const nr=e.target.closest('[data-nopen]');if(nr)openNote(nr.dataset.nopen);
   const sr=e.target.closest('[data-sopen]');if(sr&&Date.now()-swipedAt>400)openShopItem(sr.dataset.sopen);
 });
 
@@ -5690,7 +5808,7 @@ async function takeSiriAdds(){
    Set up in Settings › Siri (permission + list); it only collects from the app's own list, so nothing moves until that list is
    made the default. Reminders with a location ("when I get home") are left in Reminders, as the app can't do location alerts.
    Read, save, then delete (like Siri adds); ids already saved are remembered so nothing is added twice if deleting fails. */
-var RMI=IPHONE_APP?((window.Capacitor.Plugins&&window.Capacitor.Plugins.RemindersInbox)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('RemindersInbox'))):null;
+var RMI=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.RemindersInbox)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('RemindersInbox'))):null;
 function remOn(){return !!RMI;} // v1.82.1: no switch - always collects once Reminders access is allowed (nothing to collect until then)
 var remBusy=false,remSt=null;
 async function takeRemJobs(){
@@ -6065,14 +6183,15 @@ function renderOpts(){
 document.getElementById('s-fonts').innerHTML=FONTS.map(f=>`<button class="font" data-font="${f.id}"><span class="aa" style="font-family:${(f.head||f.body).replace(/"/g,'&quot;')};font-size:${Math.round(26*f.hs)}px">Aa</span><span class="nm" style="font-family:${f.body.replace(/"/g,'&quot;')}">${f.name}<small>${f.desc}</small></span></button>`).join('');
 const justOn={}; // v1.80.5: lists switched on in this visit to Settings get a "where to find it" line
 function paintSLists(){
-  const L=listOrder(true),on=projOn(),pk=parkOn(),so=shopOn();
+  const L=listOrder(true),on=projOn(),pk=parkOn(),so=shopOn(),no=noteOn();
   const end=id=>id===SHOP?`<button class="pswitch${so?' on':''}" role="switch" aria-checked="${so}" aria-label="Show Shopping list" data-shops="${so?'off':'on'}"><i></i></button>`
     :id===PARK?`<button class="pswitch${pk?' on':''}" role="switch" aria-checked="${pk}" aria-label="Show Park it tag" data-parks="${pk?'off':'on'}"><i></i></button>`
+    :id===NOTE?`<button class="pswitch${no?' on':''}" role="switch" aria-checked="${no}" aria-label="Show Notes" data-notes="${no?'off':'on'}"><i></i></button>`
     :id===PROJ?`<button class="pswitch${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Show Projects tag" data-projs="${on?'off':'on'}"><i></i></button>`
     :isSpecial(id)?'<span class="fixed">Built in</span>':`<button data-dellist="${id}">Delete</button>`;
-  const where={[PROJ]:'Now in the tags along the top of Brain dump.',[SHOP]:`Now at the top of Brain dump, on the right: ${I.basket}`,[PARK]:`Now at the top of Brain dump, on the right: ${I.mind}`};
-  const hint={[PROJ]:'Break a big job into small steps, with dates and a progress bar, e.g. a birthday party, a house move or a camping trip.',[SHARED]:'Invite or manage family in Family sharing.',[PARK]:BRAND.park.listHint,[SHOP]:BRAND.shop.hint};
-  document.getElementById('s-lists').innerHTML=L.map(([id,n])=>`<div class="lrow${(id===PROJ&&!on)||(id===PARK&&!pk)||(id===SHOP&&!so)?' off':''}" data-lid="${id}">${L.length>1?`<span class="grip" aria-hidden="true">${GRIP}</span>`:''}<span>${esc(n)}${hint[id]?`<small class="lhint">${hint[id]}</small>`:''}${justOn[id]&&where[id]?`<small class="lhint lwhere">${where[id]}</small>`:''}</span>${end(id)}</div>`).join('')
+  const where={[PROJ]:'Now in the tags along the top of Brain dump.',[SHOP]:`Now at the top of Brain dump, on the right: ${I.basket}`,[PARK]:`Now at the top of Brain dump, on the right: ${I.mind}`,[NOTE]:`Now at the top of Brain dump, on the right: ${I.note}`};
+  const hint={[PROJ]:'Break a big job into small steps, with dates and a progress bar, e.g. a birthday party, a house move or a camping trip.',[SHARED]:'Invite or manage family in Family sharing.',[PARK]:BRAND.park.listHint,[NOTE]:BRAND.notes.hint,[SHOP]:BRAND.shop.hint};
+  document.getElementById('s-lists').innerHTML=L.map(([id,n])=>`<div class="lrow${(id===PROJ&&!on)||(id===PARK&&!pk)||(id===SHOP&&!so)||(id===NOTE&&!no)?' off':''}" data-lid="${id}">${L.length>1?`<span class="grip" aria-hidden="true">${GRIP}</span>`:''}<span>${esc(n)}${hint[id]?`<small class="lhint">${hint[id]}</small>`:''}${justOn[id]&&where[id]?`<small class="lhint lwhere">${where[id]}</small>`:''}</span>${end(id)}</div>`).join('')
     +(SHARING?'':`<div class="lrow off"><span>Shared<small class="lhint">Shows here once you create or join a family in Family sharing. Moving from another phone? Enter the same family code.</small></span><span class="fixed">Built in</span></div>`);
 }
 /* v1.37.0: Settings › General › Event groups (with Bank holidays) */
@@ -6251,6 +6370,7 @@ st.addEventListener('click',e=>{
     if(b.dataset.icb==='off'){clearTimeout(icb.timer);ICB.remove({slot:devId()}).then(()=>icbList()).then(paintIcb).catch(()=>{});} // Off also takes this phone's copy out of iCloud
   }
   if(b.dataset.shops){state.prefs.shop=b.dataset.shops;if(b.dataset.shops==='on')justOn[SHOP]=1;else delete justOn[SHOP];if(b.dataset.shops==='off'&&ui.filter===SHOP)ui.filter=null;render();}
+  if(b.dataset.notes){state.prefs.notes=b.dataset.notes;if(b.dataset.notes==='on')justOn[NOTE]=1;else delete justOn[NOTE];if(b.dataset.notes==='off'&&ui.filter===NOTE)ui.filter=null;render();}
   if(b.dataset.parks){state.prefs.park=b.dataset.parks;if(b.dataset.parks==='on')justOn[PARK]=1;else delete justOn[PARK];if(b.dataset.parks==='off'&&ui.filter===PARK)ui.filter=null;render();}
   if(b.dataset.cel){state.prefs.cel=b.dataset.cel;if(b.dataset.cel!=='off')setTimeout(()=>celebrate('preview'),150);} // v1.81.6: plays over Settings (tester: it used to drop you back on Brain dump)
   applyPrefs();paintSettings();save();
@@ -6420,6 +6540,7 @@ document.getElementById('bk-confirm').addEventListener('click',e=>{
   const st=pendingBk;pendingBk=null;box.hidden=true;
   // keep the live family list exactly as it is; only your own jobs come from the backup
   if(SHARING)st.tasks=st.tasks.filter(t=>t.list!==SHARED).concat(state.tasks.filter(t=>t.list===SHARED));
+  if(!Array.isArray(st.notes))st.notes=state.notes||[]; // v1.86.0: a backup from before Notes leaves this phone's notes alone
   state=st;fixPrefs(state.prefs=state.prefs||{palette:BRAND.palette,font:'prata',mode:'light'});
   // a backup saved before Park it existed has no worries in it, so the ones on this phone are left alone
   if(pendingPark){park=parkClean(pendingPark);pendingPark=null;ui.parkNew=null;ui.parkAsk=null;savePark();}
@@ -6486,7 +6607,8 @@ async function icbRestore(slot){
     const r=await ICB.read({slot}),d=JSON.parse(r.json),st=d&&d.state;if(!st||!Array.isArray(st.tasks))throw 0;
     // the family's shared list on this phone stays exactly as it is; only your own things come from the backup
     st.tasks=st.tasks.filter(t=>t.list!==SHARED).concat(state.tasks.filter(t=>t.list===SHARED));
-    state=st;fixPrefs(state.prefs=state.prefs||{palette:BRAND.palette,font:'prata',mode:'light'});
+    if(!Array.isArray(st.notes))st.notes=state.notes||[]; // v1.86.0: a backup from before Notes leaves this phone's notes alone
+  state=st;fixPrefs(state.prefs=state.prefs||{palette:BRAND.palette,font:'prata',mode:'light'});
     if(!Array.isArray(state.lists))state.lists=[];
     if(!Array.isArray(state.projects))state.projects=[];
     try{localStorage.setItem(KEY+'-icask','1');}catch(e){}
