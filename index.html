@@ -1979,9 +1979,9 @@ const BRAND={
     {h:'Snap & Sort',p:'Snap a school letter, or share a WhatsApp message or screenshot, to Mum Brain. It finds the events, jobs and dates for you. Untick any you don’t need, then save.',how:'In any app, tap Share and choose Mum Brain.',
      art:{kind:'share',from:'Nursery',msg:'Pyjama day Fri, £1 please! Trip forms back Mon. Early pick-up Thu, 12pm',ev:[['Pyjama day','Fri'],['Early pick-up','Thu 12 pm']],jobs:[['Send £1 for pyjama day','Fri'],['Return trip form','Mon']],add:'Add all 4'}},
     {h:'Share & Invite',p:'Moving a playdate or a coffee? Send any job or event by WhatsApp, Messages or email, with a calendar invite they can add in one tap.',how:'Open a job or event and tap Send at the bottom.',plan:'plus',
-     art:{kind:'invite',to:'Hannah',job:'Omar’s birthday party',when:'Sat 9 Jan, 2 pm – 4 pm',reply:'Thank you! Added it 👍'}},
+     art:{kind:'invite',to:'Hannah',job:'Hassan’s birthday party',when:'Sat 9 Jan, 2 pm – 4 pm',reply:'Thank you! Added it 👍'}},
     {h:'Park it',p:'Some thoughts aren’t jobs yet. Park a worry here, private to you, and get a gentle nudge to look again. If it needs doing, make it a job.',how:'Switch it on in Settings › Lists, then tap Park it at the top of Brain dump.',plan:'free',
-     art:{kind:'park',worry:'Mariam’s behaviour at nursery 😞 She just seems so angry all the time. I need to sit down with her.',nudge:'Sunday'}}
+     art:{kind:'park',worry:'Inayah’s behaviour at nursery 😞 She just seems so angry all the time. I need to sit down with her.',nudge:'Sunday'}}
   ],
   // Park it: a private place to park worries (wording agreed 11 Nov 2026). The support text is section 5 of About & support.
   notes:{ // v1.86.0 Notes: bits to keep that aren't jobs (tester Rosa's idea)
@@ -3610,7 +3610,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.86.2';
+const APPV='1.86.3';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
