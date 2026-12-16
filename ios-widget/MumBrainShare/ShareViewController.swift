@@ -8,6 +8,11 @@
 // offers them as a tick list of jobs with their dates. Untick, edit, change a date, then Save.
 // Dated jobs go on their day; undated ones go to Brain dump. The picture is not kept: the words it read
 // go in each job's details instead.
+//
+// v1.85.0 Events as well as jobs: things that happen on a day (pyjama day, early pick-up, a party, the plumber
+// coming) are offered as events for the calendar, and things to do (send £1, return a form) as jobs, in two
+// sections. "Pyjama day this Friday, £1 donation please" gives both: the event and "Send £1 for pyjama day".
+// Each one can be switched between job and event before saving.
 
 import UIKit
 import SwiftUI
@@ -23,6 +28,7 @@ struct Pick: Identifiable {
     var title: String
     var date: Date?
     var hasTime: Bool
+    var isEvent: Bool = false
 }
 
 final class ShareModel: ObservableObject {
@@ -84,6 +90,11 @@ final class ShareModel: ObservableObject {
         ready = true
     }
 
+    var addLabel: String {
+        let n = picks.filter { $0.on && !$0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count
+        return n > 1 ? "Add \(n)" : "Add"
+    }
+
     var canSave: Bool {
         if isPicture { return picks.contains { $0.on && !$0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
         return !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -104,6 +115,7 @@ final class ShareModel: ObservableObject {
                     row["w"] = "letter"
                     row["d"] = LetterReader.dayString(day)
                     row["tm"] = p.hasTime ? LetterReader.timeString(day) : ""
+                    if p.isEvent { row["ev"] = true }
                 } else {
                     row["w"] = "dump"
                 }
@@ -195,9 +207,21 @@ enum LetterReader {
                 let piece = ns.substring(with: m.range)
                 let t = tidy(cutOut(ns, m.range))
                 if t.count < 3 { continue } // the line was only a date (e.g. the letter's own date)
-                let key = t.lowercased()
-                if seen.insert(key).inserted {
-                    out.append(Pick(on: true, title: t, date: d, hasTime: namesTime(piece)))
+                let timed = namesTime(piece)
+                if looksLikeAnEvent(t, timed: timed) {
+                    // v1.85.0: the event, plus a job for anything to send or bring for it
+                    let (name, rest) = splitEvent(t)
+                    if seen.insert("e:" + name.lowercased()).inserted {
+                        out.append(Pick(on: true, title: name, date: d, hasTime: timed, isEvent: true))
+                    }
+                    if let job = jobFor(rest, event: name), seen.insert(job.lowercased()).inserted {
+                        out.append(Pick(on: true, title: job, date: Calendar.current.startOfDay(for: d), hasTime: false))
+                    }
+                } else {
+                    let job = returnJob(t)
+                    if seen.insert(job.lowercased()).inserted {
+                        out.append(Pick(on: true, title: job, date: d, hasTime: timed))
+                    }
                 }
             } else if found.isEmpty && looksLikeAJob(s) {
                 let t = tidy(s)
@@ -243,6 +267,56 @@ enum LetterReader {
     static func namesDay(_ piece: String) -> Bool {
         let noTime = piece.replacingOccurrences(of: timePattern, with: " ", options: [.regularExpression, .caseInsensitive])
         return matches(noTime, "\\d|\\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\\b|\\b(jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\b|\\bmay\\b|\\btoday\\b|\\btomorrow\\b|\\btonight\\b")
+    }
+
+    // v1.85.0 Is it something that happens (an event for the calendar) or something to do (a job)?
+    // Things to do win: "Return the trip form" is a job even though it mentions a trip.
+    static func looksLikeAnEvent(_ t: String, timed: Bool) -> Bool {
+        if matches(t, "^(bring|send|return|pay|sign|book|complete|fill|buy|email|reply|call|ring|text|pack|label|order|hand in|register|apply|collect|check|make|get|pick)\\b(?!-?\\s?up)") { return false }
+        if matches(t, "\\b(forms?|slips?|money|payment|consent|deadline|due)\\b") { return false }
+        if matches(t, "\\b(day|party|parties|trip|outing|assembly|concert|show|performance|play|evening|morning|afternoon|appointment|pick-?\\s?up|drop-?\\s?off|closed|closure|inset|training|meeting|class|lesson|match|fair|fete|disco|festival|celebration|visit|session|holidays?|half[- ]term|term|wedding|birthday|club|swimming|sports|bake sale|graduation|picnic|playdate|coffee|lunch|dinner|gym|football|ballet|dance|rehearsal|check-?\\s?up|coming|arriving|visiting)\\b") { return true }
+        return timed // a time on its own usually means somewhere to be
+    }
+
+    // "Pyjama day, £1 donation please" -> ("Pyjama day", "£1 donation please"); "We have sports day" -> "Sports day"
+    static func splitEvent(_ t: String) -> (String, String) {
+        var name = t, rest = ""
+        if let r = t.range(of: "\\s*(,|;|\\s[-–—]\\s)\\s*", options: .regularExpression) {
+            let first = String(t[..<r.lowerBound]), after = String(t[r.upperBound...])
+            if first.count >= 3 { name = first; rest = after }
+        }
+        name = name.replacingOccurrences(of: "^(we (have|are having|will have|are holding|will be having)|there (is|will be)|it'?s|it is)\\s+(an?\\s+|the\\s+|our\\s+)?", with: "", options: [.regularExpression, .caseInsensitive])
+        name = name.replacingOccurrences(of: "\\s+will be closed$", with: " closed", options: [.regularExpression, .caseInsensitive])
+        name = name.trimmingCharacters(in: .whitespaces)
+        if name.count < 3 { name = t; rest = "" }
+        if let f = name.first { name = f.uppercased() + name.dropFirst() }
+        return (name, rest)
+    }
+
+    // A job that goes with an event: money to send, or something to bring
+    static func jobFor(_ rest: String, event: String) -> String? {
+        if rest.isEmpty { return nil }
+        let words = event.split(separator: " ")
+        var ev = event
+        if let w = words.first, !w.contains("'"), !w.contains("’"), w.count > 1, w.dropFirst().first.map({ $0.isLowercase }) ?? false {
+            ev = ev.prefix(1).lowercased() + ev.dropFirst()
+        }
+        if let r = rest.range(of: "£\\s?\\d+(\\.\\d{2})?|\\b\\d+p\\b", options: .regularExpression) {
+            let money = rest[r].replacingOccurrences(of: " ", with: "")
+            return "Send \(money) for \(ev)"
+        }
+        if let r = rest.range(of: "\\b(bring|send in)\\s+.+$", options: [.regularExpression, .caseInsensitive]) {
+            return tidy(String(rest[r]))
+        }
+        return nil
+    }
+
+    // "Trip forms back" -> "Return trip forms"
+    static func returnJob(_ t: String) -> String {
+        guard matches(t, "\\b(forms?|slips?|books?|letters?)\\s+back$") else { return t }
+        var core = t.replacingOccurrences(of: "\\s+back$", with: "", options: [.regularExpression, .caseInsensitive])
+        if let f = core.first, core.dropFirst().first.map({ $0.isLowercase }) ?? false { core = f.lowercased() + core.dropFirst() }
+        return "Return " + core
     }
 
     static func looksLikeAJob(_ s: String) -> Bool {
@@ -310,7 +384,7 @@ struct ShareView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { model.close(false) } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { model.save() }.font(.body.weight(.semibold)).disabled(!model.canSave)
+                    Button(model.isPicture ? model.addLabel : "Save") { model.save() }.font(.body.weight(.semibold)).disabled(!model.canSave)
                 }
             }
         }
@@ -363,42 +437,23 @@ struct ShareView: View {
                     }
                 }
             } else {
+                if model.picks.contains(where: { $0.isEvent }) {
+                    Section {
+                        ForEach($model.picks) { $p in
+                            if p.isEvent { pickRow($p) }
+                        }
+                    } header: {
+                        Text("Events")
+                    }
+                }
                 Section {
                     ForEach($model.picks) { $p in
-                        HStack(alignment: .top, spacing: 12) {
-                            Button {
-                                $p.wrappedValue.on.toggle()
-                            } label: {
-                                Image(systemName: p.on ? "checkmark.circle.fill" : "circle")
-                                    .font(.title3)
-                                    .foregroundColor(p.on ? model.accent : Color(.tertiaryLabel))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(p.on ? "Will be added" : "Won't be added")
-                            VStack(alignment: .leading, spacing: 6) {
-                                if #available(iOS 16.0, *) {
-                                    TextField("Job", text: $p.title, axis: .vertical).lineLimit(1...3)
-                                } else {
-                                    TextField("Job", text: $p.title)
-                                }
-                                if p.date != nil {
-                                    DatePicker("Day",
-                                               selection: Binding(get: { $p.wrappedValue.date ?? Date() }, set: { $p.wrappedValue.date = $0 }),
-                                               displayedComponents: p.hasTime ? [.date, .hourAndMinute] : [.date])
-                                        .labelsHidden()
-                                        .datePickerStyle(.compact)
-                                } else {
-                                    Text("Brain dump").font(.footnote).foregroundColor(.secondary)
-                                }
-                            }
-                            .opacity(p.on ? 1 : 0.5)
-                        }
-                        .padding(.vertical, 2)
+                        if !p.isEvent { pickRow($p) }
                     }
                 } header: {
-                    Text("Jobs found")
+                    Text("Jobs")
                 } footer: {
-                    Text("Untick any you don’t need. Jobs with a day go on that day; the rest go to Brain dump. The words from the picture are saved in each job’s details.")
+                    Text("Untick any you don’t need. Events go on the calendar. Jobs with a day go on that day; the rest go to Brain dump. The words from the picture are saved in each one’s details.")
                 }
                 if !model.readText.isEmpty {
                     Section {
@@ -414,6 +469,45 @@ struct ShareView: View {
                 }
             }
         }
+    }
+
+    // v1.85.0 one found job or event: tick, name, day (and time), and a switch between job and event
+    func pickRow(_ p: Binding<Pick>) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Button {
+                p.wrappedValue.on.toggle()
+            } label: {
+                Image(systemName: p.wrappedValue.on ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundColor(p.wrappedValue.on ? model.accent : Color(.tertiaryLabel))
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(p.wrappedValue.on ? "Will be added" : "Won't be added")
+            VStack(alignment: .leading, spacing: 6) {
+                if #available(iOS 16.0, *) {
+                    TextField(p.wrappedValue.isEvent ? "Event" : "Job", text: p.title, axis: .vertical).lineLimit(1...3)
+                } else {
+                    TextField(p.wrappedValue.isEvent ? "Event" : "Job", text: p.title)
+                }
+                if p.wrappedValue.date != nil {
+                    DatePicker("Day",
+                               selection: Binding(get: { p.wrappedValue.date ?? Date() }, set: { p.wrappedValue.date = $0 }),
+                               displayedComponents: p.wrappedValue.hasTime ? [.date, .hourAndMinute] : [.date])
+                        .labelsHidden()
+                        .datePickerStyle(.compact)
+                    Button(p.wrappedValue.isEvent ? "Make it a job" : "Make it an event") {
+                        p.wrappedValue.isEvent.toggle()
+                    }
+                    .buttonStyle(.borderless)
+                    .font(.footnote)
+                    .foregroundColor(model.accent)
+                } else {
+                    Text("Brain dump").font(.footnote).foregroundColor(.secondary)
+                }
+            }
+            .opacity(p.wrappedValue.on ? 1 : 0.5)
+        }
+        .padding(.vertical, 2)
     }
 }
 

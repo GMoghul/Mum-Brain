@@ -1935,7 +1935,7 @@ const BRAND={
      art:{kind:'proj',name:'Camping trip',done:'Book campsite',steps:['Pack the kids’ wellies','Buy firelighters'],of:'1 of 3'}},
     {h:'Shopping list',p:'Add things as you think of them, with quantities. Items are grouped by aisle, and you can share the list with your family whenever you like.',how:'Switch it on in Settings › Lists, then tap Shopping list at the top of Brain dump.',plan:'plus',
      art:{kind:'shop',groups:[['Fruit & veg',[['Avocados','2']]],['Dairy',[['Milk','2']]]]}},
-    {h:'Snap & Sort',p:'A letter from school, a party invite, a message from the plumber? Snap a photo of the letter, or share the WhatsApp message or a screenshot, to Mum Brain and it finds the jobs and dates for you. Untick any you don’t need, then save.',how:'In any app, tap Share and choose Mum Brain. Can’t see it? Swipe to the end, tap More and turn it on.',
+    {h:'Snap & Sort',p:'A letter from school, a party invite, a message from the plumber? Snap a photo of the letter, or share the WhatsApp message or a screenshot, to Mum Brain and it finds the jobs, events and dates for you. Untick any you don’t need, then save.',how:'In any app, tap Share and choose Mum Brain. Can’t see it? Swipe to the end, tap More and turn it on.',
      art:{kind:'share',from:'Message from the plumber',jobs:[['Plumber coming, 9am','Thu',1],['Clear under the sink','Wed',1],['Pay deposit','Fri',0]]}},
     {h:'Share & Invite',p:'Moving a playdate or a coffee? Send any job or event by WhatsApp, Messages or email, with a calendar invite they can add in one tap.',how:'Open a job or event and tap Send at the bottom.',plan:'plus',
      art:{kind:'invite',job:'Playdate with Amina',when:'Sat 19 Dec, 2 pm – 4 pm',note:'Soft play at the leisure centre'}},
@@ -3517,7 +3517,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.84.4';
+const APPV='1.85.0';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5710,7 +5710,7 @@ async function remCheck(make){ // status for Settings; makes the list again if i
   return remSt;
 }
 function addSpoken(items,from){
-  let n=0,s=0,last=null;const t0=today();
+  let n=0,s=0,e=0,last=null;const t0=today();
   for(const k of items){
     const it=typeof k==='string'?{t:k}:(k||{});
     let v=String(it.t||'').replace(/\b([ap])\.\s?m\.?/gi,'$1m').replace(/[.!]+$/,'').replace(/\s+/g,' ').trim().slice(0,300);
@@ -5722,11 +5722,13 @@ function addSpoken(items,from){
     if(ok(String(it.d||''))){o.date=it.d;if(/^\d{2}:\d{2}$/.test(String(it.tm||''))){o.time=it.tm;if(it.al)o.alarm='0';}} // v1.69.0: a date read from a shared letter/screenshot, already checked on the Share card
     else{const p=nlParse(v);if(p){o.title=p.title;o.date=p.date;o.time=p.time;}}
     if(it.w==='today'||it.w==='tomorrow')o.date=it.w==='today'?t0:addDays(t0,1); // the day picked on the Share card wins; a time said in the job is kept
-    last=blank(o);state.tasks.push(last);n++;
+    if(it.ev&&o.date){o.ev=true;o.alarm='none';} // v1.85.0: Snap & Sort found an event (pyjama day, early pick-up), so it goes on the calendar
+    last=blank(o);state.tasks.push(last);if(o.ev)e++;else n++;
   }
-  if(!n&&!s)return;
+  if(!n&&!s&&!e)return;
   widgetLast='';save();render();
   const tail=from?' from '+from:'';
+  if(e){const pl=(k,w)=>k+' '+w+(k===1?'':'s');snack('Added '+[n+s?pl(n+s,'job'):'',pl(e,'event')].filter(Boolean).join(' and ')+tail);return;}
   if(s&&!n)snack('Added to Shopping'+tail);
   else if(n===1&&!s&&last.date)snack('Added'+tail+' for '+whenLabel(last.date,last.time));
   else snack(n+s===1?'Added to Brain dump'+tail:'Added '+(n+s)+' jobs'+tail);
