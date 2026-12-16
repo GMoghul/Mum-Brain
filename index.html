@@ -731,7 +731,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .daycard{padding:14px 16px 14px 16px;margin:-8px 0 20px}
 .daycard.open{padding:16px 16px 8px 14px}
 .daycard .dc-t{display:block;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(22px * var(--hs, 1) * var(--ts));font-weight:400;line-height:1.25} /* v1.69.0: a little larger, same light weight as the page heading */
-.daycard .dc-m{display:block;margin-top:3px;font-size:calc(13.5px * var(--ts));color:color-mix(in srgb,var(--accent) 80%,var(--ink));font-weight:600;line-height:1.35} /* v1.69.0: a touch deeper so it reads clearly under the larger headline */
+.daycard .dc-m{display:block;margin-top:3px;font-size:calc(14px * var(--ts));color:color-mix(in srgb,var(--accent) 65%,var(--ink));font-weight:500;letter-spacing:.01em;line-height:1.35} /* v1.84.3: lighter and a softer, deeper blue so it no longer competes with the light headline */ /* v1.69.0: a touch deeper so it reads clearly under the larger headline */
 .daycard.open .dc-m{margin:2px 0 8px}
 .daycard .dc-q{display:block;margin:5px 0 0;font-style:italic;font-size:calc(13.5px * var(--ts));color:var(--ink);opacity:.78;line-height:1.4} /* v1.84.0 A kind word */
 .daycard.open .dc-q{margin:-4px 0 8px}
@@ -3514,7 +3514,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.84.2';
+const APPV='1.84.3';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
