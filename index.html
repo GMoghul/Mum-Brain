@@ -1979,7 +1979,7 @@ const ANDROID_APP=NATIVE&&!!window.Capacitor.getPlatform&&window.Capacitor.getPl
 if(ANDROID_APP)document.documentElement.classList.add('android');
 /* Android: the keyboard height the phone reports includes its own bottom button bar, which the page already stops
    above, so take that off (window._navH, read through WidgetBridge.insets) or the add bar ends up too high */
-const kbLift=h=>ANDROID_APP?Math.max(0,h-(window._navH||0)):h;
+const kbLift=h=>ANDROID_APP?Math.max(0,h-(window._navH||0))/(window._andZ||1):h; /* phone units → page units when the page is scaled */
 const NOTIF_SETTINGS=()=>'your phone’s Settings › Notifications › App notifications › '+BRAND.short; // where Android keeps the app's notification switch
 /* iPhone app only: while a sheet (New job, project, Settings) is open, the page underneath is held still
    (it can't scroll), so the phone has nothing to push up when the keyboard appears and the sheet's top stays
@@ -2191,8 +2191,8 @@ const listName=id=>id===SHARED?'Shared':((state.lists.find(l=>l.id===id)||{}).na
 let phoneTs=1;
 function readPhoneTs(){
   let k=1;
-  // Android: the phone's font size, read once at start-up and on return to the app (see the fontScale call below)
-  if(window._andFs>0)k=window._andFs;
+  // Android: the whole page is scaled instead (see androidZoom), so text doesn't get out of step with the rest
+  if(ANDROID_APP)k=1;
   else try{if(NATIVE&&window.CSS&&CSS.supports&&CSS.supports('font','-apple-system-body')){
     const p=document.createElement('span');p.textContent='A';
     p.style.cssText='font:-apple-system-body;position:absolute;left:-999px;top:0;visibility:hidden;pointer-events:none';
@@ -2202,6 +2202,21 @@ function readPhoneTs(){
 }
 // if the phone's text size was changed while the app was in the background, pick it up on return
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const was=phoneTs;if(readPhoneTs()!==was)applyPrefs();});
+/* Android: scale the whole app - text, bars, buttons, pills, calendar - by the phone's font size times the app's Text size,
+   so everything shrinks or grows together and Spacing still adjusts the gaps. Done with the page's viewport, so the
+   page simply lays out on a wider (or narrower) canvas; nothing else needs to know. */
+function androidZoom(){
+  if(!ANDROID_APP)return;
+  const fs=Math.min(1.3,Math.max(.8,window._andFs||1)),set={s:.88,m:1,l:1.14,xl:1.28}[(state.prefs&&state.prefs.ts)||'m']||1;
+  const z=+Math.min(1.45,Math.max(.75,fs*set)).toFixed(3);
+  if(z===window._andZ)return;
+  window._andZ=z;
+  const w=Math.round((screen.width||window.innerWidth)/z);
+  let m=document.querySelector('meta[name="viewport"]');
+  if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}
+  m.setAttribute('content','width='+w+', initial-scale='+z+', minimum-scale='+z+', maximum-scale='+z+', user-scalable=no, viewport-fit=cover');
+  setTimeout(()=>{if(typeof paintWash==='function')paintWash();},60);
+}
 function applyPrefs(){
   const P=state.prefs,r=document.documentElement;
   let pal=PALETTES.find(x=>x.id===P.palette)||PALETTES[0];
@@ -2219,7 +2234,9 @@ function applyPrefs(){
   // Headings grow at half the rate so they don't crowd the screen; the total is capped so rows still fit.
   const k=readPhoneTs();
   r.style.setProperty('--hs',+(f.hs*(1+(k-1)*.5)).toFixed(3));r.style.setProperty('--hls',f.hls);
-  r.style.setProperty('--ts',+Math.min(1.6,({s:.88,m:1,l:1.14,xl:1.28}[P.ts||'m']||1)*k).toFixed(3));
+  // Android: Text size scales the whole page (androidZoom), so everything stays in proportion; text itself stays at 1
+  r.style.setProperty('--ts',ANDROID_APP?1:+Math.min(1.6,({s:.88,m:1,l:1.14,xl:1.28}[P.ts||'m']||1)*k).toFixed(3));
+  if(ANDROID_APP)androidZoom();
   r.style.setProperty('--sp',{compact:.55,std:1,roomy:1.3}[P.sp||'std']||1);
   r.setAttribute('data-sp',P.sp||'std');
   if(P.mode==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',P.mode==='dark'?'dark':'light');
@@ -5495,7 +5512,7 @@ if(LN){
    the brain dump count and the theme colours) through a shared space on the phone. The widget moves on to
    the next day by itself at midnight; it's refreshed whenever jobs change or the app is closed. */
 var WB=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.WidgetBridge)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('WidgetBridge'))):null;
-// Android: text and spacing follow the phone's own font size, like the iPhone app follows its Text Size
+// Android: the phone's font size (Settings › Display › Font size), read at start-up and on return to the app
 function readAndFs(){if(!(ANDROID_APP&&WB&&WB.fontScale))return;WB.fontScale().then(r=>{const k=r&&+r.k;if(k>0&&k!==window._andFs){window._andFs=k;applyPrefs();}}).catch(()=>{});}
 readAndFs();document.addEventListener('visibilitychange',()=>{if(!document.hidden)readAndFs();});
 if(ANDROID_APP&&WB&&WB.insets){const g=()=>WB.insets().then(r=>{if(r&&r.nav>0)window._navH=r.nav;}).catch(()=>{});g();setTimeout(g,1500);}
