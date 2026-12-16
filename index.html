@@ -794,21 +794,23 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .backm{display:flex;justify-content:flex-end;margin:-16px 0 8px}
 .backm .pill.sm{background:none;box-shadow:none;height:30px;padding:0 6px;font-size:14.5px}
 .ecal .wk{padding:0 0 2px}
-.ewk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:26px repeat(4,17px);row-gap:2px;padding-bottom:5px;border-top:1px solid var(--line)}
-.ecell{grid-row:1/-1;display:flex;justify-content:center;align-items:flex-start;padding-top:3px;border-radius:10px;font-size:13.5px;font-weight:500;color:var(--ink);min-width:0}
-.ecell .n{width:22px;height:22px;display:grid;place-items:center;border-radius:50%}
+/* v1.85.2: --cz keeps the Events calendar readable when the whole app is scaled down by a small text size (see appZoom),
+   and the number of event rows per week grows to fill the screen (fitEvRows) */
+.ewk{--cz1:var(--cz,1);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:calc(26px * var(--cz1)) repeat(var(--erows,4),calc(17px * var(--cz1)));row-gap:2px;padding-bottom:5px;border-top:1px solid var(--line)}
+.ecell{grid-row:1/-1;display:flex;justify-content:center;align-items:flex-start;padding-top:3px;border-radius:10px;font-size:calc(13.5px * var(--cz1));font-weight:500;color:var(--ink);min-width:0}
+.ecell .n{width:calc(22px * var(--cz1));height:calc(22px * var(--cz1));display:grid;place-items:center;border-radius:50%}
 .ecell.out{color:color-mix(in srgb,var(--muted) 60%,transparent)}
 /* v1.37.4: today always has the filled circle; a picked day is just the pale purple */
 .ecell.today .n{background:var(--accent);color:#fff;font-weight:600}
 .ecell.sel{background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.ech{z-index:1;pointer-events:none;align-self:center;min-width:0;height:16px;margin:0 2px;padding:0 4px;border-radius:4px;background:var(--c);color:var(--ci);font-size:10.5px;font-weight:600;line-height:16px;white-space:nowrap;overflow:hidden}
+.ech{z-index:1;pointer-events:none;align-self:center;min-width:0;height:calc(16px * var(--cz1));margin:0 2px;padding:0 4px;border-radius:4px;background:var(--c);color:var(--ci);font-size:calc(10.5px * var(--cz1));font-weight:600;line-height:calc(16px * var(--cz1));white-space:nowrap;overflow:hidden}
 .ech.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
 .ech.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .ech.cl:not(.st){padding-left:3px}
 .ech.past,.ech.out{opacity:.5}
 /* v1.70.0: event chips match the app's look - a soft watercolour wash of the event colour with a fine outline in that colour and deeper-tinted words (same recipe as the round event icons in the lists), instead of solid blocks */
 /* v1.70.2: wash deepened to sit alongside the painted strip at the bottom (was too pale) */
-.ech{box-sizing:border-box;border:1px solid color-mix(in srgb,var(--c) 85%,var(--solid));line-height:14px;font-weight:600;color:color-mix(in srgb,var(--c) 58%,var(--ink));
+.ech{box-sizing:border-box;border:1px solid color-mix(in srgb,var(--c) 85%,var(--solid));line-height:calc(16px * var(--cz1) - 2px);font-weight:600;color:color-mix(in srgb,var(--c) 58%,var(--ink));
   background:linear-gradient(100deg,color-mix(in srgb,var(--c) 46%,var(--solid)) 0%,color-mix(in srgb,var(--c) 32%,var(--solid)) 65%,color-mix(in srgb,var(--c) 40%,var(--solid)) 100%)}
 .ech.cl{border-left:0}
 .ech.cr{border-right:0}
@@ -821,7 +823,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .delopts button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:0 16px;border-radius:14px;background:var(--bg);color:#c0392b;font-size:16px;font-weight:600;text-align:left}
 .delopts small{font-size:13.5px;font-weight:500;color:var(--muted)}
 .evday-empty{padding:18px 0 22px;text-align:center;color:var(--muted)}
-.emore{z-index:1;pointer-events:none;align-self:center;text-align:center;font-size:10.5px;font-weight:700;color:var(--muted);line-height:16px}
+.emore{z-index:1;pointer-events:none;align-self:center;text-align:center;font-size:calc(10.5px * var(--cz1));font-weight:700;color:var(--muted);line-height:calc(16px * var(--cz1))}
 .evtog{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 7%,var(--solid));color:var(--ink)}
 .evtog b{display:block;font-size:15.5px;font-weight:600}
 .evtog small{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
@@ -2254,6 +2256,8 @@ function appZoom(k){
   const z=+Math.min(1.45,Math.max(.75,(k||1)*set)).toFixed(3);
   if(z===window._appZ)return;
   window._appZ=z;
+  document.documentElement.style.setProperty('--cz',z<1?(+(1/z).toFixed(3)):1); // v1.85.2: Events calendar stays readable
+  try{ui.evRows=0;}catch(e){} // re-fit the Events calendar rows to the new size (ui may not exist yet at start-up)
   const w=Math.round((screen.width||window.innerWidth)/z);
   let m=document.querySelector('meta[name="viewport"]');
   if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}
@@ -3424,7 +3428,7 @@ const evCalShow=t=>{const f=ui.evc;if(!f)return true;if(t.bh)return !f.startsWit
 const inkOn=c=>{let h=(c||'').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);if(isNaN(n))return'#fff';
   const r=n>>16&255,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#2a2a2a':'#fff';};
 function evCalWeeks(y,m){
-  const MAXL=4,t0=today(),first=new Date(y,m,1),last=new Date(y,m,dim(y,m));
+  const MAXL=ui.evRows||4,t0=today(),first=new Date(y,m,1),last=new Date(y,m,dim(y,m));
   let d0=addDays(ymd(first),-((first.getDay()+6)%7));const end=addDays(ymd(last),(7-last.getDay())%7);
   const cand=evPool().filter(t=>isEv(t)&&!archivedJob(t)&&evCalShow(t));
   const order=(a,b)=>((a.time?1:0)-(b.time?1:0))||(a.time||'').localeCompare(b.time||'')||ko(a)-ko(b);
@@ -3466,7 +3470,7 @@ function evCalWeeks(y,m){
       }
     }
     days.forEach((_,c)=>{if(hidden[c]>0)h+=`<div class="emore" style="grid-column:${c+1};grid-row:${MAXL+1}" aria-hidden="true">+${hidden[c]}</div>`;});
-    out+=`<div class="ewk">${h}</div>`;
+    out+=`<div class="ewk" style="--erows:${MAXL}">${h}</div>`;
   }
   return out;
 }
@@ -3480,6 +3484,18 @@ function renderEvCal(head,y,m,pk){
   // v1.73.1: no family or groups = no Events pill; an invisible stand-in keeps the calendar where the Jobs view has it
   const pb=pickBar('events')||`<div class="fpicks fpghost" aria-hidden="true"><span class="fchip fpill">${I.cal}<span class="fl">Events</span>${CHEV}</span></div>`;
   view.innerHTML=head+pb+(pk||'')+`<div class="cal ecal"${ui.mpick?' hidden':''}>${calNav()}<div class="wk">${['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')}</div>${evCalWeeks(y,m)}</div>`;
+  requestAnimationFrame(fitEvRows);
+}
+/* v1.85.2: show as many event rows per week as fit above the tab bar (4 to 9), so the whole month fills the screen
+   at a glance at any text size, instead of leaving a gap underneath or running off the bottom */
+function fitEvRows(){
+  const w=view.querySelectorAll('.ecal .ewk');if(!w.length||!w[0].offsetParent)return;
+  const tb=document.querySelector('.tabs'),bottom=(tb?tb.getBoundingClientRect().top:window.innerHeight)-58;
+  const top=w[0].getBoundingClientRect().top;
+  const cz=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cz'))||1;
+  const per=(bottom-top)/w.length;
+  const rows=Math.max(4,Math.min(9,Math.floor((per-26*cz-8)/(17*cz+2))));
+  if(rows!==(ui.evRows||4)){ui.evRows=rows;render();}
 }
 /* v1.37.2: the day card, slides up when a day on the Events calendar is tapped */
 function evDayList(s){
@@ -3535,7 +3551,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.85.1';
+const APPV='1.85.2';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5674,7 +5690,7 @@ async function takeSiriAdds(){
    Set up in Settings › Siri (permission + list); it only collects from the app's own list, so nothing moves until that list is
    made the default. Reminders with a location ("when I get home") are left in Reminders, as the app can't do location alerts.
    Read, save, then delete (like Siri adds); ids already saved are remembered so nothing is added twice if deleting fails. */
-var RMI=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.RemindersInbox)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('RemindersInbox'))):null;
+var RMI=IPHONE_APP?((window.Capacitor.Plugins&&window.Capacitor.Plugins.RemindersInbox)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('RemindersInbox'))):null;
 function remOn(){return !!RMI;} // v1.82.1: no switch - always collects once Reminders access is allowed (nothing to collect until then)
 var remBusy=false,remSt=null;
 async function takeRemJobs(){
