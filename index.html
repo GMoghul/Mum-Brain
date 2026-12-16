@@ -730,6 +730,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .daycard .dc-t{display:block;font-family:var(--font-head);letter-spacing:var(--hls);font-size:calc(22px * var(--hs, 1) * var(--ts));font-weight:400;line-height:1.25} /* v1.69.0: a little larger, same light weight as the page heading */
 .daycard .dc-m{display:block;margin-top:3px;font-size:calc(13.5px * var(--ts));color:color-mix(in srgb,var(--accent) 80%,var(--ink));font-weight:600;line-height:1.35} /* v1.69.0: a touch deeper so it reads clearly under the larger headline */
 .daycard.open .dc-m{margin:2px 0 8px}
+.daycard .dc-q{display:block;margin:5px 0 0;font-style:italic;font-size:calc(13.5px * var(--ts));color:var(--ink);opacity:.78;line-height:1.4} /* v1.84.0 A kind word */
+.daycard.open .dc-q{margin:-4px 0 8px}
 .dc-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 0 0;margin-top:9px;border-top:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
 .dc-tx{flex:1;min-width:0;font-size:calc(13.5px * var(--ts));color:var(--ink);line-height:1.35}
 .dc-show{flex:none;font-size:calc(14px * var(--ts));font-weight:600;color:var(--accent)}
@@ -1724,6 +1726,9 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
       <div class="seg" id="s-nudge" style="grid-template-columns:repeat(2,1fr)"><button data-nudge="on">On</button><button data-nudge="off">Off</button></div>
       <div class="rep-hint">A small card each day with 3 jobs from your brain dump that need a day.</div>
     </div>
+    <div class="field"><span class="lbl">A kind word</span>
+      <div class="seg" id="s-kind" style="grid-template-columns:repeat(2,1fr)"><button data-kind="on">On</button><button data-kind="off">Off</button></div>
+    </div>
     <div class="field"><span class="lbl">Lighter day</span>
       <div class="seg" id="s-lite" style="grid-template-columns:repeat(2,1fr)"><button data-lite="on">On</button><button data-lite="off">Off</button></div>
       <div class="rep-hint">Hard day? One tap on Today moves the jobs you haven’t starred to tomorrow. Starred and repeating jobs stay.</div>
@@ -1838,6 +1843,37 @@ const BRAND={
   egJob:'Book car MOT',                // New job box example
   egQuick:['Book dentist appt','Sort out car insurance','Email re annual leave'], // Brain dump add box examples, one picked each time the app opens (v1.76.1; undated, as Brain dump is for jobs with no day yet)
   egSiri:'Dentist for Adam Friday 3pm',
+  kindLines:[                          // v1.84.0 "A kind word" line in the Today card (Settings › General, off to start); one a day, in order
+    'You don’t have to do it all today. That’s what tomorrow’s for.',
+    'Some days, keeping everyone fed and loved is the to-do list.',
+    'Done is lovely. Perfect is optional.',
+    'A cold cup of tea still counts as a cup of tea.',
+    'You’re allowed to rest before everything’s finished.',
+    'The washing can wait. You matter more.',
+    'Three jobs done is three more than none.',
+    'Nobody’s keeping score. Especially not the toddler.',
+    'Today’s goal: get through it. Bonus points for a biscuit.',
+    'Your best today might look different from yesterday’s. Both count.',
+    'Small steps still get you there, just with more snack stops.',
+    'You’re doing a lot more than you give yourself credit for.',
+    'Not everything urgent is important. Some of it can wait.',
+    'A messy house means a lived-in home.',
+    'It’s okay to move it to tomorrow. That’s what the button’s for.',
+    'You can’t pour from an empty mug. Refill yours first.',
+    'One thing at a time. Two if there’s coffee.',
+    'The list is long, but so is the day. Be kind to yourself.',
+    'Out of your head, into your day. You’ve already made a start.',
+    'Somewhere, another mum is also hiding in the loo for five minutes.',
+    'You don’t need to earn a sit-down.',
+    'Good enough really is good enough.',
+    'The small things you do every day add up to something big.',
+    'If today goes sideways, tomorrow is a fresh page.',
+    'Asking for help is a job well delegated.',
+    'Rest is part of the plan, not a break from it.',
+    'You’re not behind. You’re just busy living.',
+    'Tick off one thing, then take a breath.',
+    'The little ones won’t remember the dishes. They’ll remember you.',
+    'You’re doing a great job, even on the days it doesn’t feel like it.'],
   egRem:'change my GP appointment',
   egRemShop:'milk',                    // v1.83.0 spoken example for "add … to my shopping list" (Settings › Siri & Shortcuts)                  // v1.82.0 spoken example for Siri's "remind me to…" (Settings › Siri & Shortcuts)         // v1.46.2 spoken example in Settings › Siri & Shortcuts
   egEvent:'Swimming lesson',           // New event box example (v1.34.0 events)
@@ -3475,7 +3511,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.82.14';
+const APPV='1.84.0';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -3499,15 +3535,21 @@ function dayMood(left,evs,total){
   const load=left+evs;
   return load<=3?D.gentle:load<=6?D.steady:D.full;
 }
+/* v1.84.0 (tester idea): one kind line a day under the mood line, if switched on in Settings › General › A kind word */
+function kindLine(){
+  if(state.prefs.kind!=='on'||!BRAND.kindLines||!BRAND.kindLines.length)return'';
+  const d=parse(today()),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+  return `<p class="dc-q">${esc(BRAND.kindLines[n%BRAND.kindLines.length])}</p>`;
+}
 function dayCard(left,evs,total){
-  const D=BRAND.day,mood=dayMood(left,evs,total);
+  const D=BRAND.day,mood=dayMood(left,evs,total)+'',kq=kindLine();
   const n=nudgeState(),dump=n&&!n.closed?n.ids.map(find).filter(undatedJob):[];
-  if(!dump.length)return `<section class="nudge daycard" aria-label="Your day"><b class="dc-t">${D.title}</b><p class="dc-m">${mood}</p></section>`;
+  if(!dump.length)return `<section class="nudge daycard" aria-label="Your day"><b class="dc-t">${D.title}</b><p class="dc-m">${mood}</p>${kq}</section>`;
   // v1.68.1: the brain dump line sits on its own row, with Show beside it, so it's clear Show is about the brain dump
-  if(!ui.nudgeOpen)return `<section class="nudge daycard" aria-label="Your day"><b class="dc-t">${D.title}</b><span class="dc-m">${mood}</span><button class="dc-btn" data-act="nudgetog" aria-expanded="false"><span class="dc-tx">${D.dump}</span><span class="dc-show">Show</span></button></section>`;
+  if(!ui.nudgeOpen)return `<section class="nudge daycard" aria-label="Your day"><b class="dc-t">${D.title}</b><span class="dc-m">${mood}</span>${kq}<button class="dc-btn" data-act="nudgetog" aria-expanded="false"><span class="dc-tx">${D.dump}</span><span class="dc-show">Show</span></button></section>`;
   const k=dump.length;
   return `<section class="nudge daycard open" aria-label="Your day"><div class="nudge-h"><b>${D.title}</b><span class="nudge-btns"><button data-act="nudgeclose">Not today</button><button class="nh-hide" data-act="nudgetog" aria-expanded="true">Hide</button></span></div>
-    <p class="dc-m">${mood}</p>
+    <p class="dc-m">${mood}</p>${kq}
     <p>${k===1?'One thing':'A few things'} from your brain dump. Give ${k===1?'it':'each one'} a day, tap a job to choose, or × to skip it today.</p>
     <ul>${dump.map(t=>`<li><button class="t" data-act="nudgeopen" data-id="${t.id}">${t.starred?'★ ':''}${esc(t.title)}</button><button class="d" data-act="nudge" data-when="0" data-id="${t.id}">Today</button><button class="d" data-act="nudge" data-when="1" data-id="${t.id}">Tomorrow</button><button class="x" data-act="nudgeskip" data-id="${t.id}" aria-label="Skip ${esc(t.title)} for today">×</button></li>`).join('')}</ul></section>`;
 }
@@ -5806,6 +5848,7 @@ const SROWS=[
     {k:'start',l:'Open app on',f:'Open app on',ic:'home',v:()=>segV('s-start'),quiet:1},
     {k:'wk',l:'Week view',f:'Week view',ic:'week',v:()=>segV('s-wk'),quiet:1},
     {k:'nudge',l:'Morning sort',sw:'nudge',ic:'sun',sub:'3 jobs from your brain dump to sort each morning'},
+    {k:'kind',l:'A kind word',sw:'kind',ic:'heart',sub:'A gentle line each day in your Today card'},
     {k:'lite',l:'Lighter day',sw:'lite',ic:'feather',sub:'Starred jobs stay, the rest move to tomorrow'},
     {k:'tidy',l:'Tidy away finished jobs',f:'Tidy away finished jobs',ic:'tidy',v:()=>segV('s-tidy'),intro:'Ticked-off jobs can be cleared away after 3 days, 1 week or 1 month. Once cleared, they can’t be brought back.'},
     {k:'cel',l:'Celebration',f:'Celebration',ic:'party',v:()=>segV('s-cele')},
@@ -5950,7 +5993,7 @@ function sgSync(){placeOpts();
     row.hidden=r.show?!r.show():!!(r.el&&r.el.hidden);
     if(r.v){const v=row.querySelector('.sv');if(v)v.textContent=r.v()||'';}
     if(r.subf){const x=row.querySelector('.ssub'),t=r.subf()||'';if(x){x.textContent=t;x.hidden=!t;}}
-    if(r.sw){const on=segV(r.sw==='nudge'?'s-nudge':'s-lite')==='On',b=row.querySelector('.ssw');b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));}}));
+    if(r.sw){const on=segV('s-'+r.sw)==='On',b=row.querySelector('.ssw');b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));}}));
   st.querySelectorAll('.sgp').forEach(g=>{g.hidden=[...g.querySelectorAll('.setrow')].every(x=>x.hidden);});
 }
 st.addEventListener('click',e=>{
@@ -6059,6 +6102,7 @@ function paintSettings(){
   document.querySelectorAll('[data-cel]').forEach(b=>b.classList.toggle('on',b.dataset.cel===(P.cel||'rabbit')));
   document.querySelectorAll('[data-nudge]').forEach(b=>b.classList.toggle('on',b.dataset.nudge===(P.nudge||'on')));
   document.querySelectorAll('[data-lite]').forEach(b=>b.classList.toggle('on',b.dataset.lite===(P.lite||'on')));
+  document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('on',b.dataset.kind===(P.kind||'off')));
   document.querySelectorAll('[data-evon]').forEach(b=>b.classList.toggle('on',b.dataset.evon===(P.evon||'off')));paintSGroups();
   document.querySelectorAll('[data-spc]').forEach(b=>b.classList.toggle('on',b.dataset.spc===(P.sp||'std')));
   document.querySelectorAll('[data-start]').forEach(b=>b.classList.toggle('on',b.dataset.start===startTab()));
@@ -6134,7 +6178,7 @@ document.getElementById('fb-send').addEventListener('click',async()=>{
 })();
 function closeSettings(){for(const k in justOn)delete justOn[k];st.classList.remove('open');st.setAttribute('aria-hidden','true');}
 st.addEventListener('click',e=>{
-  const b=e.target.closest('[data-sact],button[data-pal],button[data-washv],button[data-sharp],button[data-sty],button[data-font],button[data-mode],button[data-ts],button[data-spc],button[data-tidy],button[data-cel],button[data-nudge],button[data-lite],button[data-bkpark],button[data-evon],button[data-morn],button[data-mstyle],button[data-mjobs],button[data-bdr],button[data-projs],button[data-parks],button[data-shops],button[data-icb],button[data-wkv],button[data-start]');if(!b)return;
+  const b=e.target.closest('[data-sact],button[data-pal],button[data-washv],button[data-sharp],button[data-sty],button[data-font],button[data-mode],button[data-ts],button[data-spc],button[data-tidy],button[data-cel],button[data-nudge],button[data-lite],button[data-kind],button[data-bkpark],button[data-evon],button[data-morn],button[data-mstyle],button[data-mjobs],button[data-bdr],button[data-projs],button[data-parks],button[data-shops],button[data-icb],button[data-wkv],button[data-start]');if(!b)return;
   // Done on one of the Settings pages goes back to the main Settings list; Done there (or tapping outside) closes Settings
   if(b.dataset.sact){if(b.classList.contains('x')&&st.querySelector('.sheet').classList.contains('paging')){stPage(null);return;}closeSettings();return;}
   if(b.dataset.pal)state.prefs.palette=b.dataset.pal;
@@ -6151,6 +6195,7 @@ st.addEventListener('click',e=>{
   if(b.dataset.nudge){state.prefs.nudge=b.dataset.nudge;render();}
   if(b.dataset.evon){state.prefs.evon=b.dataset.evon;if(b.dataset.evon==='off')ui.evc=null;paintSGroups();syncNotifs(true);render();} // v1.34.0 events trial (off to start)
   if(b.dataset.bkpark)state.prefs.bkPark=b.dataset.bkpark; // v1.36.0: Park it worries can be left out of backup files, for privacy (in to start)
+  if(b.dataset.kind){state.prefs.kind=b.dataset.kind;render();} // v1.84.0 A kind word (off to start)
   if(b.dataset.lite){state.prefs.lite=b.dataset.lite;render();} // v1.33.2: the Lighter day button on Today can be switched off (on to start)
   if(b.dataset.morn){state.prefs.morn=b.dataset.morn;syncNotifs(true);}
   if(b.dataset.mstyle){state.prefs.mornStyle=b.dataset.mstyle;syncNotifs(true);}
