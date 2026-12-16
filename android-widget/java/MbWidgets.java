@@ -57,12 +57,14 @@ final class MbWidgets {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
             for (int id : m.getAppWidgetIds(new ComponentName(c, TodayWidget.class))) drawToday(c, m, id);
             for (int id : m.getAppWidgetIds(new ComponentName(c, WeekWidget.class))) drawWeek(c, m, id);
+            for (int id : m.getAppWidgetIds(new ComponentName(c, WeekCalWidget.class))) drawWeekCal(c, m, id);
         } catch (Exception ignored) {
         }
     }
 
-    static void drawToday(Context c, AppWidgetManager m, int id) { draw(c, m, id, false); }
-    static void drawWeek(Context c, AppWidgetManager m, int id) { draw(c, m, id, true); }
+    static void drawToday(Context c, AppWidgetManager m, int id) { draw(c, m, id, false, TodayWidget.class); }
+    static void drawWeek(Context c, AppWidgetManager m, int id) { draw(c, m, id, true, WeekWidget.class); }
+    static void drawWeekCal(Context c, AppWidgetManager m, int id) { draw(c, m, id, true, WeekCalWidget.class); }
 
     // ---------- the app's summary → MbDraw.Data ----------
     static MbDraw.Data model(JSONObject j, Date now) {
@@ -157,7 +159,7 @@ final class MbWidgets {
     }
 
     // ---------- drawing ----------
-    private static void draw(Context c, AppWidgetManager m, int id, boolean week) {
+    private static void draw(Context c, AppWidgetManager m, int id, boolean week, Class<?> who) {
         try {
             float dens = c.getResources().getDisplayMetrics().density;
             Bundle o = m.getAppWidgetOptions(id);
@@ -171,6 +173,18 @@ final class MbWidgets {
             if (Build.VERSION.SDK_INT >= 31) {
                 try { radius = c.getResources().getDimension(android.R.dimen.system_app_widget_background_radius) / dens; } catch (Exception ignored) {}
             }
+            // Which layout: like the iPhone's sizes. Week: calendar only when wide and short, calendar + today when tall.
+            boolean large = week && hdp >= wdp * 0.9f;
+            boolean wide = !week && wdp >= 200;
+            // Lay out at the iPhone widget's own size, then scale the whole picture up or down to fill the widget,
+            // so text, circles and spacing grow together when it's stretched (as on the iPhone) instead of leaving gaps.
+            float refW, refH;
+            if (week) { refW = 338; refH = large ? 354 : 158; }
+            else if (wide) { refW = 338; refH = 158; }
+            else { refW = 158; refH = 158; }
+            float k = Math.min(wdp / refW, hdp / refH);
+            k = Math.max(0.8f, Math.min(1.6f, k));
+            float lw = wdp / k, lh = hdp / k;
             // keep the picture a sensible size (widgets have a memory limit)
             float scale = dens;
             float px = wdp * hdp * scale * scale;
@@ -180,26 +194,32 @@ final class MbWidgets {
             boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
             Date now = new Date();
             MbDraw.Data d = model(data(c), now);
-            MbDraw dr = new MbDraw(new Gfx(c, cv, scale), d, now, wdp, hdp, radius, night);
-            if (week) dr.week(hdp >= 260);
-            else if (wdp >= 200) dr.todayMedium();
+            MbDraw dr = new MbDraw(new Gfx(c, cv, scale * k), d, now, lw, lh, radius / k, night);
+            if (week) dr.week(large);
+            else if (wide) dr.todayMedium();
             else dr.todaySmall();
 
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.mb_canvas);
             v.setImageViewBitmap(R.id.mb_img, bmp);
             v.setOnClickPendingIntent(R.id.mb_root, link(c, week ? "mumbrain://week" : "mumbrain://today", week ? 11 : 1));
             v.setOnClickPendingIntent(R.id.mb_add, link(c, "mumbrain://add", 2));
+            // the + button's tap area follows the + as it grows
+            if (Build.VERSION.SDK_INT >= 31) {
+                v.setViewLayoutWidth(R.id.mb_add, 44 * k, TypedValue.COMPLEX_UNIT_DIP);
+                v.setViewLayoutHeight(R.id.mb_add, 44 * k, TypedValue.COMPLEX_UNIT_DIP);
+                v.setViewLayoutMargin(R.id.mb_add, RemoteViews.MARGIN_RIGHT, 7 * k, TypedValue.COMPLEX_UNIT_DIP);
+                v.setViewLayoutMargin(R.id.mb_add, RemoteViews.MARGIN_BOTTOM, 7 * k, TypedValue.COMPLEX_UNIT_DIP);
+            }
             // the tick circles: each a small tap area laid over the picture (Android 12 and later)
             int n = 0;
             if (Build.VERSION.SDK_INT >= 31) {
-                Class<?> who = week ? WeekWidget.class : TodayWidget.class;
                 for (MbDraw.Tap t : dr.taps) {
                     if (n >= SLOTS.length) break;
                     int s = SLOTS[n];
-                    v.setViewLayoutWidth(s, t.w, TypedValue.COMPLEX_UNIT_DIP);
-                    v.setViewLayoutHeight(s, t.h, TypedValue.COMPLEX_UNIT_DIP);
-                    v.setViewLayoutMargin(s, RemoteViews.MARGIN_LEFT, t.x, TypedValue.COMPLEX_UNIT_DIP);
-                    v.setViewLayoutMargin(s, RemoteViews.MARGIN_TOP, t.y, TypedValue.COMPLEX_UNIT_DIP);
+                    v.setViewLayoutWidth(s, t.w * k, TypedValue.COMPLEX_UNIT_DIP);
+                    v.setViewLayoutHeight(s, t.h * k, TypedValue.COMPLEX_UNIT_DIP);
+                    v.setViewLayoutMargin(s, RemoteViews.MARGIN_LEFT, t.x * k, TypedValue.COMPLEX_UNIT_DIP);
+                    v.setViewLayoutMargin(s, RemoteViews.MARGIN_TOP, t.y * k, TypedValue.COMPLEX_UNIT_DIP);
                     Intent i = new Intent(c, who).setAction(TICK)
                             .setData(Uri.parse("mbtick://" + id + "/" + n))
                             .putExtra("id", t.id).putExtra("day", t.day);

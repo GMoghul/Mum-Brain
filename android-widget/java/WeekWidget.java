@@ -6,7 +6,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 
-// "Week" widget: the month, Monday to Sunday with events as bars (like the Events calendar); taller adds today's jobs.
+// "Week and today" widget: the week's calendar with today's jobs underneath, like the iPhone's large Week widget.
+// Made shorter it becomes the calendar on its own.
 public class WeekWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {

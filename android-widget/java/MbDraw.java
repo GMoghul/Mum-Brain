@@ -290,8 +290,10 @@ final class MbDraw {
         brainIcon(x, y, 34);
         y += 34 + 7;
         String gr = greeting() + "!";
-        float gs = shrink(gr, fGreet(), sGreet(17), lw, 0.8f);
-        y += textTop(gr, x, y, fGreet(), gs, ink, lw) + 3;
+        // the greeting may run a little past the column, as on the iPhone, rather than being cut off
+        float gw = Math.min(lw + 14, W - 2 * PAD);
+        float gs = shrink(gr, fGreet(), sGreet(17), gw, 0.75f);
+        y += textTop(gr, x, y, fGreet(), gs, ink, gw) + 3;
         y += textTop(weekday(), x, y, fSub(), 13.5f, muted, lw);
         String dt = spokenDate();
         textTop(dt, x, y, fSub(), shrink(dt, fSub(), 13.5f, lw, 0.8f), muted, lw);
@@ -375,8 +377,10 @@ final class MbDraw {
         int maxR = -1;
         for (Bar b : bars) maxR = Math.max(maxR, b.r);
         int left = jobsLeft();
-        int pills = large ? (left > 0 ? 6 : 7) : 3;
         float rowH = 11.5f, gap = 2;
+        // medium: 3 rows of events, or more (up to 7) when the widget is stretched taller
+        int fitRows = (int) Math.floor((floor - y - 12) / (rowH + gap));
+        int pills = large ? (left > 0 ? 6 : 7) : Math.max(3, Math.min(7, fitRows));
 
         if (large && left > 0) {
             // fewest event rows given up first: try 6 rows of events with 6..1 jobs, then 5 rows with 1 job

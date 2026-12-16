@@ -27,8 +27,10 @@ write('res/values/mb_extras.xml', '''
     <string name="mb_week">This week</string>
     <string name="mb_w_today">Today</string>
     <string name="mb_w_today_desc">Today’s jobs at a glance, with a soft painted wash. Stretch it wider to see the jobs listed.</string>
-    <string name="mb_w_week">Week</string>
-    <string name="mb_w_week_desc">Your week’s events at a glance, Monday to Sunday. The taller size adds today’s jobs underneath.</string>
+    <string name="mb_w_week">Week and today</string>
+    <string name="mb_w_week_desc">Your week’s events, Monday to Sunday, with today’s jobs underneath.</string>
+    <string name="mb_w_weekcal">Week</string>
+    <string name="mb_w_weekcal_desc">Your week’s events at a glance, Monday to Sunday, as a calendar.</string>
 </resources>
 ''')
 
@@ -201,6 +203,12 @@ if 'mb_shortcuts' not in m:
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/mb_today_info" />
+        </receiver>
+        <receiver android:name=".WeekCalWidget" android:exported="false" android:label="@string/mb_w_weekcal">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/mb_weekcal_info" />
         </receiver>
         <receiver android:name=".WeekWidget" android:exported="false" android:label="@string/mb_w_week">
             <intent-filter>
