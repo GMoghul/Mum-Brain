@@ -2191,7 +2191,9 @@ const listName=id=>id===SHARED?'Shared':((state.lists.find(l=>l.id===id)||{}).na
 let phoneTs=1;
 function readPhoneTs(){
   let k=1;
-  try{if(NATIVE&&window.CSS&&CSS.supports&&CSS.supports('font','-apple-system-body')){
+  // Android: the phone's font size, read once at start-up and on return to the app (see the fontScale call below)
+  if(window._andFs>0)k=window._andFs;
+  else try{if(NATIVE&&window.CSS&&CSS.supports&&CSS.supports('font','-apple-system-body')){
     const p=document.createElement('span');p.textContent='A';
     p.style.cssText='font:-apple-system-body;position:absolute;left:-999px;top:0;visibility:hidden;pointer-events:none';
     document.documentElement.appendChild(p);const px=parseFloat(getComputedStyle(p).fontSize);p.remove();
@@ -5493,6 +5495,9 @@ if(LN){
    the brain dump count and the theme colours) through a shared space on the phone. The widget moves on to
    the next day by itself at midnight; it's refreshed whenever jobs change or the app is closed. */
 var WB=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.WidgetBridge)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('WidgetBridge'))):null;
+// Android: text and spacing follow the phone's own font size, like the iPhone app follows its Text Size
+function readAndFs(){if(!(ANDROID_APP&&WB&&WB.fontScale))return;WB.fontScale().then(r=>{const k=r&&+r.k;if(k>0&&k!==window._andFs){window._andFs=k;applyPrefs();}}).catch(()=>{});}
+readAndFs();document.addEventListener('visibilitychange',()=>{if(!document.hidden)readAndFs();});
 if(ANDROID_APP&&WB&&WB.insets){const g=()=>WB.insets().then(r=>{if(r&&r.nav>0)window._navH=r.nav;}).catch(()=>{});g();setTimeout(g,1500);}
 var widgetTimer=null,widgetLast='';
 async function takeWidgetTicks(){

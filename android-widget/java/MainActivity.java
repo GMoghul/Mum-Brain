@@ -8,6 +8,9 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(WidgetBridgePlugin.class); // home-screen widgets
         super.onCreate(savedInstanceState);
+        // The app scales itself from the phone's font size (see fontScale in WidgetBridgePlugin), so stop the
+        // web view also enlarging the text on its own, which would make text bigger than its rows.
+        try { getBridge().getWebView().getSettings().setTextZoom(100); } catch (Exception ignored) { }
     }
 
     @Override

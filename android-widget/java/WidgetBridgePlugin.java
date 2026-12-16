@@ -95,4 +95,15 @@ public class WidgetBridgePlugin extends Plugin {
         r.put("nav", nav / d);
         call.resolve(r);
     }
+
+    // The phone's own font size (Settings › Display › Font size and style), 1 = standard. The app scales its text
+    // and spacing from it, the same way the iPhone app follows the iPhone's Text Size.
+    @PluginMethod
+    public void fontScale(PluginCall call) {
+        JSObject r = new JSObject();
+        float k = 1f;
+        try { k = getContext().getResources().getConfiguration().fontScale; } catch (Exception e) { }
+        r.put("k", k);
+        call.resolve(r);
+    }
 }
