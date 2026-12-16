@@ -116,18 +116,26 @@ struct TodayIntent: AppIntent {
 @available(iOS 16.0, *)
 struct MumBrainShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        // v1.81.3: "Add to …" phrases were taken out - Siri took "add … to Mum Brain" as its own Reminders command
+        // ("I didn't find a Mum Brain list") or Phone. v1.81.5: "Add (a) job to …" back on trial now Siri hears
+        // the user properly (retrained voice); the app-name-first phrases stay as the reliable ones.
         AppShortcut(intent: AddJobIntent(), phrases: [
-            "Add to \(.applicationName)",
             "Add a job to \(.applicationName)",
-            "Add a job in \(.applicationName)",
+            "Add job to \(.applicationName)",
+            "Add to \(.applicationName)",
+            "\(.applicationName) new job",
+            "\(.applicationName) add a job",
             "New job in \(.applicationName)",
-            "Dump it in \(.applicationName)"
+            "New \(.applicationName) job",
+            "Dump it in \(.applicationName)",
+            "Brain dump in \(.applicationName)",
+            "Jot a job in \(.applicationName)"
         ], shortTitle: "Add a job", systemImageName: "plus.circle")
         AppShortcut(intent: TodayIntent(), phrases: [
             "What's on today in \(.applicationName)",
             "What's on in \(.applicationName)",
             "What have I got today in \(.applicationName)",
-            "Read my \(.applicationName) list"
+            "\(.applicationName) today"
         ], shortTitle: "What's on today", systemImageName: "sun.max")
     }
 }

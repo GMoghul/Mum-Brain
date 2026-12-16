@@ -6,5 +6,6 @@ class MainViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(WidgetBridgePlugin())
         bridge?.registerPluginInstance(ICloudBackupPlugin())
+        bridge?.registerPluginInstance(RemindersInboxPlugin()) // v1.82.0
     }
 }

@@ -11,7 +11,9 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setNotify", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "takeTicks", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "takeAdds", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "takeAdds", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "peekAdds", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearAdds", returnType: CAPPluginReturnPromise)
     ]
 
     static let group = "group.com.gmoghul.mumbrainsorted"
@@ -51,5 +53,23 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         d?.removeObject(forKey: "siriAdds")
         let data = (try? JSONSerialization.data(withJSONObject: adds)) ?? Data("[]".utf8)
         call.resolve(["adds": String(data: data, encoding: .utf8) ?? "[]"])
+    }
+
+    // v1.80.8: two-step hand-over so a Siri job can't be lost. takeAdds cleared the jobs before the app had saved them,
+    // so if Siri woke the app in the background and iPhone closed it again straight after, the job vanished.
+    // Now the app reads them (peekAdds), saves them, then clears only what it has saved (clearAdds upTo the newest "at").
+    @objc func peekAdds(_ call: CAPPluginCall) {
+        let adds = (UserDefaults(suiteName: WidgetBridgePlugin.group)?.array(forKey: "siriAdds") as? [[String: Any]]) ?? []
+        let data = (try? JSONSerialization.data(withJSONObject: adds)) ?? Data("[]".utf8)
+        call.resolve(["adds": String(data: data, encoding: .utf8) ?? "[]"])
+    }
+
+    @objc func clearAdds(_ call: CAPPluginCall) {
+        let upTo = call.getDouble("upTo") ?? 0
+        let d = UserDefaults(suiteName: WidgetBridgePlugin.group)
+        let adds = (d?.array(forKey: "siriAdds") as? [[String: Any]]) ?? []
+        let keep = adds.filter { (($0["at"] as? Double) ?? 0) > upTo }
+        if keep.isEmpty { d?.removeObject(forKey: "siriAdds") } else { d?.set(keep, forKey: "siriAdds") }
+        call.resolve()
     }
 }

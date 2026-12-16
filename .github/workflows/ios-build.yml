@@ -152,6 +152,14 @@ jobs:
               grep -E "error:|\*\* ARCHIVE FAILED" "$RUNNER_TEMP/archive.log" | sort -u | head -n 9 | while IFS= read -r l; do echo "::error::$l"; done
               tail -n 60 "$RUNNER_TEMP/archive.log"; exit 1; }
           tail -n 20 "$RUNNER_TEMP/archive.log"
+          # v1.81.1: check Siri's phrases made it into the app (no Metadata.appintents = Siri can't find the app)
+          APPB="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          grep -c "ExtractAppIntentsMetadata" "$RUNNER_TEMP/archive.log" || true
+          if [ -d "$APPB/Metadata.appintents" ]; then echo "Siri phrases: found"; ls "$APPB/Metadata.appintents";
+            grep -o '"Add to [^"]*"' "$APPB/Metadata.appintents/extract.actionsdata" 2>/dev/null | head -3 || true
+          else echo "::warning::No Metadata.appintents in the app - Siri won't know the phrases"; fi
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APPB/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Print :INAlternativeAppNames" "$APPB/Info.plist" || true
 
       - name: Mark the App Group in the archive
         # The archive is unsigned, so give the app and widget a placeholder signature that carries
