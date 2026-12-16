@@ -1981,7 +1981,7 @@ const BRAND={
     sub:'Bits to keep that aren’t jobs',
     eg:'Nursery closed 2 Jan',
     empty:'For the bits that get lost in your phone: dates, sizes, phone numbers, the nursery’s opening hours. Type one below, and pin the ones you need most.',
-    pw:'Keep passwords and door codes in your phone’s password app, not here.',
+    pw:'Keep passwords in your phone’s password app, not here.',
     hint:'For things to remember that aren’t jobs: dates, sizes, phone numbers. Pin the ones you need most.'
   },
   park:{
@@ -3613,7 +3613,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.86.0';
+const APPV='1.86.1';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
