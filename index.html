@@ -735,6 +735,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 .daycard.open .dc-m{margin:2px 0 8px}
 .daycard .dc-q{display:block;margin:5px 0 0;font-style:italic;font-size:calc(13.5px * var(--ts));color:var(--ink);opacity:.78;line-height:1.4} /* v1.84.0 A kind word */
 .daycard.open .dc-q{margin:-4px 0 8px}
+.daycard .dc-q::before{content:'\201C'}.daycard .dc-q::after{content:'\201D'} /* v1.84.4: in quotation marks, like someone saying it to you */
 .dc-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 0 0;margin-top:9px;border-top:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
 .dc-tx{flex:1;min-width:0;font-size:calc(13.5px * var(--ts));color:var(--ink);line-height:1.35}
 .dc-show{flex:none;font-size:calc(14px * var(--ts));font-weight:600;color:var(--accent)}
@@ -1877,6 +1878,8 @@ const BRAND={
     'Tick off one thing, then take a breath.',
     'The little ones won’t remember the dishes. They’ll remember you.',
     'You’re doing a great job, even on the days it doesn’t feel like it.'],
+  kindJobs:[6, 12, 14, 17, 27],                     // kind words that assume there are jobs: skipped on 'Nothing planned' and 'All done' days
+  kindNotDone:[5],                  // also skipped on 'All done' days ("feet up" is already in that mood line)
   egRem:'change my GP appointment',
   egRemShop:'milk',                    // v1.83.0 spoken example for "add … to my shopping list" (Settings › Siri & Shortcuts)                  // v1.82.0 spoken example for Siri's "remind me to…" (Settings › Siri & Shortcuts)         // v1.46.2 spoken example in Settings › Siri & Shortcuts
   egEvent:'Swimming lesson',           // New event box example (v1.34.0 events)
@@ -3514,7 +3517,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.84.3';
+const APPV='1.84.4';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -3539,13 +3542,16 @@ function dayMood(left,evs,total){
   return load<=3?D.gentle:load<=6?D.steady:D.full;
 }
 /* v1.84.0 (tester idea): one kind line a day under the mood line, if switched on in Settings › General › A kind word */
-function kindLine(){
+function kindLine(mood){
   if(state.prefs.kind!=='on'||!BRAND.kindLines||!BRAND.kindLines.length)return'';
+  const D=BRAND.day,clear=mood===D.clear,done=mood===D.done; // v1.84.4: no job-talk on empty or finished days
+  const skip=new Set([...(clear||done?BRAND.kindJobs||[]:[]),...(done?BRAND.kindNotDone||[]:[])]);
+  const pool=BRAND.kindLines.filter((_,i)=>!skip.has(i));
   const d=parse(today()),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
-  return `<p class="dc-q">${esc(BRAND.kindLines[n%BRAND.kindLines.length])}</p>`;
+  return `<p class="dc-q">${esc(pool[n%pool.length])}</p>`;
 }
 function dayCard(left,evs,total){
-  const D=BRAND.day,mood=dayMood(left,evs,total)+'',kq=kindLine();
+  const D=BRAND.day,mood=dayMood(left,evs,total)+'',kq=kindLine(mood);
   const n=nudgeState(),dump=n&&!n.closed?n.ids.map(find).filter(undatedJob):[];
   if(!dump.length)return `<section class="nudge daycard" aria-label="Your day"><b class="dc-t">${D.title}</b><p class="dc-m">${mood}</p>${kq}</section>`;
   // v1.68.1: the brain dump line sits on its own row, with Show beside it, so it's clear Show is about the brain dump
