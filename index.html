@@ -3459,7 +3459,7 @@ async function icalLoad(){
       const cals=JSON.parse((cr&&cr.items)||'[]'),evs=JSON.parse((r&&r.items)||'[]'),sig=JSON.stringify([cals,evs]);
       if(sig!==icalSig){icalSig=sig;icalCals=cals;icalEvs=evs;icalMemo=null;
         try{localStorage.setItem(KEY+'-ical',JSON.stringify(evs));localStorage.setItem(KEY+'-icalc',JSON.stringify(cals));}catch(e){}
-        render();}
+        render();widgetQueue();}
     }}catch(e){}
   icalBusy=false;
 }
@@ -3665,7 +3665,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.87.0';
+const APPV='1.87.1';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5960,12 +5960,13 @@ function addSpoken(items,from){
 }
 function widgetData(){
   const t0=today(),P=state.prefs||{},live=state.tasks.filter(t=>!archivedJob(t));
+  const evSrc=live.concat(icalTasks()); // v1.87.1: iPhone calendar events show on the widgets too
   let pal=PALETTES.find(x=>x.id===P.palette)||PALETTES[0];
   pal=stylePal(P,pal);
   const days=[];
   for(let i=0;i<8;i++){const d=addDays(t0,i);
     const all=live.filter(t=>!isEv(t)&&occurs(t,d)).sort((a,b)=>(isDone(a,d)-isDone(b,d))||byTime(a,b));
-    const evs=evOn()?live.filter(t=>isEv(t)&&occurs(t,d)).sort((a,b)=>((a.time?1:0)-(b.time?1:0))||(a.time||'').localeCompare(b.time||'')):[];
+    const evs=evOn()?evSrc.filter(t=>isEv(t)&&occurs(t,d)).sort((a,b)=>((a.time?1:0)-(b.time?1:0))||(a.time||'').localeCompare(b.time||'')):[];
     // only the first 14 jobs travel to the widget, so it also gets the real totals (n = all jobs, nd = done).
     // v1.34.0: the day's events go first, marked ev (a colour bar, nothing to tick) and left out of n and nd.
     // v1.35.12: the Today widgets are for jobs only; events live on the Week widget (sent in wk below)
@@ -5978,7 +5979,7 @@ function widgetData(){
   // k: 1 first day, 2 middle, 3 last day of a multi-day event; x: job done
   const wk=[],m0w=addDays(t0,-((parse(t0).getDay()+6)%7));
   for(let i=0;i<14;i++){const d=addDays(m0w,i);
-    const e=evOn()?live.filter(t=>isEv(t)&&occurs(t,d)).sort((a,b)=>((evEnd(b)?1:0)-(evEnd(a)?1:0))||((a.time?1:0)-(b.time?1:0))||(a.time||'').localeCompare(b.time||'')||ko(a)-ko(b)):[];
+    const e=evOn()?evSrc.filter(t=>isEv(t)&&occurs(t,d)).sort((a,b)=>((evEnd(b)?1:0)-(evEnd(a)?1:0))||((a.time?1:0)-(b.time?1:0))||(a.time||'').localeCompare(b.time||'')||ko(a)-ko(b)):[];
     const j=live.filter(t=>!isEv(t)&&occurs(t,d)).sort((a,b)=>(isDone(a,d)-isDone(b,d))||byStar(a,b)||byTime(a,b));
     wk.push({d,e:e.slice(0,10).map(t=>{const z=evEnd(t);return {t:t.title||'',c:hex(t.color),k:z?(d===t.date?1:d===z?3:2):0};}),
       j:j.slice(0,10).map(t=>({t:t.title||'',c:hex(t.color),x:!!isDone(t,d)})),n:e.length+j.filter(t=>!isDone(t,d)).length});}
@@ -5986,7 +5987,7 @@ function widgetData(){
   // multi-day and back-to-back all-day repeats as one bar, starred first, then each day's own order
   const wl=[];
   if(evOn())for(let w=0;w<2;w++){const days7=[...Array(7)].map((_,i)=>addDays(m0w,7*w+i));
-    const cand=live.concat(bhList()).filter(t=>isEv(t));
+    const cand=evSrc.concat(bhList()).filter(t=>isEv(t));
     const on=days7.map(d=>cand.filter(t=>occurs(t,d)));
     const items=[],multi={},joinRep=t=>isRep(t)&&!t.time;
     on.forEach((L,c)=>L.forEach(t=>{if(evEnd(t)){if(multi[t.id])multi[t.id].e=c;else items.push(multi[t.id]={t,s:c,e:c});}}));
