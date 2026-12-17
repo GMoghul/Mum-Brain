@@ -1286,11 +1286,11 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 #nsheet .f-note{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);min-height:120px;resize:none}
 #nsheet .ecard .etop{width:100%;text-align:left;background:none;color:var(--ink);font:inherit;border:0}
 #nsheet .ecard .wgo{color:var(--warn)}
-.note{display:flex;align-items:flex-start;gap:10px;padding:calc(13px * var(--sp)) 10px calc(13px * var(--sp)) 16px;cursor:pointer;position:relative}
-.note+.note::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
-.note .title{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.4;font-size:calc(16px * var(--ts))}
-.note .npin{flex:none;width:32px;height:32px;margin:-5px 0 -5px 0;display:grid;place-items:center;border:0;background:none;padding:0;color:color-mix(in srgb,var(--muted) 55%,transparent)}
-.note .npin.on{color:var(--accent)}
+.nitem{display:flex; /* v1.86.6: was .note, which clashed with the job-preview line (hidden in Compact spacing) */ align-items:flex-start;gap:10px;padding:calc(13px * var(--sp)) 10px calc(13px * var(--sp)) 16px;cursor:pointer;position:relative}
+.nitem+.nitem::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.nitem .title{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.4;font-size:calc(16px * var(--ts))}
+.nitem .npin{flex:none;width:32px;height:32px;margin:-5px 0 -5px 0;display:grid;place-items:center;border:0;background:none;padding:0;color:color-mix(in srgb,var(--muted) 55%,transparent)}
+.nitem .npin.on{color:var(--accent)}
 .nfoot{margin:6px 6px 28px;font-size:calc(13.5px * var(--ts));color:var(--muted);text-align:center}
 #wsheet .f-note{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);min-height:110px}
 #wsheet .ecard .etop{width:100%;text-align:left;background:none;color:var(--ink);font:inherit;border:0}
@@ -3614,7 +3614,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.86.5';
+const APPV='1.86.6';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -3944,7 +3944,7 @@ function renderPark(){
 }
 /* v1.86.0 Notes page: pinned notes first, each note shown in full (wrapped), tap to edit, pin from the row */
 function noteRow(n){
-  return `<li class="note" data-nopen="${n.id}"><div class="title">${esc(n.text.trim())}</div><button class="npin${n.pin?' on':''}" data-act="npin" data-id="${n.id}" aria-label="${n.pin?'Unpin':'Pin to the top'}" aria-pressed="${!!n.pin}">${n.pin?I.pinOn:I.pin}</button></li>`;
+  return `<li class="nitem" data-nopen="${n.id}"><div class="title">${esc(n.text.trim())}</div><button class="npin${n.pin?' on':''}" data-act="npin" data-id="${n.id}" aria-label="${n.pin?'Unpin':'Pin to the top'}" aria-pressed="${!!n.pin}">${n.pin?I.pinOn:I.pin}</button></li>`;
 }
 function renderNotes(){
   const L=notesSorted(),P=L.filter(n=>n.pin),O=L.filter(n=>!n.pin),B=BRAND.notes;
