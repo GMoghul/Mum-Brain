@@ -567,9 +567,9 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 :root[data-theme="dark"] .snack button{color:var(--accent-base)}
 /* swipe to delete */
 .list{position:relative}
-.task.swiping{background:var(--solid);z-index:1;transition:none}
-.task.snap{transition:transform .2s ease}
-.task.gone{transition:transform .2s ease,opacity .2s ease;opacity:0}
+.task.swiping,.nitem.swiping{background:var(--solid);z-index:1;transition:none}
+.task.snap,.nitem.snap{transition:transform .2s ease}
+.nitem.gone,.task.gone{transition:transform .2s ease,opacity .2s ease;opacity:0}
 .swipe-bg{position:absolute;left:0;right:0;background:var(--warn);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;font-weight:600;font-size:15px;gap:6px;z-index:0}
 /* celebration: only transform + opacity move, so phones can keep it smooth */
 .cele{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 90%,transparent);opacity:0;pointer-events:none;transition:opacity .6s ease}
@@ -3628,7 +3628,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.86.6';
+const APPV='1.86.7';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5254,7 +5254,7 @@ view.addEventListener('click',e=>{
   }
   const r=e.target.closest('[data-open]');if(r&&Date.now()-swipedAt>400){openEditor(r.dataset.open);edOcc=r.dataset.occ||null;}
   const wr=e.target.closest('[data-wopen]');if(wr)openWorry(wr.dataset.wopen);
-  const nr=e.target.closest('[data-nopen]');if(nr)openNote(nr.dataset.nopen);
+  const nr=e.target.closest('[data-nopen]');if(nr&&!e.target.closest('.npin')&&Date.now()-swipedAt>400)openNote(nr.dataset.nopen);
   const sr=e.target.closest('[data-sopen]');if(sr&&Date.now()-swipedAt>400)openShopItem(sr.dataset.sopen);
 });
 
@@ -5481,7 +5481,7 @@ document.addEventListener('contextmenu',e=>{if(wd)e.preventDefault();});
 /* swipe a job left to delete */
 let swipedAt=0,sw=null;
 view.addEventListener('touchstart',e=>{
-  const li=e.target.closest('.task');if(!li||e.touches.length!==1){sw=null;return;}
+  const li=e.target.closest('.task,.nitem');if(!li||e.touches.length!==1){sw=null;return;} // v1.86.7: notes swipe too
   sw={li,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,on:false,bg:null};
 },{passive:true});
 view.addEventListener('touchmove',e=>{
@@ -5499,6 +5499,8 @@ view.addEventListener('touchend',()=>{
   const w=s.li.offsetWidth,id=s.li.dataset.open||s.li.dataset.sopen,isShop=!!s.li.dataset.sopen;
   if(s.dx<-Math.max(90,w*.35)){
     s.li.classList.add('gone');s.li.style.transform=`translateX(${-w}px)`;
+    if(s.li.dataset.nopen){const nid=s.li.dataset.nopen,before=JSON.stringify(notesAll());
+      setTimeout(()=>{state.notes=notesAll().filter(n=>n.id!==nid);save();render();snack('Note deleted',()=>{state.notes=JSON.parse(before);save();render();});},200);return;}
     setTimeout(()=>{undoable(isShop?'Item removed':s.li.classList.contains('ev')?'Event deleted':'Job deleted',()=>{const n0=state.tasks.length;state.tasks=state.tasks.filter(t=>t.id!==id);return n0-state.tasks.length;});},200);
   }else{
     s.li.classList.add('snap');s.li.style.transform='';
