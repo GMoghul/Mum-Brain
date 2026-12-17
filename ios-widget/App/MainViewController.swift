@@ -7,5 +7,6 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(WidgetBridgePlugin())
         bridge?.registerPluginInstance(ICloudBackupPlugin())
         bridge?.registerPluginInstance(RemindersInboxPlugin()) // v1.82.0
+        bridge?.registerPluginInstance(CalendarPeekPlugin()) // v1.87.0
     }
 }
