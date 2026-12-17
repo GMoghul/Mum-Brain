@@ -566,6 +566,9 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .task.swiping,.nitem.swiping{background:var(--solid);z-index:1;transition:none}
 .task.snap,.nitem.snap{transition:transform .2s ease}
 .nitem.gone,.task.gone{transition:transform .2s ease,opacity .2s ease;opacity:0}
+.task.ev.ic .evbar{opacity:.75}.task.ev.ic .title{color:color-mix(in srgb,var(--ink) 82%,var(--muted))} /* v1.87.0 iPhone calendar events: a touch quieter */
+.ical-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.ical-card .lrow{gap:12px;min-height:var(--rowh,52px);padding:8px 16px;box-sizing:border-box}.ical-card .lrow:last-child{border-bottom:0}.ical-card .lrow>span{flex:1;min-width:0}
 .swipe-bg{position:absolute;left:0;right:0;background:var(--warn);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;font-weight:600;font-size:15px;gap:6px;z-index:0}
 /* celebration: only transform + opacity move, so phones can keep it smooth */
 .cele{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 90%,transparent);opacity:0;pointer-events:none;transition:opacity .6s ease}
@@ -1758,6 +1761,10 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
         <span class="lbl">Bank holidays</span>
         <div class="seg" id="s-bh" style="grid-template-columns:repeat(2,1fr)"><button data-bh="ew">England &amp; Wales</button><button data-bh="sc">Scotland</button><button data-bh="ni">Northern Ireland</button><button data-bh="off">Off</button></div>
         <div class="rep-hint">Shows UK bank holidays on your calendar, from GOV.UK.</div>
+      </div>
+      <div id="s-icw" hidden>
+        <span class="lbl" style="margin-top:16px">iPhone calendar</span>
+        <div id="s-ical"></div>
       </div>
       <div id="s-grpw" hidden>
         <span class="lbl" style="margin-top:16px">Event groups</span>
@@ -3373,6 +3380,7 @@ function evWhen(t,s){
   if(e&&s===e)return b?'Until '+b:'All day';
   return a?a+(b?' – '+b:''):'All day';
 }
+const EV_IPH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>';
 const EV_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   EV_FLAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
 function evRow(t,o){
@@ -3387,6 +3395,7 @@ function evRow(t,o){
   if(t.list===SHARED&&(!ui.filter||ui.filter===STAR))chips+=`<span class="chip c-list">${I.people}<span class="ct">${esc(listName(SHARED))}</span></span>`;
   const past=isRep(t)?(s&&s<t0):evLast(t)<t0;
   const star=t.starred?`<button class="star on" data-act="star" data-id="${t.id}" aria-label="Unmark as important">${I.star}</button>`:'';
+  if(t.ic)return `<li class="task ev ic${past?' past':''}" data-icopen="1"><span class="evbar" style="--c:${c}" aria-hidden="true">${EV_IPH}</span><div class="body"><div class="title">${esc(t.title)}</div><div class="chips"><span class="chip">${I.clock}<span class="ct">${esc(evWhen(t,s))}</span></span><span class="chip"><span class="ct">${esc(t.calName||'iPhone calendar')}</span></span></div></div></li>`;
   if(t.bh)return `<li class="task ev bh${past?' past':''}"><span class="evbar" style="--c:${c}" aria-hidden="true">${EV_FLAG}</span><div class="body"><div class="title">${esc(t.title)}</div><div class="chips"><span class="chip"><span class="ct">Bank holiday</span></span></div></div></li>`;
   return `<li class="task ev${past?' past':''}" data-open="${t.id}"${o&&o.ctx&&isRep(t)?` data-occ="${o.ctx}"`:''}${o.edrag?` data-edrag="${t.id}"`:''}><span class="evbar" style="--c:${c}" aria-hidden="true">${EV_CAL}</span>
     <div class="body"><div class="title">${esc(t.title)}</div>${t.note?`<div class="note">${esc(t.note.split('\n')[0])}</div>`:''}<div class="chips">${chips}</div></div>${star}${o.edrag?`<span class="grip" aria-label="Drag to reorder">${GRIP}</span>`:''}</li>`;
@@ -3413,7 +3422,35 @@ async function bhRefresh(){
     localStorage.setItem(KEY+'-bh',JSON.stringify(o));localStorage.setItem(KEY+'-bht',String(Date.now()));bhCache=null;render();
   }catch(e){}
 }
-const evPool=()=>bhList().length?state.tasks.concat(bhList()):state.tasks;
+/* v1.87.0 Calendar peek (iPhone): the phone's own calendar events show next to Mum Brain's, read only, so mums can
+   plan jobs around them without typing them in again. Free. Settings › General › iPhone calendar. */
+const IOS_APP=NATIVE&&!!(window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios');
+var CPK=IOS_APP?((window.Capacitor.Plugins&&window.Capacitor.Plugins.CalendarPeek)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('CalendarPeek'))):null;
+const icalOn=()=>!!CPK&&state.prefs.ical==='on';
+let icalEvs=[],icalCals=[],icalSig='',icalMemo=null,icalBusy=false;
+try{icalEvs=JSON.parse(localStorage.getItem(KEY+'-ical')||'[]');icalCals=JSON.parse(localStorage.getItem(KEY+'-icalc')||'[]');}catch(e){}
+function icalTasks(){
+  if(!icalOn()||!evOn())return[];
+  const k=(state.prefs.icalOff||[]).join('|');if(icalMemo&&icalMemo.k===k)return icalMemo.v;
+  const off=new Set(state.prefs.icalOff||[]),cm=new Map(icalCals.map(c=>[c.id,c]));
+  const v=icalEvs.filter(e=>!off.has(e.cal)&&cm.has(e.cal)).map(e=>{const c=cm.get(e.cal);return {id:'ic-'+e.id,ic:true,ev:true,title:e.t,date:e.d,end:e.e||null,
+    time:e.tm||null,etime:e.tm&&e.et?e.et:null,color:c.c||'#8E9AAF',calName:c.t||'',repeat:'none',list:null,ts:0};});
+  icalMemo={k,v};return v;
+}
+async function icalLoad(){
+  if(!icalOn()||icalBusy)return;icalBusy=true;
+  try{const st=await CPK.status();
+    if(st&&st.access==='full'){
+      const cr=await CPK.calendars(),t0=today(),r=await CPK.events({from:addDays(t0,-62),to:addDays(t0,365),off:[]});
+      const cals=JSON.parse((cr&&cr.items)||'[]'),evs=JSON.parse((r&&r.items)||'[]'),sig=JSON.stringify([cals,evs]);
+      if(sig!==icalSig){icalSig=sig;icalCals=cals;icalEvs=evs;icalMemo=null;
+        try{localStorage.setItem(KEY+'-ical',JSON.stringify(evs));localStorage.setItem(KEY+'-icalc',JSON.stringify(cals));}catch(e){}
+        render();}
+    }}catch(e){}
+  icalBusy=false;
+}
+if(CPK){setTimeout(icalLoad,600);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(icalLoad,400);});}
+const evPool=()=>{const b=bhList(),c=icalTasks();return b.length||c.length?state.tasks.concat(b,c):state.tasks;};
 /* v1.39.0: order of events on a day: an order dragged in the day card (t.dord[day]) wins; otherwise
    starred ("important") first, then multi-day, all-day, by time, then when added */
 const evRank=(t,s)=>t.dord&&t.dord[s]!=null?t.dord[s]:null;
@@ -3487,7 +3524,7 @@ function delGroup(name){
   if(ui.evc==='g:'+k)ui.evc=null;
   save();
 }
-const evCalShow=t=>{const f=ui.evc;if(!f)return true;if(t.bh)return !f.startsWith('g:');if(f==='mine')return t.list!==SHARED;if(f==='shared')return t.list===SHARED;return !!t.grp&&('g:'+grpKey(t.grp))===f;};
+const evCalShow=t=>{const f=ui.evc;if(!f)return true;if(t.bh||t.ic)return !f.startsWith('g:');if(f==='mine')return t.list!==SHARED;if(f==='shared')return t.list===SHARED;return !!t.grp&&('g:'+grpKey(t.grp))===f;};
 const inkOn=c=>{let h=(c||'').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);if(isNaN(n))return'#fff';
   const r=n>>16&255,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#2a2a2a':'#fff';};
 function evCalWeeks(y,m){
@@ -3567,7 +3604,7 @@ function evDayList(s){
 function openEvDay(s){
   const d=parse(s),L=evDayList(s);
   openInfo({h:`${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`,
-    body:L.length?`${L.filter(t=>!t.bh).length>1?'<p class="evday-hint">Drag the dots to change the order on this day.</p>':''}<ul class="list evday">${L.map(t=>evRow(t,{ctx:s,edrag:L.filter(x=>!x.bh).length>1&&!t.bh})).join('')}</ul>`:'<div class="empty evday-empty">No events on this day yet.</div>',
+    body:L.length?`${L.filter(t=>!t.bh&&!t.ic).length>1?'<p class="evday-hint">Drag the dots to change the order on this day.</p>':''}<ul class="list evday">${L.map(t=>evRow(t,{ctx:s,edrag:L.filter(x=>!x.bh).length>1&&!t.bh})).join('')}</ul>`:'<div class="empty evday-empty">No events on this day yet.</div>',
     acts:[['Open day','openday','ghost'],['Add event','evadd','save']]});
 }
 function newEvent(date){
@@ -3614,7 +3651,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.86.7';
+const APPV='1.87.0';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -5240,6 +5277,7 @@ view.addEventListener('click',e=>{
   }
   const r=e.target.closest('[data-open]');if(r&&Date.now()-swipedAt>400){openEditor(r.dataset.open);edOcc=r.dataset.occ||null;}
   const wr=e.target.closest('[data-wopen]');if(wr)openWorry(wr.dataset.wopen);
+  const icr=e.target.closest('[data-icopen]');if(icr){snack('From your iPhone calendar. Change it in the Calendar app.');return;}
   const nr=e.target.closest('[data-nopen]');if(nr&&!e.target.closest('.npin')&&Date.now()-swipedAt>400)openNote(nr.dataset.nopen);
   const sr=e.target.closest('[data-sopen]');if(sr&&Date.now()-swipedAt>400)openShopItem(sr.dataset.sopen);
 });
@@ -6214,6 +6252,7 @@ function paintSLists(){
 /* v1.37.0: Settings › General › Event groups (with Bank holidays) */
 function paintSGroups(){
   document.getElementById('s-bhw').hidden=!evOn();
+  document.getElementById('s-icw').hidden=!(evOn()&&CPK);icalPaint();
   document.querySelectorAll('[data-bh]').forEach(b=>b.classList.toggle('on',b.dataset.bh===bhRegion()));
   const w=document.getElementById('s-grpw');w.hidden=!evOn();if(!evOn())return;
   const G=evGroups();
@@ -6265,6 +6304,25 @@ document.getElementById('siri-box').addEventListener('click',async e=>{
   if(k==='shopoff'){state.prefs.remShop='off';save();remPaint();return;}
   if(k==='shop'){state.prefs.remShop='on';state.prefs.shop='on';save();await RMI.setup({names:REM_SHOP}).catch(()=>{});}
   await remCheck(true);remPaint();takeReminders();
+});
+/* v1.87.0 Settings › General › iPhone calendar: switch on, then pick which calendars show */
+async function icalPaint(){
+  const el=document.getElementById('s-ical');if(!el||!CPK)return;
+  const app=esc(BRAND.short);
+  if(!icalOn()){el.innerHTML=`<div class="pg-card rem-card"><div class="setrow" data-ical="on"><span class="stx"><span class="sl">Show my iPhone calendar</span></span><button class="fam-joinbtn">Set up</button></div></div><div class="rep-hint">See your iPhone calendar’s events next to your jobs. ${app} only reads them and never changes them.</div>`;return;}
+  let st=null;try{st=await CPK.status();}catch(e){}
+  if(!document.getElementById('s-ical'))return;
+  if(!st||st.access!=='full'){el.innerHTML=`<div class="wid-tip"><b>${app} can’t see your calendar</b>In iPhone Settings › Apps › ${app} › Calendars, choose <b>Full Access</b>.</div><p class="siri-tip"><button class="rem-off" data-ical="off">Turn off</button></p>`;return;}
+  const off=new Set(state.prefs.icalOff||[]);
+  el.innerHTML=(icalCals.length?`<div class="pg-card ical-card">${icalCals.map(c=>{const on=!off.has(c.id);return `<div class="lrow"><i class="ical-dot" style="--c:${esc(c.c)}"></i><span>${esc(c.t)}${c.s?`<small class="lhint">${esc(c.s)}</small>`:''}</span><button class="pswitch${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Show ${esc(c.t)}" data-icalc="${esc(c.id)}"><i></i></button></div>`;}).join('')}</div>`:'')
+    +`<p class="siri-tip rem-ok"><b>All set.</b> Your iPhone calendar shows on Today, Week and Month. Tap one of its events to see where it’s from. <button class="rem-off" data-ical="off">Turn off</button></p>`;
+}
+document.getElementById('s-ical')&&document.getElementById('s-ical').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-ical],[data-icalc]');if(!b||!CPK)return;
+  if(b.dataset.icalc){const id=b.dataset.icalc,o=new Set(state.prefs.icalOff||[]);o.has(id)?o.delete(id):o.add(id);state.prefs.icalOff=[...o];icalMemo=null;save();icalPaint();render();return;}
+  if(b.dataset.ical==='off'){state.prefs.ical='off';icalMemo=null;save();icalPaint();render();return;}
+  let st=null;try{st=await CPK.setup();}catch(e){}
+  state.prefs.ical='on';icalMemo=null;icalSig='';save();await icalLoad();icalPaint();render();
 });
 function paintSettings(){
   setTimeout(sgSync,0);

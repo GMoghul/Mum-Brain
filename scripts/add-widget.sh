@@ -30,6 +30,13 @@ for K in NSRemindersFullAccessUsageDescription NSRemindersUsageDescription; do
   /usr/libexec/PlistBuddy -c "Add :$K string '$RMSG'" "$PLIST"
 done
 
+# v1.87.0 Calendar peek: why the app asks to see Calendars (read only, shown next to Mum Brain's own events)
+CMSG="So you can see your iPhone calendar next to your jobs and plan around it. Mum Brain only reads it and never changes it."
+for K in NSCalendarsFullAccessUsageDescription NSCalendarsUsageDescription; do
+  /usr/libexec/PlistBuddy -c "Delete :$K" "$PLIST" 2>/dev/null || true
+  /usr/libexec/PlistBuddy -c "Add :$K string '$CMSG'" "$PLIST"
+done
+
 ruby -e "require 'xcodeproj'" 2>/dev/null || sudo gem install xcodeproj --no-document
 ruby scripts/add-widget.rb
 ruby scripts/add-notify.rb
