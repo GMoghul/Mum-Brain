@@ -2021,8 +2021,7 @@ const BRAND={
 <li><b>Action on Postpartum Psychosis:</b> information and peer support for women and families affected by postpartum psychosis. <a href="https://www.app-network.org/" target="_blank" rel="noopener">app-network.org</a></li>
 </ul>
 <p>Mum Brain is a to-do app, not a medical or mental health service. It can’t give advice or respond in an emergency.</p>
-<p>If you feel you are at risk of harming yourself or someone else, please call <a href="tel:999">999</a> or go to A&amp;E. For urgent help that isn’t life-threatening, call <a href="tel:111">111</a> (in England, choose the mental health option), any time of day or night.</p>
-<p>Postpartum psychosis is a medical emergency. If you’re worried about yourself or someone else, get help straight away. <b>In an emergency, call 999.</b></p>`
+<p>If you feel you or a loved one is at risk of harming themselves or someone else, please call the emergency services on <a href="tel:999">999</a>. You can also call Samaritans, free and at any time, on <a href="tel:116123">116 123</a>. Postpartum psychosis is a medical emergency too, so if you’re worried about yourself or someone else, call <a href="tel:999">999</a> straight away. For urgent help that isn’t life-threatening, call <a href="tel:111">111</a> (in England, choose the mental health option), any time of day or night.</p>`
   },
   // About & support page (Settings, after Backup). Wording agreed 11 Nov 2026. The intro shows in full; each section
   // folds into a box. The section with support:true shows park.support above, so that text lives in one place only.
@@ -3653,7 +3652,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.87.4';
+const APPV='1.87.5';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
