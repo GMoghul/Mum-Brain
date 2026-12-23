@@ -166,6 +166,17 @@ dependencies {
 }
 '''
     open(bg, 'w', encoding='utf-8').write(g)
+# mb-mlkit: Snap & Sort reads the words in a shared picture on the phone (Google's ML Kit text reader, built in,
+# nothing uploaded)
+g = open(bg, encoding='utf-8').read()
+if 'mb-mlkit' not in g:
+    g += '''
+// mb-mlkit: Snap & Sort's on-phone text reader
+dependencies {
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+}
+'''
+    open(bg, 'w', encoding='utf-8').write(g)
 
 # ---------- manifest ----------
 mp = os.path.join(root, 'AndroidManifest.xml')
@@ -229,4 +240,44 @@ if 'mb_shortcuts' not in m:
     if 'xmlns:tools' not in m:  # needed to switch off Capacitor's own notification receiver
         m = m.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
     open(mp, 'w', encoding='utf-8').write(m)
+# mb-share-in: "Mum Brain" in the Share menu for text and pictures (Snap & Sort); reading the phone's calendars
+m = open(mp, encoding='utf-8').read()
+if 'mb-share-in' not in m:
+    share = '''
+            <!-- mb-share-in: Snap & Sort -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>'''
+    assert m.count('</activity>') == 1
+    m = m.replace('</activity>', share.lstrip('\n'), 1)
+    if 'android.permission.READ_CALENDAR' not in m:
+        m = m.replace('<application', '<uses-permission android:name="android.permission.READ_CALENDAR" />\n    <application', 1)
+    open(mp, 'w', encoding='utf-8').write(m)
+# Share & Invite saves the calendar invite in the app's cache folder; Capacitor's file provider must be able to hand it on
+fp = os.path.join(root, 'res', 'xml', 'file_paths.xml')
+m = open(mp, encoding='utf-8').read()
+if 'FileProvider' not in m:
+    m = m.replace('</application>', '''    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
+    </application>''', 1)
+    open(mp, 'w', encoding='utf-8').write(m)
+os.makedirs(os.path.dirname(fp), exist_ok=True)
+x = open(fp, encoding='utf-8').read() if os.path.exists(fp) else ''
+if 'cache-path' not in x:
+    open(fp, 'w', encoding='utf-8').write('''<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-path name="my_images" path="." />
+    <cache-path name="my_cache_images" path="." />
+</paths>
+''')
 print(open(mp, encoding='utf-8').read())

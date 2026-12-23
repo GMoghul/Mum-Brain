@@ -1290,6 +1290,35 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 #wsheet .sheet{background:var(--bg)}
 /* v1.86.0 Notes: same look as Park it - each note shown in full, a quiet pin on the right */
 #nsheet .sheet{background:var(--bg)}
+/* Android Snap & Sort card */
+#snsheet .sheet{background:var(--bg)}
+#snsheet .sec-h{margin:14px 4px 8px}
+.sn-card{background:var(--solid);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.sn-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;position:relative}
+.sn-row+.sn-row::before{content:"";position:absolute;top:0;left:52px;right:0;height:1px;background:var(--line)}
+.sn-row.off .sn-main{opacity:.5}
+.sn-tick{flex:none;width:26px;height:26px;margin-top:1px;border-radius:50%;border:2px solid color-mix(in srgb,var(--muted) 45%,transparent);background:none;display:grid;place-items:center;padding:0;color:#fff}
+.sn-tick.on{background:var(--accent);border-color:var(--accent)}
+.sn-main{flex:1;min-width:0}
+.sn-t{width:100%;border:0;background:none;font:inherit;font-size:calc(16px * var(--ts));color:var(--ink);resize:none;padding:2px 0;line-height:1.35;overflow:hidden}
+.sn-t:focus{outline:none}
+.sn-when{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+/* the day and time pills show the app's own wording ("Fri 25 Dec", "12pm"); the phone's picker opens from the hidden input on top */
+.sn-pill{position:relative;display:inline-flex;align-items:center;gap:6px;font-size:calc(13.5px * var(--ts));font-weight:500;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:5px 12px;min-height:30px;box-sizing:border-box}
+.sn-pill svg{width:14px;height:14px}
+.sn-pill input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font:inherit}
+.sn-sw{border:0;background:none;color:var(--accent);font:inherit;font-size:calc(13px * var(--ts));padding:6px 0 0}
+.sn-dump{display:block;color:var(--muted);font-size:calc(13px * var(--ts));margin-top:3px}
+.sn-hint{margin:10px 6px 0;font-size:calc(13px * var(--ts));color:var(--muted)}
+.sn-read{margin:4px 6px 0;font-size:calc(13px * var(--ts));color:var(--muted);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
+.sn-one{padding:12px 14px}.sn-one .sn-read{margin:6px 0 0}.sn-link{-webkit-line-clamp:1}
+.sn-places{display:flex;flex-wrap:wrap;gap:8px}
+.sn-pl{border:0;font:inherit;font-size:calc(15px * var(--ts));padding:9px 16px;border-radius:99px;background:var(--solid);box-shadow:var(--shadow);color:var(--ink)}
+.sn-pl.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.sn-wait{display:flex;align-items:center;gap:12px;color:var(--muted);margin:24px 6px}
+.sn-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--accent-soft);border-top-color:var(--accent);animation:snspin .8s linear infinite}
+@keyframes snspin{to{transform:rotate(360deg)}}
+#sn-save:disabled{opacity:.45}
 #nsheet .f-note{background:var(--solid);border-radius:18px;box-shadow:0 1px 2px rgba(40,32,24,.03),0 4px 14px rgba(40,32,24,.04);min-height:120px;resize:none}
 #nsheet .ecard .etop{width:100%;text-align:left;background:none;color:var(--ink);font:inherit;border:0}
 #nsheet .ecard .wgo{color:var(--warn)}
@@ -1677,6 +1706,17 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
   </div>
 </div>
 
+<!-- Android Snap & Sort: what was shared to the app - a picture's events and jobs, or one job from a message or link -->
+<div id="snsheet" aria-hidden="true">
+  <div class="scrim" data-snact="close"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sn-h">
+    <div class="grab"></div>
+    <div class="sheet-top"><h2 id="sn-h">Snap &amp; Sort</h2><button class="x" data-snact="close">Cancel</button></div>
+    <div id="sn-body"></div>
+    <div class="actions"><button class="save" id="sn-save" data-snact="save">Add</button></div>
+  </div>
+</div>
+
 <div id="ssheet" aria-hidden="true">
   <div class="scrim" data-shact="close"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ss-h">
@@ -1767,7 +1807,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
         <div class="rep-hint">Shows UK bank holidays on your calendar, from GOV.UK.</div>
       </div>
       <div id="s-icw" hidden>
-        <span class="lbl" style="margin-top:16px">iPhone calendar</span>
+        <span class="lbl" style="margin-top:16px" id="s-icl">iPhone calendar</span>
         <div id="s-ical"></div>
       </div>
       <div id="s-grpw" hidden>
@@ -1901,6 +1941,7 @@ const BRAND={
   recommendQ:'Would you recommend Mum Brain to another mum?', // feedback question
   backupPrefix:'Mum-Brain-backup-',    // start of backup file names
   egJob:'Book car MOT',                // New job box example
+  egShare:'Dentist for Adam Fri 3pm',  // Android share card: a job with a day and time
   egQuick:['Book dentist appt','Sort out car insurance','Email re annual leave'], // Brain dump add box examples, one picked each time the app opens (v1.76.1; undated, as Brain dump is for jobs with no day yet)
   egSiri:'Dentist for Adam Friday 3pm',
   kindLines:[                          // v1.84.0 "A kind word" line in the Today card (Settings › General, off to start); one a day, in order
@@ -3029,6 +3070,7 @@ document.getElementById('s-family').addEventListener('click',async e=>{
     const text=NATIVE
       ?`Join our family list in ${BRAND.name}. In the app, tap the settings icon ⚙️, then Family sharing, and enter this code: ${fmtCode(family.code)}`
       :`Join our family list in ${BRAND.name}. Open ${web}, add it to your home screen, then tap the settings icon ⚙️, Family sharing, and enter this code: ${fmtCode(family.code)}`;
+    if(ANDROID_APP&&WB&&WB.share){try{await WB.share({text});return;}catch(err){}}
     try{if(navigator.share){await navigator.share({title:BRAND.name,text});return;}}catch(err){return;}
     try{await navigator.clipboard.writeText(text);b.textContent='Copied';setTimeout(()=>b.textContent='Send code',1500);}catch(err){}
   }
@@ -3440,8 +3482,9 @@ async function bhRefresh(){
 /* v1.87.0 Calendar peek (iPhone): the phone's own calendar events show next to Mum Brain's, read only, so mums can
    plan jobs around them without typing them in again. Free. Settings › General › iPhone calendar. */
 const IOS_APP=NATIVE&&!!(window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios');
-var CPK=IOS_APP?((window.Capacitor.Plugins&&window.Capacitor.Plugins.CalendarPeek)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('CalendarPeek'))):null;
+var CPK=(IOS_APP||ANDROID_APP)?((window.Capacitor.Plugins&&window.Capacitor.Plugins.CalendarPeek)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('CalendarPeek'))):null;
 const icalOn=()=>!!CPK&&state.prefs.ical==='on';
+const PHONE_CAL=ANDROID_APP?'phone calendar':'iPhone calendar'; // Android reads Google Calendar, Samsung Calendar and the rest
 let icalEvs=[],icalCals=[],icalSig='',icalMemo=null,icalBusy=false;
 try{icalEvs=JSON.parse(localStorage.getItem(KEY+'-ical')||'[]');icalCals=JSON.parse(localStorage.getItem(KEY+'-icalc')||'[]');}catch(e){}
 function icalTasks(){
@@ -4704,6 +4747,12 @@ document.getElementById('f-send').addEventListener('click',async()=>{
   if(upd)d.sendN=(d.sendN||0)+1;
   const text=sendText(d,upd);
   const mark=()=>{[draft,find(draft.id)].forEach(x=>{if(x){x.sentKey=k;x.sendN=d.sendN||0;}});if(find(draft.id))save();};
+  if(ANDROID_APP&&WB&&WB.share){ // the event's calendar invite goes with the message, as on the iPhone
+    const ics=isEv(d)&&d.date;
+    try{await WB.share(ics?{text,file:sendIcs(d),name:(d.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,40)||'Event')+'.ics',mime:'text/calendar'}:{text});mark();}
+    catch(err){snack('Couldn’t open the Share menu. Try again.');}
+    return;
+  }
   if(isEv(d)&&d.date&&navigator.share&&navigator.canShare){
     try{const f=new File([sendIcs(d)],(d.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,40)||'Event')+'.ics',{type:'text/calendar'});
       if(navigator.canShare({files:[f],text})){try{await navigator.share({files:[f],text});mark();}catch(err){}return;}}catch(err){}
@@ -5292,7 +5341,7 @@ view.addEventListener('click',e=>{
   }
   const r=e.target.closest('[data-open]');if(r&&Date.now()-swipedAt>400){openEditor(r.dataset.open);edOcc=r.dataset.occ||null;}
   const wr=e.target.closest('[data-wopen]');if(wr)openWorry(wr.dataset.wopen);
-  const icr=e.target.closest('[data-icopen]');if(icr){snack('From your iPhone calendar. Change it in the Calendar app.');return;}
+  const icr=e.target.closest('[data-icopen]');if(icr){snack(ANDROID_APP?'From your phone calendar. Change it in your calendar app.':'From your iPhone calendar. Change it in the Calendar app.');return;}
   const nr=e.target.closest('[data-nopen]');if(nr&&!e.target.closest('.npin')&&Date.now()-swipedAt>400)openNote(nr.dataset.nopen);
   const sr=e.target.closest('[data-sopen]');if(sr&&Date.now()-swipedAt>400)openShopItem(sr.dataset.sopen);
 });
@@ -5935,6 +5984,232 @@ async function remCheck(make){ // status for Settings; makes the list again if i
     if(!make&&remSt&&remSt.access==='full'&&!remSt.hasList)remSt=await RMI.setup({name:BRAND.short});}catch(e){remSt=null;}
   return remSt;
 }
+/* Android Snap & Sort. "Mum Brain" in the phone's Share menu: a picture (a school letter, a WhatsApp screenshot) is
+   read on the phone by Google's text reader (MbShare.java), then the events, jobs and dates are found here, the same
+   way as the iPhone's share card (LetterReader in ShareViewController.swift, v1.85.0), and shown as a tick list split
+   into Events and Jobs, each with its day. Text (a link, a message) becomes one job, as on the iPhone. */
+const SNAP_WD={sunday:0,sun:0,monday:1,mon:1,tuesday:2,tues:2,tue:2,wednesday:3,wed:3,thursday:4,thurs:4,thur:4,thu:4,friday:5,fri:5,saturday:6,sat:6};
+const SNAP_MO={january:0,jan:0,february:1,feb:1,march:2,mar:2,april:3,apr:3,may:4,june:5,jun:5,july:6,jul:6,august:7,aug:7,september:8,sept:8,sep:8,october:9,oct:9,november:10,nov:10,december:11,dec:11};
+const SNAP_W='monday|mon|tuesday|tues|tue|wednesday|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat|sunday|sun',
+  SNAP_M='january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec',
+  SNAP_T='(?:\\d{1,2}[:.]\\d{2}\\s*(?:am|pm)?|\\d{1,2}\\s*(?:am|pm)|noon|midday)',
+  SNAP_NUM='(\\d{1,2})(?:st|nd|rd|th)?(?!\\s*(?:am|pm|[:.]\\d))\\b';
+const SNAP_RE=new RegExp('\\b(?:(this|next)\\s+)?('+SNAP_W+')\\b\\.?(?:,?\\s+(?:the\\s+)?'+SNAP_NUM+'(?:\\s+(?:of\\s+)?('+SNAP_M+')\\b\\.?)?)?'
+  +'|\\b(?:the\\s+)?'+SNAP_NUM+'\\s+(?:of\\s+)?('+SNAP_M+')\\b\\.?(?:\\s+(\\d{4}))?'
+  +'|\\b('+SNAP_M+')\\.?\\s+'+SNAP_NUM
+  +'|\\b(\\d{1,2})\\/(\\d{1,2})(?:\\/(\\d{4}|\\d{2}))?\\b'
+  +'|\\b(today|tomorrow|tonight)\\b','gi');
+function snapTime(m){ // "3pm", "3.30 pm", "15:00", "noon"
+  m=m.toLowerCase().replace(/\s+/g,'');if(m==='noon'||m==='midday')return '12:00';
+  const x=m.match(/^(\d{1,2})(?:[:.](\d{2}))?(am|pm)?$/);if(!x)return null;
+  let h=Number(x[1]);const mi=Number(x[2]||0);if(mi>59)return null;
+  if(x[3]){if(h<1||h>12)return null;h=h%12+(x[3]==='pm'?12:0);}else if(!x[2]||h>23)return null;
+  return pad(h)+':'+pad(mi);
+}
+// the first words in a sentence that name a day (not only a time) that isn't in the past, with a time just after
+function snapWhen(s){
+  const t0=today(),now=new Date(),y0=now.getFullYear();
+  // a date with no year that's already gone: within the last 2 months it's simply past (skipped); longer ago it means next year
+  const day=(y,mo,d,roll)=>{if(mo<0||mo>11||d<1||d>dim(y,mo))return null;let v=ymd(new Date(y,mo,d));if(roll&&v<t0&&v<addDays(t0,-60)){if(d>dim(y+1,mo))return null;v=ymd(new Date(y+1,mo,d));}return v;};
+  const shy=w=>/^(sat|sun|wed|mar|may)$/i.test(w); // "we sat", "the sun", "you may": only when written with a capital
+  SNAP_RE.lastIndex=0;let m;
+  while((m=SNAP_RE.exec(s))){
+    let date=null;
+    if(m[2]){
+      if(shy(m[2])&&m[2][0]===m[2][0].toLowerCase()&&!m[3])continue;
+      if(m[3]&&m[4]){const yy=y0;date=day(yy,SNAP_MO[m[4].toLowerCase()],Number(m[3]),true);}
+      else if(m[3]){let yy=y0,mo=now.getMonth(),n=Number(m[3]);if(n<now.getDate()){mo++;if(mo>11){mo=0;yy++;}}date=day(yy,mo,n,false);}
+      else{const want=SNAP_WD[m[2].toLowerCase()],cur=parse(t0).getDay();
+        date=(m[1]||'').toLowerCase()==='next'?addDays(mondayOf(t0),7+((want+6)%7)):addDays(t0,(want-cur+7)%7);}
+    }else if(m[6]){if(/^(may|mar)$/i.test(m[6])&&m[6][0]===m[6][0].toLowerCase())continue;
+      date=m[7]?day(Number(m[7]),SNAP_MO[m[6].toLowerCase()],Number(m[5]),false):day(y0,SNAP_MO[m[6].toLowerCase()],Number(m[5]),true);}
+    else if(m[8]){if(shy(m[8])&&m[8][0]===m[8][0].toLowerCase())continue;date=day(y0,SNAP_MO[m[8].toLowerCase()],Number(m[9]),true);}
+    else if(m[10]){const yy=m[12]?Number(m[12].length===2?'20'+m[12]:m[12]):y0;date=day(yy,Number(m[11])-1,Number(m[10]),!m[12]);}
+    else if(m[13]){const w=m[13].toLowerCase();date=w==='tomorrow'?addDays(t0,1):t0;}
+    if(!date||date<t0)continue;
+    let len=m[0].length,time=null;
+    const rest=s.slice(m.index+len);
+    // "2-4pm", "10 to 11.30am": the start time, taking am/pm from the end if it has none of its own
+    const rg=rest.match(/^,?\s*(?:at|from|@)?\s*(\d{1,2}(?:[:.]\d{2})?)\s*(am|pm)?\s*(?:-|–|—|to)\s*(\d{1,2}(?:[:.]\d{2})?)\s*(am|pm)(?![\w:])/i);
+    const after=rg?null:rest.match(new RegExp('^,?\\s*(?:at|from|@)?\\s*('+SNAP_T+')(?![\\w:])','i'));
+    if(rg){const tm=snapTime(rg[1]+(rg[2]||rg[4]));if(tm){time=tm;len+=rg[0].length;}}
+    else if(after){const tm=snapTime(after[1]);if(tm){time=tm;len+=after[0].length;}}
+    return {i:m.index,len,date,time};
+  }
+  return null;
+}
+// lines that carry on a sentence are joined with a space; a new paragraph after a full stop, colon or a short heading
+function snapJoin(lines){
+  let out='';
+  for(const raw of lines){
+    const l=String(raw||'').trim();if(!l)continue;
+    if(!out){out=l;continue;}
+    const prev=out.split('\n').pop(),ends=/[.!?:]$/.test(prev),lower=/^[a-z]/.test(l),head=prev.length<30&&!lower;
+    out+=(ends||head)&&!lower?'\n'+l:' '+l;
+  }
+  return out;
+}
+function snapSentences(text){
+  const out=[];
+  for(const para of String(text||'').split('\n'))for(const x of para.split(/(?<=[.!?])\s+(?=[A-Z0-9£"'‘“(])/)){const v=x.trim();if(v)out.push(v);}
+  return out;
+}
+const snapHas=(s,re)=>new RegExp(re,'i').test(s);
+function snapTidy(s){
+  let t=String(s).replace(/\s+/g,' ');
+  for(const p of ['^just a (quick |friendly )?reminder( that)?,?\\s*','^reminder:?\\s*','^please (could|can) (you|parents|all children)?\\s*',
+    '^(could|can) (you|parents) (please )?','^we would be grateful if (you|parents) could\\s*','^parents are (reminded|asked) to\\s*',
+    '^please\\s*','^kindly\\s*','^don.?t forget (to )?','^do not forget (to )?','^remember (to )?'])t=t.replace(new RegExp(p,'i'),'');
+  t=t.replace(/\b(on|by|at|from|this|next|until|before)\s*([,.;:!?)]|$)/gi,'$2').replace(/\s+([,.;:!?])/g,'$1').replace(/\s+/g,' ');
+  t=t.replace(/^[\s,.;:!?\-–—()]+|[\s,.;:!?\-–—()]+$/g,'').replace(/\s+(on|by|at|from|this|next|until|before)$/i,'');
+  if(t.length>80){const c=t.slice(0,80),k=c.lastIndexOf(' ');t=(k>0?c.slice(0,k):c)+'…';}
+  return t?t[0].toUpperCase()+t.slice(1):t;
+}
+function snapCut(s,i,len){
+  const pre=(' '+s.slice(0,i)).replace(/(?:\s+(?:on|by|at|from|this|next|until|before|the|is|are|of|for))+\s*$/i,'');
+  return pre.trim()+' '+s.slice(i+len);
+}
+function snapIsEvent(t,timed){
+  if(snapHas(t,'^(bring|send|return|pay|sign|book|complete|fill|buy|email|reply|call|ring|text|pack|label|order|hand in|register|apply|collect|check|make|get|pick)\\b(?!-?\\s?up)'))return false;
+  if(snapHas(t,'\\b(forms?|slips?|money|payment|consent|deadline|due)\\b'))return false;
+  if(snapHas(t,'\\b(day|party|parties|trip|outing|assembly|concert|show|performance|play|evening|morning|afternoon|appointment|pick-?\\s?up|drop-?\\s?off|closed|closure|inset|training|meeting|class|lesson|match|fair|fete|disco|festival|celebration|visit|session|holidays?|half[- ]term|term|wedding|birthday|club|swimming|sports|bake sale|graduation|picnic|playdate|coffee|lunch|dinner|gym|football|ballet|dance|rehearsal|check-?\\s?up|coming|arriving|visiting)\\b'))return true;
+  return timed;
+}
+function snapSplitEvent(t){
+  let name=t,rest='';const r=t.match(/\s*(,|;|\s[-–—]\s)\s*/);
+  if(r){const first=t.slice(0,r.index),after=t.slice(r.index+r[0].length);if(first.length>=3){name=first;rest=after;}}
+  name=name.replace(/^(we (have|are having|will have|are holding|will be having)|there (is|will be)|it'?s|it is)\s+(an?\s+|the\s+|our\s+)?/i,'').replace(/\s+will be closed$/i,' closed').trim();
+  if(name.length<3){name=t;rest='';}
+  return [name?name[0].toUpperCase()+name.slice(1):name,rest];
+}
+function snapJobFor(rest,ev){
+  if(!rest)return null;
+  const w=ev.split(' ')[0]||'';
+  if(w.length>1&&!/['’]/.test(w)&&/[a-z]/.test(w[1]||''))ev=ev[0].toLowerCase()+ev.slice(1);
+  const mo=rest.match(/£\s?\d+(\.\d{2})?|\b\d+p\b/);if(mo)return 'Send '+mo[0].replace(/ /g,'')+' for '+ev;
+  const br=rest.match(/\b(bring|send in)\s+.+$/i);if(br)return snapTidy(br[0]);
+  return null;
+}
+function snapReturnJob(t){
+  if(!snapHas(t,'\\b(forms?|slips?|books?|letters?)\\s+back$'))return t;
+  let core=t.replace(/\s+back$/i,'');if(/[a-z]/.test(core[1]||''))core=core[0].toLowerCase()+core.slice(1);
+  return 'Return '+core;
+}
+const snapLooksJob=s=>snapHas(s,'^(please|remember|don.?t forget|do not forget|kindly|could you|can you|we ask|reminder)\\b|\\b(bring|return|send in|sign|pay|book|wear|deadline|due)\\b');
+function snapPicks(text){
+  const all=snapSentences(text),out=[],seen=new Set();
+  for(const s of all){
+    if(out.length>=8)break;
+    const w=snapWhen(s);
+    if(w){
+      const t=snapTidy(snapCut(s,w.i,w.len));if(t.length<3)continue;
+      if(snapIsEvent(t,!!w.time)){
+        const [name,rest]=snapSplitEvent(t);
+        if(!seen.has('e:'+name.toLowerCase())){seen.add('e:'+name.toLowerCase());out.push({on:true,t:name,d:w.date,tm:w.time||'',ev:true});}
+        const job=snapJobFor(rest,name);
+        if(job&&!seen.has(job.toLowerCase())){seen.add(job.toLowerCase());out.push({on:true,t:job,d:w.date,tm:'',ev:false});}
+      }else{const job=snapReturnJob(t);if(!seen.has(job.toLowerCase())){seen.add(job.toLowerCase());out.push({on:true,t:job,d:w.date,tm:w.time||'',ev:false});}}
+    }else if(!SNAP_RE.test(s)&&snapLooksJob(s)){
+      SNAP_RE.lastIndex=0;const t=snapTidy(s);
+      if(t.length>=3&&!seen.has(t.toLowerCase())){seen.add(t.toLowerCase());out.push({on:false,t,d:'',tm:'',ev:false});}
+    }
+    SNAP_RE.lastIndex=0;
+  }
+  out.sort((a,b)=>a.d&&b.d?(a.d+(a.tm||'')).localeCompare(b.d+(b.tm||'')):a.d?-1:b.d?1:0);
+  if(!out.length){const f=all.length?snapTidy(all[0]):'';out.push({on:true,t:f||'Look at the letter',d:'',tm:'',ev:false});}
+  return out;
+}
+let snap=null,snapPoll=0;
+const snsh=document.getElementById('snsheet'),snBody=document.getElementById('sn-body'),snSave=document.getElementById('sn-save');
+const SN_TICK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function snapRow(p,i){
+  return `<div class="sn-row${p.on?'':' off'}"><button class="sn-tick${p.on?' on':''}" data-snact="tick" data-i="${i}" aria-label="${p.on?'Will be added':'Won’t be added'}">${p.on?SN_TICK:''}</button>
+    <div class="sn-main"><textarea class="sn-t" data-i="${i}" rows="1" aria-label="${p.ev?'Event':'Job'}">${esc(p.t)}</textarea>
+    ${p.d?`<div class="sn-when"><label class="sn-pill">${I.cal||''}${esc(dayLabel(p.d))}<input type="date" data-snf="d" data-i="${i}" value="${p.d}" aria-label="Day"></label>${p.tm?`<label class="sn-pill">${esc(fmtTime(p.tm))}<input type="time" data-snf="tm" data-i="${i}" value="${p.tm}" aria-label="Time"></label>`:''}</div>
+      <button class="sn-sw" data-snact="kind" data-i="${i}">${p.ev?'Make it a job':'Make it an event'}</button>`:'<small class="sn-dump">Brain dump</small>'}</div></div>`;
+}
+function snapPaint(){
+  if(!snap)return;
+  let h='';
+  if(snap.mode==='reading')h=`<p class="sn-wait"><span class="sn-spin" aria-hidden="true"></span>Reading the picture…</p>`;
+  else if(snap.mode==='pic'){
+    const P=snap.picks,E=P.map((p,i)=>[p,i]).filter(x=>x[0].ev),J=P.map((p,i)=>[p,i]).filter(x=>!x[0].ev);
+    if(E.length)h+=`<div class="sec-h"><h2>Events</h2></div><div class="sn-card">${E.map(x=>snapRow(x[0],x[1])).join('')}</div>`;
+    if(J.length)h+=`<div class="sec-h"><h2>Jobs</h2></div><div class="sn-card">${J.map(x=>snapRow(x[0],x[1])).join('')}</div>`;
+    h+=`<p class="sn-hint">Untick any you don’t need. Events go on the calendar. Jobs with a day go on that day; the rest go to Brain dump. The words from the picture are saved in each one’s details.</p>`;
+    h+=snap.read?`<div class="sec-h"><h2>What it read</h2></div><p class="sn-read">${esc(snap.read)}</p>`:`<p class="sn-hint">Couldn’t find any words in this picture. You can still type a job above.</p>`;
+  }else{
+    const pl=[['dump','Brain dump'],['today','Today'],['tomorrow','Tomorrow']].concat(shopOn()?[['shop','Shopping']]:[]);
+    h=`<div class="sn-card sn-one"><textarea class="sn-t" id="sn-title" rows="1" placeholder="What’s the job?" aria-label="The job">${esc(snap.title)}</textarea>
+      ${snap.note?`<p class="sn-read">${esc(snap.note)}</p>`:''}${snap.link?`<p class="sn-read sn-link">${esc(snap.link)}</p>`:''}</div>
+      <p class="sn-hint">Add a day or time if you like, e.g. “${esc(BRAND.egShare)}”.</p>
+      <div class="sec-h"><h2>Add to</h2></div><div class="sn-places">${pl.map(([k,l])=>`<button class="sn-pl${snap.place===k?' on':''}" data-snact="place" data-k="${k}">${l}</button>`).join('')}</div>`;
+  }
+  snBody.innerHTML=h;
+  const n=snap.mode==='pic'?snap.picks.filter(p=>p.on&&p.t.trim()).length:0;
+  snSave.textContent=snap.mode==='pic'?(n>1?'Add all '+n:'Add'):'Save';
+  snSave.disabled=snap.mode==='reading'||(snap.mode==='pic'?!n:!(snap.title||'').trim());
+  snBody.querySelectorAll('textarea').forEach(snFit);
+}
+function snFit(t){t.style.height='auto';t.style.height=t.scrollHeight+'px';}
+function openSnap(o){
+  snap=Object.assign({place:'dump'},o);
+  document.getElementById('sn-h').textContent=snap.mode==='text'?'New job':'Snap & Sort';
+  snapPaint();
+  if(!snsh.classList.contains('open')){snsh.classList.add('open');snsh.setAttribute('aria-hidden','false');}
+}
+function closeSnap(){snsh.classList.remove('open');snsh.setAttribute('aria-hidden','true');snap=null;clearTimeout(snapPoll);}
+function snapText(text,subj){ // like the iPhone's share card: the first line is the job, the rest and any link go in its details
+  let all=String(text||'').trim(),link='';
+  const u=all.match(/https?:\/\/\S+/);if(u){link=u[0];all=all.replace(u[0],'');}
+  if(subj&&!all.includes(subj))all=subj+'\n'+all;
+  const lines=all.split('\n').map(x=>x.trim()).filter(Boolean);
+  let title=(lines[0]||'').slice(0,200);const note=lines.slice(1).join('\n');
+  if(!title&&link){try{title='Look at '+new URL(link).host.replace('www.','');}catch(e){title='Look at the link';}}
+  openSnap({mode:'text',title,note,link});
+}
+async function takeShare(){
+  if(!(ANDROID_APP&&WB&&WB.takeShare))return;
+  let s='';try{const r=await WB.takeShare();s=(r&&r.s)||'';}catch(e){return;}
+  if(!s)return;
+  let o=null;try{o=JSON.parse(s);}catch(e){return;}
+  clearTimeout(snapPoll);
+  if(o.k==='reading'){if(!snap||snap.mode!=='reading')openSnap({mode:'reading'});snapPoll=setTimeout(takeShare,400);return;}
+  if(o.k==='pic'){const extra=String(o.extra||'').trim(),words=snapJoin(o.lines||[]),all=[extra,words].filter(Boolean).join('\n');
+    openSnap({mode:'pic',read:all,picks:snapPicks(all)});return;}
+  if(o.k==='text')snapText(o.text,o.subj);
+}
+function saveSnap(){
+  if(!snap)return;
+  if(snap.mode==='pic'){
+    const det=String(snap.read||'').slice(0,3000),now=Date.now()/1000;
+    const rows=snap.picks.filter(p=>p.on&&p.t.trim()).map((p,i)=>p.d?{t:p.t.trim(),n:det,u:'',w:'letter',d:p.d,tm:p.tm||'',ev:!!p.ev,src:'share',at:now+i*.001}:{t:p.t.trim(),n:det,u:'',w:'dump',src:'share',at:now+i*.001});
+    if(!rows.length)return;closeSnap();addSpoken(rows,'');return;
+  }
+  if(snap.mode==='text'){const t=(snap.title||'').trim();if(!t)return;const row={t,n:snap.note||'',u:snap.link||'',w:snap.place,src:'share'};closeSnap();addSpoken([row],'');}
+}
+if(snsh){
+  snsh.addEventListener('click',e=>{
+    const b=e.target.closest('[data-snact]');if(!b||!snap)return;const a=b.dataset.snact,i=Number(b.dataset.i);
+    if(a==='close')closeSnap();
+    else if(a==='save')saveSnap();
+    else if(a==='tick'){snap.picks[i].on=!snap.picks[i].on;snapPaint();}
+    else if(a==='kind'){snap.picks[i].ev=!snap.picks[i].ev;snapPaint();}
+    else if(a==='place'){snap.place=b.dataset.k;snapPaint();}
+  });
+  snsh.addEventListener('input',e=>{
+    const t=e.target;if(!snap)return;
+    if(t.id==='sn-title'){snap.title=t.value;snFit(t);snSave.disabled=!t.value.trim();return;}
+    if(t.classList.contains('sn-t')){const p=snap.picks[Number(t.dataset.i)];if(p){p.t=t.value;snFit(t);}}
+  });
+  snsh.addEventListener('change',e=>{
+    const t=e.target;if(!snap||!t.dataset.snf)return;const p=snap.picks[Number(t.dataset.i)];if(!p)return;
+    if(t.dataset.snf==='d'&&/^\d{4}-\d{2}-\d{2}$/.test(t.value))p.d=t.value;
+    if(t.dataset.snf==='tm'&&/^\d{2}:\d{2}$/.test(t.value))p.tm=t.value;
+    snapPaint();
+  });
+}
+if(ANDROID_APP){setTimeout(takeShare,500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(takeShare,250);});}
 function addSpoken(items,from){
   let n=0,s=0,e=0,last=null;const t0=today();
   for(const k of items){
@@ -6288,7 +6563,7 @@ function paintSLists(){
 /* v1.37.0: Settings › General › Event groups (with Bank holidays) */
 function paintSGroups(){
   document.getElementById('s-bhw').hidden=!evOn();
-  document.getElementById('s-icw').hidden=!(evOn()&&CPK);icalPaint();
+  document.getElementById('s-icw').hidden=!(evOn()&&CPK);if(ANDROID_APP)document.getElementById('s-icl').textContent='Phone calendar';icalPaint();
   document.querySelectorAll('[data-bh]').forEach(b=>b.classList.toggle('on',b.dataset.bh===bhRegion()));
   const w=document.getElementById('s-grpw');w.hidden=!evOn();if(!evOn())return;
   const G=evGroups();
@@ -6345,13 +6620,13 @@ document.getElementById('siri-box').addEventListener('click',async e=>{
 async function icalPaint(){
   const el=document.getElementById('s-ical');if(!el||!CPK)return;
   const app=esc(BRAND.short);
-  if(!icalOn()){el.innerHTML=`<div class="pg-card rem-card"><div class="setrow" data-ical="on"><span class="stx"><span class="sl">Show my iPhone calendar</span></span><button class="fam-joinbtn">Set up</button></div></div><div class="rep-hint">See your iPhone calendar’s events next to your jobs. ${app} only reads them and never changes them.</div>`;return;}
+  if(!icalOn()){el.innerHTML=`<div class="pg-card rem-card"><div class="setrow" data-ical="on"><span class="stx"><span class="sl">Show my ${PHONE_CAL}</span></span><button class="fam-joinbtn">Set up</button></div></div><div class="rep-hint">See your ${ANDROID_APP?'phone’s calendar events (Google Calendar and others)':'iPhone calendar’s events'} next to your jobs. ${app} only reads them and never changes them.</div>`;return;}
   let st=null;try{st=await CPK.status();}catch(e){}
   if(!document.getElementById('s-ical'))return;
-  if(!st||st.access!=='full'){el.innerHTML=`<div class="wid-tip"><b>${app} can’t see your calendar</b>In iPhone Settings › Apps › ${app} › Calendars, choose <b>Full Access</b>.</div><p class="siri-tip"><button class="rem-off" data-ical="off">Turn off</button></p>`;return;}
+  if(!st||st.access!=='full'){el.innerHTML=`<div class="wid-tip"><b>${app} can’t see your calendar</b>${ANDROID_APP?`In your phone’s Settings › Apps › ${app} › Permissions, allow <b>Calendar</b>.`:`In iPhone Settings › Apps › ${app} › Calendars, choose <b>Full Access</b>.`}</div><p class="siri-tip"><button class="rem-off" data-ical="off">Turn off</button></p>`;return;}
   const off=new Set(state.prefs.icalOff||[]);
   el.innerHTML=(icalCals.length?`<div class="pg-card ical-card">${icalCals.map(c=>{const on=!off.has(c.id);return `<div class="lrow"><i class="ical-dot" style="--c:${esc(c.c)}"></i><span>${esc(c.t)}${c.s?`<small class="lhint">${esc(c.s)}</small>`:''}</span><button class="pswitch${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Show ${esc(c.t)}" data-icalc="${esc(c.id)}"><i></i></button></div>`;}).join('')}</div>`:'')
-    +`<p class="siri-tip rem-ok"><b>All set.</b> Your iPhone calendar shows on Today, Week and Month. Tap one of its events to see where it’s from. <button class="rem-off" data-ical="off">Turn off</button></p>`;
+    +`<p class="siri-tip rem-ok"><b>All set.</b> Your ${PHONE_CAL} shows on Today, Week and Month. Tap one of its events to see where it’s from. <button class="rem-off" data-ical="off">Turn off</button></p>`;
 }
 document.getElementById('s-ical')&&document.getElementById('s-ical').addEventListener('click',async e=>{
   const b=e.target.closest('[data-ical],[data-icalc]');if(!b||!CPK)return;

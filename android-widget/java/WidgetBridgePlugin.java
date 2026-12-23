@@ -106,4 +106,25 @@ public class WidgetBridgePlugin extends Plugin {
         r.put("k", k);
         call.resolve(r);
     }
+
+    // Snap & Sort: something shared to Mum Brain from another app (see MbShare). "" when there's nothing;
+    // {"k":"reading"} while a picture is still being read; otherwise text, or the lines read from a picture.
+    @PluginMethod
+    public void takeShare(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("s", MbShare.take(getContext()));
+        call.resolve(r);
+    }
+
+    // Share & Invite: open the phone's Share menu with the message (and an event's calendar invite)
+    @PluginMethod
+    public void share(PluginCall call) {
+        try {
+            MbShare.shareOut(getActivity(), call.getString("text", ""), call.getString("file", ""),
+                    call.getString("name", ""), call.getString("mime", ""));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Couldn't open the Share menu", "failed");
+        }
+    }
 }
