@@ -2054,6 +2054,8 @@ const BRAND={
 <p><b>Sort it.</b> Pick a day when you’re ready, or leave it in Brain dump for sorting later.</p>
 <p><b>Do it.</b> See just what’s on Today, and tick it off.</p>
 <p><b>Hand it over.</b> Writing things down eases the load, but sharing it lightens it. Pass a shared job to your partner so the thinking goes with it, not just the doing. They’ll get a notification on their phone, so you don’t have to remind them.</p>
+<p><b>Snap &amp; Sort.</b> A letter from school, a party invite, a message from the plumber? Snap a photo, or share the message or a screenshot, to Mum Brain and it picks out the events, jobs and dates for you. Less typing, and less chance of a date slipping through. The words are read on your phone, and the picture isn’t kept.</p>
+<p><b>Share &amp; Invite.</b> Arranging a playdate or moving a coffee? Send any job or event by WhatsApp, Messages or email, with a calendar invite they can add in one tap. No copying details out by hand.</p>
 <p><b>Park it.</b> Based on the NHS Every Mind Matters advice on tackling worries. Write a worry down and set it aside, without turning it into a job straight away. Come back to it when you’re ready, or let it go. Some worries may feel a little smaller by the time you look at them again.</p>
 <p>Park it is private. It isn’t shared with your family, and nobody at Mum Brain can read it. That also means nobody is checking on what you write. If a worry feels too big to park, please don’t carry it alone. Talk to someone you trust, or to your GP, midwife or health visitor.</p>
 <p>💡 <b>Mum Brain tip:</b> Try a five-minute dump before bed. You can set a Brain dump reminder in Settings to nudge you. It might help you sleep better and wake up knowing you’ve not forgotten something important.</p>`},
@@ -2210,7 +2212,7 @@ function trialDays(){try{const L=JSON.parse(localStorage.getItem(TRIAL_KEY)||'[]
 function trialMark(d){try{const L=trialDays();if(d&&L.indexOf(d)<0){L.push(d);L.sort();localStorage.setItem(TRIAL_KEY,JSON.stringify(L.slice(-90)));}}catch(e){}}
 /* v1.78.5: the tester trial runs 11 to 24 Dec 2026, so only days in that window count (installing early on 10 Dec,
    or any earlier testing, doesn't add a day). Most it can show is 14. */
-const TRIAL_FROM='2026-12-11',TRIAL_TO='2026-12-27'; // v1.79.2: 12 days any time from 11 to 27 Dec (3 spare days for setup and Christmas)
+const TRIAL_FROM='2026-12-11',TRIAL_TO='2026-12-29'; // v1.79.2: 12 days any time from 11 Dec; v1.87.2: to 29 Dec, fair for mums who started late
 function trialLine(){const n=trialDays().filter(d=>d>=TRIAL_FROM&&d<=TRIAL_TO).length;if(!n)return '';return n>=12?`Trial · ${n} days, thank you! 🤗`:`Trial · ${n} day${n===1?'':'s'} so far`;}
 trialMark(today());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')trialMark(today());});
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
@@ -3665,7 +3667,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.87.1';
+const APPV='1.87.3';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
