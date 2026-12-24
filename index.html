@@ -470,6 +470,10 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(94px +
 .cl input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;padding:6px 0;border-bottom:1px solid transparent}
 .cl input:focus{border-bottom-color:var(--line)}
 .cl li.on input{color:var(--muted);text-decoration:line-through}
+/* v1.87.9 (tester feedback): long checklist items wrap onto more lines instead of being cut off */
+.cl textarea{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:16px;line-height:1.5;color:inherit;padding:6px 0;resize:none;overflow:hidden;display:block;border-bottom:1px solid transparent;border-radius:0;-webkit-appearance:none}
+.cl textarea:focus{border-bottom-color:var(--line)}
+.cl li.on textarea{color:var(--muted);text-decoration:line-through}
 .cl .cdel{flex:none;width:30px;height:30px;border-radius:8px;color:var(--muted);font-size:20px;line-height:1}
 .cl-add{display:flex;gap:8px}
 .cl-add input{flex:1;min-width:0;height:38px;border:0;border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px;outline:none}
@@ -1342,7 +1346,14 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
 #editor .cl li{position:relative;gap:14px;min-height:50px;padding:4px 10px 4px 14px}
 #editor .cl .cbox{width:22px;height:22px;margin:0 5px;border-radius:50%;border:1.8px solid color-mix(in srgb,var(--muted) 60%,transparent)}
 #editor .cl .cbox.on{border-color:var(--accent)}
-#editor .cl input{padding:8px 0}
+#editor .cl input,#editor .cl textarea{padding:8px 0}
+/* v1.87.9: small frosted arrow above Save: down closes the keyboard, up goes back to the top of the job */
+#editor .ejump{position:absolute;left:50%;top:-46px;margin-left:-19px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink);padding:0;
+  background:color-mix(in srgb,var(--solid) 66%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 0 0 .5px var(--line),0 3px 10px rgba(40,32,24,.10);opacity:0;pointer-events:none;transition:opacity .16s}
+#editor .ejump svg{transition:transform .22s ease}
+#editor .ejump[data-dir="up"] svg{transform:rotate(180deg)}
+#editor .ejump[data-mode="kb"],#editor .ejump[data-mode="top"]{opacity:1;pointer-events:auto}
+
 .cl-add{position:relative}
 #editor .cl-add{align-items:center;gap:14px;min-height:52px;padding:8px 12px 8px 14px}
 #editor .cl-add input{height:36px;padding:0;background:none;border-radius:0}
@@ -1599,6 +1610,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
     </div>
 
     <div class="actions">
+      <button class="ejump" id="f-jump" type="button" data-mode="" aria-label="Close keyboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
       <button class="del" id="f-del">Delete</button>
       <button class="sendb" id="f-send" aria-label="Send by message or email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg><span>Send</span></button>
       <button class="save" id="f-save">Save job</button>
@@ -3652,7 +3664,7 @@ function section(title,items,o,extra){
 }
 
 /* ---------- morning sort: 3 brain dump jobs a day ---------- */
-const APPV='1.87.8';
+const APPV='1.87.9';
 const EG_QUICK=(q=>Array.isArray(q)?q[Math.floor(Math.random()*q.length)]:q)(BRAND.egQuick); // v1.76.1
 const undatedJob=t=>t&&!isRep(t)&&!t.date&&!t.done&&!t.proj&&!t.shop;
 function nudgeState(){
@@ -4715,13 +4727,33 @@ function paintProjs(){
 }
 function paintCl(){
   const cl=draft.checklist||[];
-  fCl.innerHTML=cl.map((x,i)=>`<li class="${x.done?'on':''}"><button class="cbox${x.done?' on':''}" data-cli="${x.id}" aria-label="${x.done?'Untick':'Tick'} item">${I.tick}</button><input value="${esc(x.text)}" data-clt="${x.id}" aria-label="Checklist item">${cl.length>1?`<span class="grip" aria-hidden="true">${GRIP}</span>`:''}<button class="cdel" data-cld="${x.id}" aria-label="Remove item">×</button></li>`).join('');
+  fCl.innerHTML=cl.map((x,i)=>`<li class="${x.done?'on':''}"><button class="cbox${x.done?' on':''}" data-cli="${x.id}" aria-label="${x.done?'Untick':'Tick'} item">${I.tick}</button><textarea rows="1" data-clt="${x.id}" enterkeyhint="done" aria-label="Checklist item">${esc(x.text)}</textarea>${cl.length>1?`<span class="grip" aria-hidden="true">${GRIP}</span>`:''}<button class="cdel" data-cld="${x.id}" aria-label="Remove item">×</button></li>`).join('');
+  clFit();
 }
+// v1.87.9: each item grows to fit its words
+function clFitOne(t){t.style.height='auto';t.style.height=t.scrollHeight+'px';}
+function clFit(){requestAnimationFrame(()=>fCl.querySelectorAll('textarea').forEach(clFitOne));}
 function addCl(){const v=clIn.value.trim();if(!v)return;draft.checklist=draft.checklist||[];draft.checklist.push({id:newId(),text:v,done:false});clIn.value='';paintCl();clIn.focus();}
 document.getElementById('cl-btn').addEventListener('click',addCl);
 // keyboard tick: with an item typed it adds it (keyboard stays up for the next one); on an empty box it saves the job
 clIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(clIn.value.trim())addCl();else{clIn.blur();commit();}}});
-fCl.addEventListener('input',e=>{const id=e.target.dataset.clt;if(!id)return;const x=(draft.checklist||[]).find(i=>i.id===id);if(x)x.text=e.target.value;});
+fCl.addEventListener('input',e=>{const id=e.target.dataset.clt;if(!id)return;const t=e.target;if(/\n/.test(t.value))t.value=t.value.replace(/\s*\n+\s*/g,' ');const x=(draft.checklist||[]).find(i=>i.id===id);if(x)x.text=t.value;clFitOne(t);});
+// the keyboard's Done on an item just closes the keyboard (items stay one line of thought, no line breaks)
+fCl.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.clt){e.preventDefault();e.target.blur();}});
+/* v1.87.9 (tester feedback): on a long job, a small round arrow sits above Save. While typing it's a down arrow that
+   closes the keyboard, so you can carry on ticking the checklist. Scroll back up a long job and it turns into an up
+   arrow that takes you to the top; it fades a couple of seconds after you stop. */
+{const J=document.getElementById('f-jump'),S=ed.querySelector('.sheet');let lastY=0,acc=0,sdir='',idle=null,jumping=false;
+ const typing=()=>{const a=document.activeElement;return !!(a&&ed.contains(a)&&a.matches('input:not([type=checkbox]):not([type=radio]):not([type=color]),textarea'));};
+ const sync=()=>{let m='';if(typing())m='kb';else if(!jumping&&sdir==='up'&&S.scrollTop>240)m='top';
+   if(m)J.dataset.dir=m==='top'?'up':'down';J.dataset.mode=m;J.setAttribute('aria-label',m==='top'?'Back to the top':'Close keyboard');};
+ J.addEventListener('pointerdown',e=>e.preventDefault());
+ J.addEventListener('click',()=>{if(J.dataset.mode==='kb'){const a=document.activeElement;if(a&&a.blur)a.blur();setTimeout(sync,60);return;}
+   if(J.dataset.mode==='top'){jumping=true;sdir='';sync();S.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{jumping=false;lastY=S.scrollTop;acc=0;},700);}});
+ S.addEventListener('scroll',()=>{const y=S.scrollTop,dy=y-lastY;lastY=y;if(jumping)return;if(dy&&Math.sign(dy)!==Math.sign(acc))acc=0;acc+=dy;if(Math.abs(acc)>8)sdir=acc>0?'down':'up';
+   sync();clearTimeout(idle);idle=setTimeout(()=>{sdir='';sync();},2200);},{passive:true});
+ ed.addEventListener('focusin',()=>setTimeout(sync,0));ed.addEventListener('focusout',()=>setTimeout(sync,30));
+ window._ejSync=()=>{sdir='';lastY=0;acc=0;sync();};}
 function addList(input,after){
   const v=input.value.trim();if(!v)return null;
   const l={id:'l'+newId(),name:v};state.lists.push(l);input.value='';save();after&&after(l);return l;
@@ -4800,7 +4832,7 @@ function ownAdd(){
 }
 document.getElementById('own-ok').addEventListener('click',ownAdd);
 document.getElementById('own-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ownAdd();}});
-function closeEditor(){wJob=null;fNote.style.height='';ed.classList.remove('open');ed.setAttribute('aria-hidden','true');draft=null;render();} // catches up with any family changes that arrived while the sheet was open
+function closeEditor(){wJob=null;if(window._ejSync)setTimeout(window._ejSync,0);fNote.style.height='';ed.classList.remove('open');ed.setAttribute('aria-hidden','true');draft=null;render();} // catches up with any family changes that arrived while the sheet was open
 function commit(){
   draft.title=fTitle.value.trim();draft.note=fNote.value.trim();if(clIn.value.trim())addCl();
   if(!newlist.hidden&&nlIn.value.trim())addList(nlIn,l=>{draft.list=l.id;newlist.hidden=true;}); // v1.80.3: a typed new list isn't lost if they tap Save straight awaydraft.checklist=(draft.checklist||[]).filter(x=>x.text.trim());
